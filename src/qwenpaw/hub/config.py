@@ -227,6 +227,73 @@ class DockerRuntimeConfig(BaseModel):
         return self
 
 
+class ExternalRuntimeConfig(BaseModel):
+    """Shadow runtime records for user-owned desktop clients (BYOC)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    enabled: bool = False
+    model_base_url: str | None = None
+
+    @field_validator("model_base_url")
+    @classmethod
+    def validate_model_base_url(cls, value: str | None) -> str | None:
+        """Validate and normalize the client-reachable model gateway URL."""
+        if value is None:
+            return None
+        stripped = value.strip()
+        parsed = urlsplit(stripped)
+        if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+            raise ValueError(
+                "external model_base_url must be an absolute HTTP(S) URL",
+            )
+        if parsed.username or parsed.password:
+            raise ValueError(
+                "external model_base_url must not contain credentials",
+            )
+        if parsed.query or parsed.fragment:
+            raise ValueError(
+                "external model_base_url must not contain query or fragment",
+            )
+        if parsed.scheme != "https" and not _is_private_network_host(
+            parsed.hostname,
+        ):
+            raise ValueError(
+                "external model_base_url must use https unless it targets "
+                "a loopback or private-network address",
+            )
+        return urlunsplit(
+            (
+                parsed.scheme,
+                parsed.netloc,
+                parsed.path.rstrip("/"),
+                "",
+                "",
+            ),
+        )
+
+    @model_validator(mode="after")
+    def validate_enabled_requires_url(self) -> ExternalRuntimeConfig:
+        """Require a gateway URL whenever external runtimes are enabled."""
+        if self.enabled and not self.model_base_url:
+            raise ValueError(
+                "runtime.external.model_base_url is required when "
+                "external runtimes are enabled",
+            )
+        return self
+
+
+def _is_private_network_host(hostname: str) -> bool:
+    """Return True for loopback or private IP literals and localhost."""
+    if hostname == "localhost":
+        return True
+    try:
+        address = ipaddress.ip_address(hostname)
+    except ValueError:
+        return False
+    return address.is_loopback or address.is_private
+
+
 class RuntimeConfig(BaseModel):
     """Deployment-neutral runtime provisioner selection."""
 
@@ -234,6 +301,9 @@ class RuntimeConfig(BaseModel):
 
     provisioner: Literal["local", "docker"] = "local"
     docker: DockerRuntimeConfig = Field(default_factory=DockerRuntimeConfig)
+    external: ExternalRuntimeConfig = Field(
+        default_factory=ExternalRuntimeConfig,
+    )
 
 
 class RuntimeCapacityConfig(BaseModel):

@@ -113,11 +113,18 @@ class RuntimeService:
         """Create a runtime while the lifecycle lock is held."""
         self._validate_identifier(spec.runtime_id, "runtime_id")
         self._validate_identifier(spec.tenant_id, "tenant_id")
-        if spec.provisioner and spec.provisioner != self.default_provisioner:
+        if spec.provisioner in (None, self.default_provisioner):
+            provisioner_name = self.default_provisioner
+        elif spec.provisioner == "external":
+            if not self.hub_config.runtime.external.enabled:
+                raise ValueError(
+                    "External runtimes are disabled by the administrator.",
+                )
+            provisioner_name = "external"
+        else:
             raise ValueError(
                 "Runtime provisioner is controlled by the administrator.",
             )
-        provisioner_name = self.default_provisioner
         if provisioner_name not in self.provisioners:
             raise ValueError(
                 f"Unknown runtime provisioner: {provisioner_name}",
@@ -133,6 +140,7 @@ class RuntimeService:
             raise ValueError(f"Runtime already exists: {spec.runtime_id}")
         if any(
             record.tenant_id == spec.tenant_id
+            and self._is_external(record) == (provisioner_name == "external")
             for record in self.registry.list()
         ):
             raise ValueError(
@@ -154,13 +162,14 @@ class RuntimeService:
             log_file=runtime_root / "logs" / "app.log",
             metadata=metadata,
         )
-        for path in (
-            record.working_dir,
-            record.secret_dir,
-            record.backup_dir,
-            record.log_file.parent,
-        ):
-            path.mkdir(parents=True, exist_ok=True)
+        if provisioner_name != "external":
+            for path in (
+                record.working_dir,
+                record.secret_dir,
+                record.backup_dir,
+                record.log_file.parent,
+            ):
+                path.mkdir(parents=True, exist_ok=True)
         return self.registry.create(record)
 
     def list(self, owner_user_id: str | None = None) -> list[RuntimeRecord]:
@@ -239,6 +248,7 @@ class RuntimeService:
             capacity = self.hub_config.capacity
             running_count = sum(
                 item.runtime_id != record.runtime_id
+                and item.provisioner != "external"
                 and item.state
                 in {
                     RuntimeState.STARTING,
@@ -247,7 +257,8 @@ class RuntimeService:
                 for item in self.registry.list()
             )
             if (
-                capacity.max_running_runtimes is not None
+                not self._is_external(record)
+                and capacity.max_running_runtimes is not None
                 and running_count >= capacity.max_running_runtimes
             ):
                 raise ValueError(
@@ -264,7 +275,8 @@ class RuntimeService:
                 ),
             )
         try:
-            prepare_workspace_paths(starting, previous_workspace)
+            if not self._is_external(starting):
+                prepare_workspace_paths(starting, previous_workspace)
             failure_metadata = starting.metadata
             credentials = self.credential_provider(starting)
             running = provisioner.start(starting, credentials)
@@ -314,7 +326,12 @@ class RuntimeService:
                 raise PermissionError(
                     "Runtime start is restricted by an administrator.",
                 )
-            provisioner_name, metadata = self._current_runtime_policy(record)
+            if self._is_external(record):
+                # Shadow records never migrate to a server provisioner:
+                # the desktop client keeps executing on its own device.
+                provisioner_name, metadata = record.provisioner, record.metadata
+            else:
+                provisioner_name, metadata = self._current_runtime_policy(record)
             if record.state in {
                 RuntimeState.STARTING,
                 RuntimeState.RUNNING,
@@ -572,6 +589,11 @@ class RuntimeService:
             f"Runtime provisioner '{provisioner_name}' is unavailable: "
             f"{reason}",
         )
+
+    @staticmethod
+    def _is_external(record: RuntimeRecord) -> bool:
+        """Return True for shadow records of desktop clients (BYOC)."""
+        return record.provisioner == "external"
 
     def _provisioner(self, record: RuntimeRecord) -> RuntimeProvisioner:
         provisioner = self.provisioners.get(record.provisioner)

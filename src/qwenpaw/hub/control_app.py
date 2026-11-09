@@ -63,6 +63,7 @@ from .bootstrap import get_hub_root
 from .config import HubConfig, HubConfigStore
 from .credentials import TenantCredentialVault
 from .provisioner import (
+    ExternalRuntimeProvisioner,
     RuntimeModelNetwork,
     RuntimeProvisionerUnavailableError,
 )
@@ -149,6 +150,9 @@ def build_runtime_service(
         provisioners={
             local_provisioner.name: local_provisioner,
             docker_provisioner.name: docker_provisioner,
+            # Shadow records for BYOC desktop clients; gated at runtime by
+            # the runtime.external.enabled configuration policy.
+            "external": ExternalRuntimeProvisioner(),
         },
         credential_provider=runtime_environment,
         hub_config=hub_config,
@@ -194,8 +198,18 @@ def create_hub_app(  # pylint: disable=too-many-statements
 
     def managed_credentials(record):
         values = dict(original_credentials(record))
-        network = model_networks[record.provisioner]
-        values["QWENPAW_HUB_MODEL_URL"] = network.url(model_listener.port)
+        if record.provisioner == "external":
+            external = runtime_service.hub_config.runtime.external
+            if not external.enabled or not external.model_base_url:
+                raise ValueError(
+                    "External runtimes are disabled by the administrator.",
+                )
+            values["QWENPAW_HUB_MODEL_URL"] = external.model_base_url
+        else:
+            network = model_networks[record.provisioner]
+            values["QWENPAW_HUB_MODEL_URL"] = network.url(
+                model_listener.port,
+            )
         values["QWENPAW_HUB_MODEL_TOKEN"] = model_catalog.issue_token(record)
         return values
 
@@ -252,11 +266,22 @@ def create_hub_app(  # pylint: disable=too-many-statements
             await run_in_threadpool(model_gateway.recover)
             model_networks.clear()
             for name, status in runtime_service.provisioner_statuses().items():
+                if name == "external":
+                    # Desktop clients reach the model gateway through the
+                    # configured public base URL, never a Hub-side binding.
+                    continue
                 if status["available"]:
                     model_networks[name] = await run_in_threadpool(
                         runtime_service.provisioners[name].model_network,
                     )
             bind_hosts = {item.bind_host for item in model_networks.values()}
+            if (
+                not bind_hosts
+                and runtime_service.hub_config.runtime.external.enabled
+            ):
+                # Reverse proxies terminate TLS on this host and forward
+                # to loopback, so keep the gateway reachable for BYOC.
+                bind_hosts = {"127.0.0.1"}
             async with model_listener.serve(bind_hosts):
                 yield
         finally:
@@ -468,10 +493,14 @@ def create_hub_app(  # pylint: disable=too-many-statements
             )
         except RuntimeProvisionerUnavailableError as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
-        records = await run_in_threadpool(
-            runtime_service.list,
-            user.user_id,
-        )
+        records = [
+            record
+            for record in await run_in_threadpool(
+                runtime_service.list,
+                user.user_id,
+            )
+            if record.provisioner != "external"
+        ]
         preferred = next(
             (
                 record
@@ -1036,6 +1065,94 @@ def create_hub_app(  # pylint: disable=too-many-statements
             f"{scope}:{name}",
         )
 
+    @app.post("/api/hub/my/model-credential")
+    async def issue_my_model_credential(
+        user: HubUser = Depends(require_user),
+    ) -> dict[str, Any]:
+        """Issue the caller's desktop-client model credential (BYOC).
+
+        Idempotently ensures the caller owns one external shadow runtime,
+        marks it running, and rotates its model-only capability token.
+        Every call immediately invalidates the previously issued token
+        (UPSERT rotation); clients simply reconnect with the new value.
+        """
+        external = runtime_service.hub_config.runtime.external
+        if (
+            not external.enabled
+            or not external.model_base_url
+            or "external" not in runtime_service.provisioners
+        ):
+            raise HTTPException(
+                status_code=503,
+                detail="External desktop clients are not enabled",
+            )
+        records = await run_in_threadpool(
+            runtime_service.list,
+            user.user_id,
+        )
+        record = next(
+            (
+                item
+                for item in records
+                if item.provisioner == "external"
+                and item.tenant_id == personal_tenant_id(user)
+            ),
+            None,
+        )
+        if record is None:
+            runtime_id = f"{user.user_id[:24]}-byoc"
+            try:
+                record = await run_in_threadpool(
+                    runtime_service.create,
+                    RuntimeSpec(
+                        runtime_id=runtime_id,
+                        tenant_id=personal_tenant_id(user),
+                        owner_user_id=user.user_id,
+                        provisioner="external",
+                        metadata={"byoc": True},
+                    ),
+                )
+            except ValueError as exc:
+                record = await run_in_threadpool(
+                    runtime_service.get,
+                    runtime_id,
+                )
+                if record.owner_user_id != user.user_id:
+                    raise HTTPException(
+                        status_code=409,
+                        detail="Desktop runtime ID is unavailable",
+                    ) from exc
+        if record.state is not RuntimeState.RUNNING:
+            try:
+                record = await runtime_service.execute(
+                    "start",
+                    record.runtime_id,
+                )
+            except (
+                RuntimeOperationConflictError,
+                RuntimeProvisionerUnavailableError,
+            ) as exc:
+                raise HTTPException(status_code=409, detail=str(exc)) from exc
+            except ValueError as exc:
+                raise HTTPException(status_code=409, detail=str(exc)) from exc
+        token = await run_in_threadpool(
+            model_catalog.issue_token,
+            record,
+        )
+        await record_audit(
+            user,
+            "model_credential.issue",
+            "runtime",
+            record.runtime_id,
+            {"provisioner": "external"},
+        )
+        return {
+            "model_url": external.model_base_url,
+            "token": token,
+            "runtime_id": record.runtime_id,
+            "rotation": "each-call",
+        }
+
     @app.get("/api/hub/images")
     async def list_runtime_images(
         _: HubUser = Depends(require_admin),
@@ -1189,7 +1306,7 @@ def create_hub_app(  # pylint: disable=too-many-statements
                     "Hub runtime.create failure audit was not persisted",
                 )
 
-        reserved_metadata = {"local", "docker", "user_profile"} & set(
+        reserved_metadata = {"local", "docker", "external", "user_profile"} & set(
             body.metadata,
         )
         if reserved_metadata:

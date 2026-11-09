@@ -5,13 +5,13 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 import logging
 
 import httpx
 
-from .models import RuntimeRecord
+from .models import RuntimeRecord, RuntimeState
 
 
 @dataclass(frozen=True)
@@ -131,3 +131,56 @@ class RuntimeProvisioner(ABC):
     @abstractmethod
     def close(self) -> None:
         """Release all processes or connections owned by this provisioner."""
+
+
+class ExternalRuntimeProvisioner(RuntimeProvisioner):
+    """Shadow records for desktop clients that execute on user devices.
+
+    The Hub never owns a process or data directory for these runtimes:
+    the client runs locally and the Hub only serves as its model
+    gateway, seat, and token-budget checkpoint. Lifecycle calls simply
+    persist the desired state so the capability chain in the model
+    catalog can admit or reject the client's requests.
+    """
+
+    name = "external"
+    security_level = "external-client-unmanaged"
+
+    def preflight(self, root_dir: Path) -> RuntimeProvisionerAvailability:
+        """Always available: there is no server-side boundary to probe."""
+        del root_dir
+        return RuntimeProvisionerAvailability(available=True)
+
+    def start(
+        self,
+        record: RuntimeRecord,
+        credentials: Mapping[str, str],
+    ) -> RuntimeRecord:
+        """Mark the shadow record running without launching anything."""
+        del credentials
+        return replace(record, state=RuntimeState.RUNNING, pid=None)
+
+    def stop(self, record: RuntimeRecord) -> RuntimeRecord:
+        """Mark the shadow record stopped without touching a device."""
+        return replace(record, state=RuntimeState.STOPPED, pid=None)
+
+    def status(self, record: RuntimeRecord) -> RuntimeRecord:
+        """Reflect the desired state: no local process can be observed."""
+        if record.state == record.desired_state:
+            return record
+        if record.desired_state is RuntimeState.RUNNING:
+            return replace(record, state=RuntimeState.RUNNING, pid=None)
+        if record.desired_state is RuntimeState.STOPPED:
+            return replace(record, state=RuntimeState.STOPPED, pid=None)
+        return record
+
+    @staticmethod
+    def verify_model_connection(
+        record: RuntimeRecord,
+        credentials: Mapping[str, str],
+    ) -> None:
+        """The device is not hosted here; there is nothing to probe."""
+        del record, credentials
+
+    def close(self) -> None:
+        """Nothing is owned, so nothing has to be released."""
