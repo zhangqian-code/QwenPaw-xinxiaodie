@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "hub-connection"
+description = "Allows the frontend to connect, observe, and disconnect the enterprise Hub (BYOC desktop client mode)."
+commands.allow = ["hub_connect", "hub_status", "hub_disconnect"]

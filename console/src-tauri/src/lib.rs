@@ -8,6 +8,7 @@ mod computer_use_helper;
 mod computer_use_protocol;
 mod computer_use_runtime;
 mod external_link;
+mod hub_connection;
 mod notifications;
 mod notification_delivery;
 #[cfg(all(target_os = "macos", debug_assertions))]
@@ -72,6 +73,9 @@ pub fn run() {
             backend::restart_backend,
             external_link::open_external_link,
             external_link::open_workspace_html,
+            hub_connection::hub_connect,
+            hub_connection::hub_status,
+            hub_connection::hub_disconnect,
             updates::coordination::confirm_desktop_update,
             updates::check_desktop_update,
             updates::install_desktop_update,

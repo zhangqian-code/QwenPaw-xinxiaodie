@@ -14,6 +14,7 @@
     "devtools",
     "dialog:allow-open",
     "dialog:allow-save",
+    "hub-connection",
     "open-external-link",
     "tray",
     "core:window:allow-set-position",
