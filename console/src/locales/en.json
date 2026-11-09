@@ -474,7 +474,8 @@
     },
     "pages": {
       "general": "General",
-      "navigation": "Sidebar"
+      "navigation": "Sidebar",
+      "enterpriseHub": "Enterprise Hub"
     },
     "descriptions": {
       "general": "Language, theme and application behavior",
@@ -496,7 +497,8 @@
       "tokenUsage": "Usage statistics and trends",
       "backups": "Export, restore and migrate data",
       "debug": "Logs and diagnostics",
-      "extension": "Settings provided by an extension"
+      "extension": "Settings provided by an extension",
+      "enterpriseHub": "Connect to an enterprise Hub for seats and token budgets"
     },
     "appearanceAndLanguage": "Appearance & language",
     "desktopApplication": "Desktop app",
@@ -6072,6 +6074,45 @@
       "10": "Sydney",
       "11": "Nouméa",
       "12": "Suva"
+    }
+  },
+  "hubConnection": {
+    "title": "Enterprise Hub",
+    "subtitle": "Once connected, model calls from this device are routed through the Hub gateway and governed by your organization's seat and token budget.",
+    "serverAddress": "Server address",
+    "serverAddressHint": "For example https://hub.example.com or http://192.168.0.25:8088",
+    "username": "Username",
+    "password": "Password",
+    "passwordHint": "The password is used once and never stored on this device.",
+    "connect": "Connect",
+    "connecting": "Connecting…",
+    "connectedAs": "Connected as {{user}}",
+    "connectedToast": "Connected to the enterprise Hub",
+    "disconnect": "Disconnect",
+    "disconnectedToast": "Disconnected from the Hub",
+    "refresh": "Refresh",
+    "restartNotice": "The model configuration applies after the backend restarts.",
+    "restartFailed": "Backend restart failed",
+    "rotationNotice": "Each connection rotates this device's credential; previously issued credentials stop working immediately.",
+    "desktopOnly": "The enterprise Hub connection is only available in the desktop app.",
+    "usageUnavailable": "Usage is temporarily unavailable.",
+    "usage": {
+      "limit": "Monthly token budget",
+      "used": "Used",
+      "reserved": "Reserved by active requests",
+      "remaining": "Remaining",
+      "requests": "Requests this period",
+      "timezone": "Accounting timezone",
+      "unlimited": "Unlimited",
+      "orgBlocked": "The organization budget is exhausted; model requests are rejected."
+    },
+    "errors": {
+      "invalidUrl": "Invalid server address",
+      "unreachable": "Cannot reach the server; check the address and your network",
+      "invalidCredentials": "Incorrect username or password",
+      "byocDisabled": "Desktop client access is not enabled on this server; contact your administrator",
+      "serverError": "Server error",
+      "unknown": "Connection failed"
     }
   }
 }

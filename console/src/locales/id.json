@@ -430,7 +430,8 @@
     },
     "pages": {
       "general": "Umum",
-      "navigation": "Bilah samping"
+      "navigation": "Bilah samping",
+      "enterpriseHub": "Hub Perusahaan"
     },
     "descriptions": {
       "general": "Bahasa, tema, dan perilaku aplikasi",
@@ -452,7 +453,8 @@
       "tokenUsage": "Statistik dan tren penggunaan",
       "backups": "Ekspor, pulihkan, dan migrasikan data",
       "debug": "Log dan diagnostik",
-      "extension": "Pengaturan yang disediakan oleh ekstensi"
+      "extension": "Pengaturan yang disediakan oleh ekstensi",
+      "enterpriseHub": "Hubungkan ke Hub perusahaan untuk kursi dan kuota token"
     },
     "appearanceAndLanguage": "Tampilan & bahasa",
     "desktopApplication": "Aplikasi desktop",
@@ -4972,6 +4974,45 @@
       "10": "Sydney",
       "11": "Nouméa",
       "12": "Suva"
+    }
+  },
+  "hubConnection": {
+    "title": "Hub Perusahaan",
+    "subtitle": "Setelah terhubung, panggilan model dari perangkat ini melewati gateway Hub dan mengikuti kuota kursi serta token organisasi.",
+    "serverAddress": "Alamat server",
+    "serverAddressHint": "Contoh https://hub.example.com atau http://192.168.0.25:8088",
+    "username": "Nama pengguna",
+    "password": "Kata sandi",
+    "passwordHint": "Kata sandi hanya dipakai sekali dan tidak pernah disimpan di perangkat ini.",
+    "connect": "Hubungkan",
+    "connecting": "Menghubungkan…",
+    "connectedAs": "Terhubung sebagai {{user}}",
+    "connectedToast": "Terhubung ke Hub perusahaan",
+    "disconnect": "Putuskan",
+    "disconnectedToast": "Terputus dari Hub",
+    "refresh": "Segarkan",
+    "restartNotice": "Konfigurasi model diterapkan setelah backend dimulai ulang.",
+    "restartFailed": "Gagal memulai ulang backend",
+    "rotationNotice": "Setiap koneksi memperbarui kredensial perangkat ini; kredensial lama langsung tidak berlaku.",
+    "desktopOnly": "Koneksi Hub perusahaan hanya tersedia di aplikasi desktop.",
+    "usageUnavailable": "Informasi penggunaan sementara tidak tersedia.",
+    "usage": {
+      "limit": "Kuota token bulanan",
+      "used": "Terpakai",
+      "reserved": "Dicadangkan permintaan aktif",
+      "remaining": "Tersisa",
+      "requests": "Permintaan periode ini",
+      "timezone": "Zona waktu pencatatan",
+      "unlimited": "Tanpa batas",
+      "orgBlocked": "Kuota organisasi telah habis; permintaan model akan ditolak."
+    },
+    "errors": {
+      "invalidUrl": "Alamat server tidak valid",
+      "unreachable": "Tidak dapat menjangkau server; periksa alamat dan jaringan",
+      "invalidCredentials": "Nama pengguna atau kata sandi salah",
+      "byocDisabled": "Akses klien desktop tidak diaktifkan di server ini; hubungi administrator",
+      "serverError": "Kesalahan server",
+      "unknown": "Koneksi gagal"
     }
   }
 }

@@ -3284,7 +3284,8 @@
     },
     "pages": {
       "general": "一般",
-      "navigation": "サイドバー"
+      "navigation": "サイドバー",
+      "enterpriseHub": "エンタープライズ Hub"
     },
     "descriptions": {
       "general": "言語、テーマ、アプリの動作",
@@ -3306,7 +3307,8 @@
       "tokenUsage": "使用状況の統計と推移",
       "backups": "データのエクスポート、復元、移行",
       "debug": "ログと診断",
-      "extension": "拡張機能が提供する設定"
+      "extension": "拡張機能が提供する設定",
+      "enterpriseHub": "エンタープライズ Hub に接続して席とトークン枠を管理"
     },
     "appearanceAndLanguage": "外観と言語",
     "desktopApplication": "デスクトップアプリ",
@@ -5225,6 +5227,45 @@
       "10": "シドニー",
       "11": "ヌメア",
       "12": "スバ"
+    }
+  },
+  "hubConnection": {
+    "title": "エンタープライズ Hub",
+    "subtitle": "接続すると、この端末のモデル呼び出しは Hub ゲートウェイ経由となり、組織の席とトークン枠の管理対象になります。",
+    "serverAddress": "サーバーアドレス",
+    "serverAddressHint": "例：https://hub.example.com または http://192.168.0.25:8088",
+    "username": "ユーザー名",
+    "password": "パスワード",
+    "passwordHint": "パスワードは一度だけ使用され、端末には保存されません。",
+    "connect": "接続",
+    "connecting": "接続中…",
+    "connectedAs": "接続済み：{{user}}",
+    "connectedToast": "エンタープライズ Hub に接続しました",
+    "disconnect": "切断",
+    "disconnectedToast": "Hub から切断しました",
+    "refresh": "更新",
+    "restartNotice": "モデル構成はバックエンドの再起動後に適用されます。",
+    "restartFailed": "バックエンドの再起動に失敗しました",
+    "rotationNotice": "接続のたびにこの端末の資格情報は更新され、以前の資格情報は直ちに無効化されます。",
+    "desktopOnly": "エンタープライズ Hub 接続はデスクトップアプリでのみ利用できます。",
+    "usageUnavailable": "使用量情報は一時的に利用できません。",
+    "usage": {
+      "limit": "月間トークン枠",
+      "used": "使用済み",
+      "reserved": "実行中リクエストの予約",
+      "remaining": "残量",
+      "requests": "期間内リクエスト数",
+      "timezone": "集計タイムゾーン",
+      "unlimited": "無制限",
+      "orgBlocked": "組織の枠を使い切ったため、モデルリクエストは拒否されます。"
+    },
+    "errors": {
+      "invalidUrl": "サーバーアドレスが無効です",
+      "unreachable": "サーバーに接続できません。アドレスとネットワークを確認してください",
+      "invalidCredentials": "ユーザー名またはパスワードが正しくありません",
+      "byocDisabled": "このサーバーではデスクトップクライアント接続が有効化されていません。管理者に連絡してください",
+      "serverError": "サーバーエラー",
+      "unknown": "接続に失敗しました"
     }
   }
 }

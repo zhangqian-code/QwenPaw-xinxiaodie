@@ -3538,7 +3538,8 @@
     },
     "pages": {
       "general": "Geral",
-      "navigation": "Barra lateral"
+      "navigation": "Barra lateral",
+      "enterpriseHub": "Hub Corporativo"
     },
     "descriptions": {
       "general": "Idioma, tema e comportamento do aplicativo",
@@ -3560,7 +3561,8 @@
       "tokenUsage": "Estatísticas e tendências de uso",
       "backups": "Exportar, restaurar e migrar dados",
       "debug": "Logs e diagnóstico",
-      "extension": "Configurações fornecidas por uma extensão"
+      "extension": "Configurações fornecidas por uma extensão",
+      "enterpriseHub": "Conecte-se a um Hub corporativo para assentos e cotas de tokens"
     },
     "appearanceAndLanguage": "Aparência e idioma",
     "desktopApplication": "Aplicativo desktop",
@@ -5277,6 +5279,45 @@
       "10": "Sydney",
       "11": "Nouméa",
       "12": "Suva"
+    }
+  },
+  "hubConnection": {
+    "title": "Hub Corporativo",
+    "subtitle": "Após a conexão, as chamadas de modelo deste dispositivo passam pelo gateway do Hub e seguem as cotas de assentos e tokens da organização.",
+    "serverAddress": "Endereço do servidor",
+    "serverAddressHint": "Por exemplo https://hub.example.com ou http://192.168.0.25:8088",
+    "username": "Usuário",
+    "password": "Senha",
+    "passwordHint": "A senha é usada uma única vez e nunca é armazenada neste dispositivo.",
+    "connect": "Conectar",
+    "connecting": "Conectando…",
+    "connectedAs": "Conectado como {{user}}",
+    "connectedToast": "Conectado ao Hub corporativo",
+    "disconnect": "Desconectar",
+    "disconnectedToast": "Desconectado do Hub",
+    "refresh": "Atualizar",
+    "restartNotice": "A configuração de modelos é aplicada após a reinicialização do backend.",
+    "restartFailed": "Falha ao reiniciar o backend",
+    "rotationNotice": "Cada conexão renova a credencial deste dispositivo; credenciais anteriores deixam de funcionar imediatamente.",
+    "desktopOnly": "A conexão com o Hub corporativo está disponível apenas no aplicativo desktop.",
+    "usageUnavailable": "As informações de uso estão temporariamente indisponíveis.",
+    "usage": {
+      "limit": "Cota mensal de tokens",
+      "used": "Usado",
+      "reserved": "Reservado por requisições ativas",
+      "remaining": "Restante",
+      "requests": "Requisições no período",
+      "timezone": "Fuso horário de contabilidade",
+      "unlimited": "Ilimitado",
+      "orgBlocked": "A cota da organização acabou; requisições de modelo serão rejeitadas."
+    },
+    "errors": {
+      "invalidUrl": "Endereço do servidor inválido",
+      "unreachable": "Não foi possível conectar ao servidor; verifique o endereço e a rede",
+      "invalidCredentials": "Usuário ou senha incorretos",
+      "byocDisabled": "O acesso de cliente desktop não está habilitado neste servidor; contate o administrador",
+      "serverError": "Erro do servidor",
+      "unknown": "Falha na conexão"
     }
   }
 }

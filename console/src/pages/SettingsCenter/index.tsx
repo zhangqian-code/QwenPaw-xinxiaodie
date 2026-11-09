@@ -12,6 +12,7 @@ import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import {
   Archive,
   Blocks,
+  Building2,
   CalendarDays,
   ArrowLeft,
   Bot,
@@ -60,6 +61,7 @@ import {
 import { useAgentStore } from "@/stores/agentStore";
 import { supportsPortabilityImport } from "@/utils/agentBackend";
 import GeneralSettings from "./GeneralSettings";
+import HubConnectionSettings from "./HubConnectionSettings";
 import SettingsAgentSelector from "./SettingsAgentSelector";
 import styles from "./index.module.less";
 import {
@@ -128,6 +130,16 @@ const SETTINGS_GROUPS: SettingsGroupDefinition[] = [
         descriptionFallback: "Language, theme and application behavior",
         Component: GeneralSettings,
         Icon: Wrench,
+      },
+      {
+        key: "enterprise-hub",
+        labelKey: "settingsCenter.pages.enterpriseHub",
+        fallback: "Enterprise Hub",
+        descriptionKey: "settingsCenter.descriptions.enterpriseHub",
+        descriptionFallback:
+          "Connect to an enterprise Hub for seats and token budgets",
+        Component: HubConnectionSettings,
+        Icon: Building2,
       },
     ],
   },

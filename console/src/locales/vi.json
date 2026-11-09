@@ -401,7 +401,8 @@
     },
     "pages": {
       "general": "Chung",
-      "navigation": "Thanh bên"
+      "navigation": "Thanh bên",
+      "enterpriseHub": "Hub doanh nghiệp"
     },
     "descriptions": {
       "general": "Ngôn ngữ, giao diện và hành vi ứng dụng",
@@ -423,7 +424,8 @@
       "tokenUsage": "Thống kê và xu hướng sử dụng",
       "backups": "Xuất, khôi phục và di chuyển dữ liệu",
       "debug": "Nhật ký và chẩn đoán",
-      "extension": "Cài đặt do tiện ích mở rộng cung cấp"
+      "extension": "Cài đặt do tiện ích mở rộng cung cấp",
+      "enterpriseHub": "Kết nối Hub doanh nghiệp để quản lý ghế và hạn mức token"
     },
     "appearanceAndLanguage": "Giao diện và ngôn ngữ",
     "desktopApplication": "Ứng dụng máy tính",
@@ -4291,6 +4293,45 @@
       "10": "Sydney",
       "11": "Nouméa",
       "12": "Suva"
+    }
+  },
+  "hubConnection": {
+    "title": "Hub doanh nghiệp",
+    "subtitle": "Sau khi kết nối, các lệnh gọi mô hình từ thiết bị này đi qua cổng Hub và chịu quản lý của ghế cùng hạn mức token của tổ chức.",
+    "serverAddress": "Địa chỉ máy chủ",
+    "serverAddressHint": "Ví dụ https://hub.example.com hoặc http://192.168.0.25:8088",
+    "username": "Tên đăng nhập",
+    "password": "Mật khẩu",
+    "passwordHint": "Mật khẩu chỉ dùng một lần và không được lưu trên thiết bị này.",
+    "connect": "Kết nối",
+    "connecting": "Đang kết nối…",
+    "connectedAs": "Đã kết nối: {{user}}",
+    "connectedToast": "Đã kết nối với Hub doanh nghiệp",
+    "disconnect": "Ngắt kết nối",
+    "disconnectedToast": "Đã ngắt kết nối khỏi Hub",
+    "refresh": "Làm mới",
+    "restartNotice": "Cấu hình mô hình có hiệu lực sau khi backend khởi động lại.",
+    "restartFailed": "Khởi động lại backend thất bại",
+    "rotationNotice": "Mỗi lần kết nối sẽ thay mới chứng chỉ của thiết bị này; chứng chỉ cũ lập tức hết hiệu lực.",
+    "desktopOnly": "Kết nối Hub doanh nghiệp chỉ khả dụng trong ứng dụng desktop.",
+    "usageUnavailable": "Thông tin sử dụng tạm thời không khả dụng.",
+    "usage": {
+      "limit": "Hạn mức token hàng tháng",
+      "used": "Đã dùng",
+      "reserved": "Đặt trước bởi yêu cầu đang chạy",
+      "remaining": "Còn lại",
+      "requests": "Số yêu cầu trong kỳ",
+      "timezone": "Múi giờ thống kê",
+      "unlimited": "Không giới hạn",
+      "orgBlocked": "Hạn mức của tổ chức đã hết; yêu cầu mô hình sẽ bị từ chối."
+    },
+    "errors": {
+      "invalidUrl": "Địa chỉ máy chủ không hợp lệ",
+      "unreachable": "Không thể kết nối máy chủ; kiểm tra địa chỉ và mạng",
+      "invalidCredentials": "Tên đăng nhập hoặc mật khẩu không đúng",
+      "byocDisabled": "Máy chủ này chưa bật truy cập client desktop; hãy liên hệ quản trị viên",
+      "serverError": "Lỗi máy chủ",
+      "unknown": "Kết nối thất bại"
     }
   }
 }

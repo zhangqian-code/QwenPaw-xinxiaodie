@@ -474,7 +474,8 @@
     },
     "pages": {
       "general": "通用",
-      "navigation": "侧边栏"
+      "navigation": "侧边栏",
+      "enterpriseHub": "企业 Hub"
     },
     "descriptions": {
       "general": "语言、主题和应用行为",
@@ -496,7 +497,8 @@
       "tokenUsage": "用量统计与趋势",
       "backups": "导出、恢复和迁移数据",
       "debug": "日志与问题诊断",
-      "extension": "插件提供的设置"
+      "extension": "插件提供的设置",
+      "enterpriseHub": "连接企业 Hub，统一管控席位与额度"
     },
     "appearanceAndLanguage": "外观与语言",
     "desktopApplication": "桌面应用",
@@ -6088,6 +6090,45 @@
       "10": "悉尼",
       "11": "努美阿",
       "12": "苏瓦"
+    }
+  },
+  "hubConnection": {
+    "title": "企业 Hub",
+    "subtitle": "连接后，本机的模型调用将经由企业 Hub 网关，并受组织席位与 Token 额度管控。",
+    "serverAddress": "服务器地址",
+    "serverAddressHint": "例如 https://hub.example.com 或 http://192.168.0.25:8088",
+    "username": "用户名",
+    "password": "密码",
+    "passwordHint": "密码仅使用一次，不会保存在本设备上。",
+    "connect": "连接",
+    "connecting": "连接中…",
+    "connectedAs": "已连接：{{user}}",
+    "connectedToast": "已连接企业 Hub",
+    "disconnect": "断开连接",
+    "disconnectedToast": "已断开企业 Hub",
+    "refresh": "刷新",
+    "restartNotice": "模型配置将在后端重启后生效。",
+    "restartFailed": "后端重启失败",
+    "rotationNotice": "每次连接都会轮换本设备的凭证；此前签发的凭证会立即失效。",
+    "desktopOnly": "企业 Hub 连接仅在桌面客户端中可用。",
+    "usageUnavailable": "额度信息暂时不可用。",
+    "usage": {
+      "limit": "本月 Token 额度",
+      "used": "已使用",
+      "reserved": "进行中请求占用",
+      "remaining": "剩余",
+      "requests": "本期请求数",
+      "timezone": "统计时区",
+      "unlimited": "不限",
+      "orgBlocked": "组织额度已用尽，模型请求将被拒绝。"
+    },
+    "errors": {
+      "invalidUrl": "服务器地址无效",
+      "unreachable": "无法连接服务器，请检查地址与网络",
+      "invalidCredentials": "用户名或密码错误",
+      "byocDisabled": "服务器未启用桌面客户端接入，请联系管理员",
+      "serverError": "服务器错误",
+      "unknown": "连接失败"
     }
   }
 }
