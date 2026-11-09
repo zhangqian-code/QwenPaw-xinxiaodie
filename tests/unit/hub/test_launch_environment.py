@@ -59,3 +59,19 @@ def test_runtime_path_includes_install_scripts(tmp_path, monkeypatch):
         {},
     )
     assert scripts in env["PATH"].split(os.pathsep)
+
+
+def test_runtime_bypasses_system_proxy_for_loopback_services(
+    tmp_path,
+    monkeypatch,
+):
+    monkeypatch.setenv("NO_PROXY", "host-only.example")
+    env = local_provisioner.LocalProcessRuntimeProvisioner.runtime_environment(
+        runtime_record(tmp_path),
+        {"no_proxy": "user.example"},
+    )
+
+    expected = {"user.example", "127.0.0.1", "localhost", "::1"}
+    assert set(env["NO_PROXY"].split(",")) == expected
+    assert env["no_proxy"] == env["NO_PROXY"]
+    assert "host-only.example" not in env["NO_PROXY"]

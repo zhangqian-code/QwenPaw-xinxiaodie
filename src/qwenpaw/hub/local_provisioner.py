@@ -33,6 +33,21 @@ from .windows_reverse_tunnel import WindowsReverseTunnelBroker
 
 _START_TIMEOUT_SECONDS = 30.0
 _STOP_TIMEOUT_SECONDS = 10.0
+_LOOPBACK_NO_PROXY = ("127.0.0.1", "localhost", "::1")
+
+
+def _ensure_loopback_proxy_bypass(environment: dict[str, str]) -> None:
+    """Keep Hub-owned loopback services out of OS and user proxies."""
+    entries: list[str] = []
+    for name in ("NO_PROXY", "no_proxy"):
+        entries.extend(
+            item.strip()
+            for item in environment.get(name, "").split(",")
+            if item.strip()
+        )
+    value = ",".join(dict.fromkeys([*entries, *_LOOPBACK_NO_PROXY]))
+    environment["NO_PROXY"] = value
+    environment["no_proxy"] = value
 
 
 def allocate_loopback_port() -> int:
@@ -341,6 +356,7 @@ class LocalProcessRuntimeProvisioner(RuntimeProvisioner):
                 if runtime_credential_name_allowed(name)
             },
         )
+        _ensure_loopback_proxy_bypass(environment)
         environment["HOME"] = str(record.working_dir)
         environment["TMP"] = str(record.working_dir / "tmp")
         environment["TEMP"] = str(record.working_dir / "tmp")
