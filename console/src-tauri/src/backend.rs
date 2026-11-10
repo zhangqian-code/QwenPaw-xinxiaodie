@@ -64,6 +64,50 @@ pub(crate) async fn restart_backend(app: tauri::AppHandle) -> Result<(), String>
     attach(&app).await
 }
 
+/// Restart the shared runtime so changed environment variables take effect.
+///
+/// [`restart_backend`] only re-attaches to a runtime that is already alive, so
+/// a process started before the Hub credentials changed keeps the stale
+/// `QWENPAW_HUB_MODEL_URL` / `QWENPAW_HUB_MODEL_TOKEN` variables: the desktop
+/// then asks the gateway with a rotated (dead) token and the organization
+/// catalog fails to load. Stopping the runtime first makes the following
+/// connect launch a fresh process with the current environment. Shutdown is
+/// refused while other desktop clients are still attached, so a second window
+/// can never be silently cut off.
+#[tauri::command]
+pub(crate) async fn restart_backend_fresh(app: tauri::AppHandle) -> Result<(), String> {
+    let state = app.state::<BackendState>();
+    let _operation = state.lifecycle.lock().await;
+    state.detach();
+    let current = state
+        .runtime
+        .lock()
+        .expect("backend runtime poisoned")
+        .take();
+    if let Some(runtime) = current {
+        // Our own connection is aborted above; give the server a moment to
+        // release it before treating "other clients" as a real conflict.
+        let mut waiting = Some(OTHER_CLIENTS_ERROR.to_string());
+        for _ in 0..10 {
+            match runtime.stop().await {
+                Ok(_) => {
+                    waiting = None;
+                    break;
+                }
+                Err(err) if err == OTHER_CLIENTS_ERROR => {
+                    waiting = Some(err);
+                    tokio::time::sleep(Duration::from_millis(200)).await;
+                }
+                Err(err) => return Err(err),
+            }
+        }
+        if let Some(err) = waiting {
+            return Err(err);
+        }
+    }
+    attach(&app).await
+}
+
 pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     app.handle().plugin(
         tauri_plugin_log::Builder::default()

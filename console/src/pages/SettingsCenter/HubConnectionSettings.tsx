@@ -4,7 +4,7 @@ import { Building2, Link, Link2Off, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { isTauriRuntime } from "@/tauri/backendRuntime";
-import { restartAgentHost } from "@/tauri/agentHost";
+import { restartAgentHostFresh } from "@/tauri/agentHost";
 import {
   connectHub,
   disconnectHub,
@@ -134,7 +134,9 @@ export default function HubConnectionSettings() {
 
   const restartBackend = async () => {
     try {
-      await restartAgentHost();
+      // Fresh restart: re-attaching would keep the previous process env, so a
+      // rotated Hub token would stay invalid and the catalog would not load.
+      await restartAgentHostFresh();
     } catch (error) {
       message.warning(
         t("hubConnection.restartFailed", "Backend restart failed") +

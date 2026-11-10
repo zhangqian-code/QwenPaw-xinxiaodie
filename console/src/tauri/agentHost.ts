@@ -47,3 +47,14 @@ export async function connectAgentHost(
 export function restartAgentHost(): Promise<void> {
   return invoke("restart_backend");
 }
+
+/**
+ * Restart the backend process so changed environment variables apply.
+ *
+ * `restartAgentHost` merely re-attaches to a running runtime; after Hub
+ * credentials are rotated that leaves the stale token in place and the
+ * organization catalog fails to load.
+ */
+export function restartAgentHostFresh(): Promise<void> {
+  return invoke("restart_backend_fresh");
+}

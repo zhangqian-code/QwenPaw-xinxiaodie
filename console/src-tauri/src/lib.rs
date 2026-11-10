@@ -71,6 +71,7 @@ pub fn run() {
             backend_download::download_backend_file,
             backend::agent_host_state,
             backend::restart_backend,
+            backend::restart_backend_fresh,
             external_link::open_external_link,
             external_link::open_workspace_html,
             hub_connection::hub_connect,
