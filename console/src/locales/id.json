@@ -63,16 +63,16 @@
   },
   "desktop": {
     "update": {
-      "title": "Perbarui 新小蝶?",
+      "title": "Perbarui QwenPaw?",
       "otherWindows": "Ada {{count}} jendela lain yang terbuka.",
       "otherWindows_one": "Ada {{count}} jendela lain yang terbuka.",
       "otherWindows_other": "Ada {{count}} jendela lain yang terbuka.",
-      "description": "Pembaruan akan menutup semua jendela 新小蝶 dan menghentikan tugas yang sedang berjalan.",
+      "description": "Pembaruan akan menutup semua jendela QwenPaw dan menghentikan tugas yang sedang berjalan.",
       "confirm": "Tutup dan perbarui",
       "preparing": "Menutup jendela…"
     },
     "closeWindow": {
-      "title": "Tutup 新小蝶?",
+      "title": "Tutup QwenPaw?",
       "description": "Tetap berjalan di latar belakang untuk melanjutkan tugas. Keluar sepenuhnya akan mengakhiri tugas yang sedang berjalan.",
       "remember": "Ingat pilihan saya",
       "showWindow": "Tampilkan Jendela",
@@ -81,7 +81,7 @@
       "keepRunning": "Jalankan di latar belakang",
       "quitting": "Keluar…",
       "stopService": "Keluar sepenuhnya",
-      "stopBlocked": "新小蝶 masih digunakan di jendela atau aplikasi lain. Tutup semuanya sebelum keluar sepenuhnya.",
+      "stopBlocked": "QwenPaw masih digunakan di jendela atau aplikasi lain. Tutup semuanya sebelum keluar sepenuhnya.",
       "preference": "Tutup Jendela",
       "askEveryTime": "Tanya setiap saat"
     }
@@ -120,9 +120,9 @@
     }
   },
   "portabilityImport": {
-    "qwenpawOnly": "Impor hanya tersedia untuk agen yang menggunakan backend 新小蝶. Pilih agen 新小蝶 untuk melanjutkan.",
+    "qwenpawOnly": "Impor hanya tersedia untuk agen yang menggunakan backend QwenPaw. Pilih agen QwenPaw untuk melanjutkan.",
     "title": "Impor",
-    "description": "Impor data dari aplikasi lain ke 新小蝶. Pilih sumber, lalu pratinjau dan pilih kontennya. Data hanya ditulis ke 新小蝶 setelah Anda memulai impor.",
+    "description": "Impor data dari aplikasi lain ke QwenPaw. Pilih sumber, lalu pratinjau dan pilih kontennya. Data hanya ditulis ke QwenPaw setelah Anda memulai impor.",
     "steps": {
       "sources": "Aplikasi",
       "inventory": "Pilih konten",
@@ -171,14 +171,14 @@
     "importing": "Impor sedang berjalan",
     "cancelling": "Menghentikan impor",
     "cancellingHint": "Menunggu Agent perbaikan kompatibilitas berhenti dengan aman.",
-    "keepOpen": "Tinjau status setiap item di bawah. Jangan tutup 新小蝶 selama impor.",
+    "keepOpen": "Tinjau status setiap item di bawah. Jangan tutup QwenPaw selama impor.",
     "details": "Detail migrasi",
     "targetAgent": "Agent tujuan: {{agent}}",
     "selectAllFailed": "Pilih semua alat yang gagal",
     "retrySelected": "Coba lagi yang dipilih ({{count}})",
-    "retryConfirm": "Coba lagi {{count}} alat gagal yang dipilih? Item 新小蝶 yang sudah ada akan dipertahankan.",
+    "retryConfirm": "Coba lagi {{count}} alat gagal yang dipilih? Item QwenPaw yang sudah ada akan dipertahankan.",
     "pluginWarningTitle": "Peringatan eksekusi plugin",
-    "pluginWarning": "Plugin ini dapat memasang dependensi Python, menjalankan kode dalam proses 新小蝶, serta mendaftarkan alat, Hook, rute, atau perintah global. Memilih plugin juga mengimpor konfigurasi dan kredensial MCP terikatnya dalam keadaan nonaktif untuk ditinjau. Impor hanya plugin dari sumber yang tepercaya.",
+    "pluginWarning": "Plugin ini dapat memasang dependensi Python, menjalankan kode dalam proses QwenPaw, serta mendaftarkan alat, Hook, rute, atau perintah global. Memilih plugin juga mengimpor konfigurasi dan kredensial MCP terikatnya dalam keadaan nonaktif untuk ditinjau. Impor hanya plugin dari sumber yang tepercaya.",
     "pluginWarningConfirm": "Saya memercayai sumber plugin ini dan mengizinkan pemasangan dependensi serta eksekusi kode.",
     "pluginWarningAction": "Konfirmasi dan impor",
     "done": "Selesai"
@@ -316,13 +316,13 @@
     "appInstalled": "Aplikasi berhasil diinstal",
     "appInstallFailed": "Instalasi aplikasi gagal",
     "appCompatibilityWarningTitle": "Peringatan kompatibilitas aplikasi",
-    "appCompatibilityWarningContent": "Aplikasi ini ditujukan untuk 新小蝶 {{labels}}, sedangkan versi 新小蝶 saat ini adalah {{version}}. Instalasi dapat menyebabkan kesalahan. Lanjutkan?",
+    "appCompatibilityWarningContent": "Aplikasi ini ditujukan untuk QwenPaw {{labels}}, sedangkan versi QwenPaw saat ini adalah {{version}}. Instalasi dapat menyebabkan kesalahan. Lanjutkan?",
     "appCompatibilityWarningConfirm": "Tetap instal",
-    "appCompatibilityUnverified": "Kompatibilitas dengan versi 新小蝶 saat ini belum diverifikasi.",
+    "appCompatibilityUnverified": "Kompatibilitas dengan versi QwenPaw saat ini belum diverifikasi.",
     "restoreAll": "Pulihkan semua",
     "returnToConsole": "Kembali ke konsol",
     "desktopMode": "Mode desktop",
-    "qwenpawMenu": "Menu 新小蝶",
+    "qwenpawMenu": "Menu QwenPaw",
     "restoredAll": "Semua aplikasi dipulihkan",
     "sortBy": "Urutkan berdasarkan",
     "sortFree": "Susunan bebas",
@@ -358,7 +358,7 @@
       "title": "Versi baru tersedia: v{{version}}",
       "viewReleases": "Lihat Rilis",
       "installDesktopUpdate": "Perbarui Sekarang",
-      "desktopInstallHint": "新小蝶 {{version}} siap dipasang. Aplikasi akan dimulai ulang setelah pembaruan.",
+      "desktopInstallHint": "QwenPaw Desktop {{version}} siap dipasang. Aplikasi akan dimulai ulang setelah pembaruan.",
       "checking": "Memeriksa pembaruan…",
       "checkingHint": "Memeriksa versi terbaru",
       "downloading": "Mengunduh pembaruan",
@@ -375,7 +375,7 @@
       "errors": {
         "network": "Tidak dapat menjangkau server pembaruan. Periksa internet dan coba lagi.",
         "signature": "Tanda tangan file pembaruan tidak valid. Coba unduh lagi.",
-        "appLocation": "新小蝶 berjalan dari lokasi macOS yang hanya-baca. Pindahkan 新小蝶.app ke folder Applications, jalankan dari sana, lalu coba perbarui lagi.",
+        "appLocation": "QwenPaw berjalan dari lokasi macOS yang hanya-baca. Pindahkan QwenPaw.app ke folder Applications, jalankan dari sana, lalu coba perbarui lagi.",
         "other": "Pembaruan gagal."
       },
       "updateLater": "Unduh di Latar Belakang",
@@ -393,7 +393,7 @@
     "quickMenu": {
       "settings": "Pengaturan",
       "appearance": "Tampilan",
-      "about": "Tentang 新小蝶"
+      "about": "Tentang QwenPaw"
     },
     "collapse": "Ciutkan bilah samping",
     "expand": "Luaskan bilah samping",
@@ -421,7 +421,7 @@
     "searchAgentTaskOnly": "Pengaturan ini hanya tersedia untuk tugas agen.",
     "searchEnableFallback": "Aktifkan model cadangan untuk mengonfigurasi daftar model cadangan.",
     "searchUnsupportedChannel": "Kanal ini tidak mendukung pengaturan kontrol akses ini.",
-    "searchUnsupportedBackend": "Perutean model tersedia untuk agen 新小蝶.",
+    "searchUnsupportedBackend": "Perutean model tersedia untuk agen QwenPaw.",
     "groups": {
       "application": "Pengaturan aplikasi",
       "agentConfiguration": "Konfigurasi agen",
@@ -436,7 +436,7 @@
     "descriptions": {
       "general": "Bahasa, tema, dan perilaku aplikasi",
       "navigation": "Visibilitas bilah samping",
-      "agents": "Profil 新小蝶, Codex, dan Qoder",
+      "agents": "Profil QwenPaw, Codex, dan Qoder",
       "models": "Penyedia, kredensial, dan katalog model",
       "skillPool": "Keterampilan dan ekstensi yang dapat digunakan kembali",
       "channels": "Hubungkan IM dan kanal pesan",
@@ -532,7 +532,7 @@
       "settings": "Pengaturan sistem"
     },
     "actions": {
-      "backTo新小蝶": "Kembali ke 新小蝶",
+      "backToQwenPaw": "Kembali ke QwenPaw",
       "useLightTheme": "Gunakan tema terang",
       "useDarkTheme": "Gunakan tema gelap",
       "signOut": "Keluar",
@@ -598,9 +598,9 @@
       "noFallback": "Tidak berjalan tanpa sandbox",
       "executionBlocked": "Runtime tidak dapat dijalankan",
       "isolationTitle": "Isolasi lokal yang memblokir saat gagal",
-      "isolationDescription": "Seluruh pohon proses runtime di-sandbox. Jika pemeriksaan isolasi asli gagal, 新小蝶 menolak untuk memulainya.",
+      "isolationDescription": "Seluruh pohon proses runtime di-sandbox. Jika pemeriksaan isolasi asli gagal, QwenPaw menolak untuk memulainya.",
       "unavailableTitle": "Backend runtime yang aman tidak tersedia",
-      "unavailableDescription": "{{provisioner}} tidak tersedia: {{reason}} Periksa instalasi backend, status berjalan, dan konfigurasi sistem, lalu mulai ulang 新小蝶 Hub.",
+      "unavailableDescription": "{{provisioner}} tidak tersedia: {{reason}} Periksa instalasi backend, status berjalan, dan konfigurasi sistem, lalu mulai ulang QwenPaw Hub.",
       "unavailableUserDescription": "Backend runtime sementara tidak tersedia. Hubungi administrator.",
       "preflightFailed": "Pemeriksaan keamanan gagal.",
       "localEndpoint": "Titik akhir lokal · {{endpoint}}",
@@ -616,7 +616,7 @@
       "rebuildTitle": "Bangun kembali {{id}} dengan gambar saat ini?",
       "rebuildDescription": "Wadah akan diganti menggunakan gambar di pengaturan sistem. Ruang kerja persisten, rahasia, dan cadangan dipertahankan.",
       "emptyTitle": "Belum ada runtime",
-      "emptyDescription": "Buat runtime 新小蝶 lokal pertama yang terisolasi."
+      "emptyDescription": "Buat runtime QwenPaw lokal pertama yang terisolasi."
     },
     "users": {
       "eyebrow": "Identitas dan akses",
@@ -895,7 +895,7 @@
         "advancedLimits": "Lanjutan · Batas laju",
         "shareLimits": "Bagikan batas laju dengan",
         "shareLimitsHint": "Pilih hanya jika penyedia berbagi batas antar koneksi ini. Permintaan dan panggilan serentak dihitung bersama dengan batas terendah dalam grup. Anggaran token anggota tidak terpengaruh.",
-        "estimatedTokenLimits": "Batas model belum sepenuhnya terkonfirmasi. Jika metadata konteks tidak tersedia, 新小蝶 menggunakan nilai default 131.072 token. Kosongkan batas output untuk menggunakan default penyedia; batas maksimum sebenarnya belum diketahui.",
+        "estimatedTokenLimits": "Batas model belum sepenuhnya terkonfirmasi. Jika metadata konteks tidak tersedia, QwenPaw menggunakan nilai default 131.072 token. Kosongkan batas output untuk menggunakan default penyedia; batas maksimum sebenarnya belum diketahui.",
         "independentLimits": "Batas terpisah (default)",
         "rpm": "Permintaan per menit",
         "concurrency": "Panggilan serentak",
@@ -1140,7 +1140,7 @@
     }
   },
   "login": {
-    "title": "Masuk ke 新小蝶",
+    "title": "Masuk ke QwenPaw",
     "registerTitle": "Buat Akun",
     "firstUserHint": "Buat akun admin untuk memulai",
     "usernamePlaceholder": "Nama pengguna",
@@ -1387,12 +1387,12 @@
       "eyebrow": "Arsitektur agen",
       "typeTitle": "Pilih cara agen ini bekerja",
       "typeDescription": "Jenis agen mengontrol setiap percakapan Chat, Coding, dan Channel.",
-      "nativeTitle": "Agen native 新小蝶",
+      "nativeTitle": "Agen native QwenPaw",
       "nativeBadge": "Native",
-      "nativeDescription": "Menggunakan LLM, Skills, alat, memori, dan runtime 新小蝶 yang telah Anda konfigurasi.",
+      "nativeDescription": "Menggunakan LLM, Skills, alat, memori, dan runtime QwenPaw yang telah Anda konfigurasi.",
       "thirdPartyTitle": "Agen pihak ketiga",
       "thirdPartyBadge": "Pihak ketiga",
-      "thirdPartyDescription": "Menggunakan runtime agen eksternal yang telah diotorisasi, bukan model 新小蝶.",
+      "thirdPartyDescription": "Menggunakan runtime agen eksternal yang telah diotorisasi, bukan model QwenPaw.",
       "providerTitle": "Pilih agen pihak ketiga",
       "providerDescription": "Autentikasi digunakan bersama di perangkat ini; proyek dan percakapan tetap terisolasi untuk setiap agen.",
       "codexHint": "ChatGPT OAuth · Ruang kerja agen",
@@ -1400,10 +1400,10 @@
       "account": "Akun Codex",
       "qoderAccount": "Akun Qoder",
       "binary": "File executable Codex",
-      "binaryHelp": "Kosongkan untuk memprioritaskan Codex CLI bawaan Python SDK dan mendeteksi instalasi mandiri. Jika diisi, masukkan path lengkap ke codex di macOS/Linux atau codex.exe di Windows. Biner bawaan aplikasi ChatGPT atau ekstensi editor tidak didukung. 新小蝶 juga membaca CODEX_BINARY dan PATH backend.",
+      "binaryHelp": "Kosongkan untuk memprioritaskan Codex CLI bawaan Python SDK dan mendeteksi instalasi mandiri. Jika diisi, masukkan path lengkap ke codex di macOS/Linux atau codex.exe di Windows. Biner bawaan aplikasi ChatGPT atau ekstensi editor tidak didukung. QwenPaw juga membaca CODEX_BINARY dan PATH backend.",
       "binaryPlaceholder": "Deteksi otomatis atau tempel path executable Codex",
       "qoderBinary": "File executable Qoder",
-      "qoderBinaryHelp": "Kosongkan untuk memakai qodercli yang disertakan dalam SDK Python atau mendeteksi instalasi yang ada. Jika diisi, masukkan path lengkap ke qodercli di macOS/Linux atau qodercli.exe di Windows. 新小蝶 juga membaca QODERCLI_PATH dan PATH backend.",
+      "qoderBinaryHelp": "Kosongkan untuk memakai qodercli yang disertakan dalam SDK Python atau mendeteksi instalasi yang ada. Jika diisi, masukkan path lengkap ke qodercli di macOS/Linux atau qodercli.exe di Windows. QwenPaw juga membaca QODERCLI_PATH dan PATH backend.",
       "qoderBinaryPlaceholder": "Deteksi otomatis atau tempel path qodercli",
       "detect": "Deteksi",
       "detectedBinary": "Codex terdeteksi",
@@ -1419,7 +1419,7 @@
       "codexNotFound": "Runtime Codex tidak ditemukan. Instal qwenpaw[codex] atau sediakan Codex CLI mandiri.",
       "qoderNotFound": "Runtime Qoder tidak ditemukan. Instal qwenpaw[qoder] atau sediakan qodercli.",
       "chatSettingsHint": "Pilih model, tingkat penalaran, dan izin eksekusi dari bilah alat Chat.",
-      "capabilityTitle": "Kemampuan 新小蝶",
+      "capabilityTitle": "Kemampuan QwenPaw",
       "inheritedSkills": "Keahlian",
       "inheritedMcp": "Server MCP",
       "runtimeInherited": "Diwarisi saat runtime · sesi baru",
@@ -1609,7 +1609,7 @@
     "description": "Kelola skill dan kemampuan agen.",
     "preload": "Pramuat",
     "preloadHint": "Saat diaktifkan, agen memuat skill ini lebih awal sehingga tidak perlu mencari dan memuatnya lagi selama percakapan.",
-    "qwenpawManaged": "Dikelola 新小蝶",
+    "qwenpawManaged": "Dikelola QwenPaw",
     "qwenpawManagedHint": "Dapat diedit dan diproyeksikan ke agen pihak ketiga yang didukung saat runtime.",
     "providerManaged": "Skill agen pihak ketiga",
     "providerManagedHint": "Ditemukan dari agen pihak ketiga saat ini dan ditampilkan hanya-baca.",
@@ -1617,7 +1617,7 @@
     "readOnly": "Hanya baca",
     "noDescription": "Tidak ada deskripsi.",
     "providerSkillDetails": "Detail Skill agen pihak ketiga",
-    "providerManagedDetailHint": "Skill ini dikelola oleh agen pihak ketiga. 新小蝶 dapat menampilkan dan menggunakannya, tetapi tidak dapat mengubahnya.",
+    "providerManagedDetailHint": "Skill ini dikelola oleh agen pihak ketiga. QwenPaw dapat menampilkan dan menggunakannya, tetapi tidak dapat mengubahnya.",
     "provider": "Agen pihak ketiga",
     "scope": "Cakupan",
     "statusLabel": "Status",
@@ -2041,7 +2041,7 @@
     "wecomSetupGuide": "Saat membuat bot lewat QR, pilih \"Lewati otorisasi\" untuk kemampuan bot. Memilih \"Konfirmasi otorisasi\" dapat membatasi interaksi hanya untuk pembuat bot.",
     "welcomeGreeting": "Salam sambutan",
     "welcomeText": "Pesan sambutan",
-    "welcomeTextPlaceholder": "Halo! Saya 新小蝶. Ada yang bisa saya bantu?",
+    "welcomeTextPlaceholder": "Halo! Saya QwenPaw. Ada yang bisa saya bantu?",
     "welcomeTextTooltip": "Kirim otomatis saat pengguna pertama kali membuka percakapan pribadi dengan bot pada hari itu",
     "xiaoyiSetupGuide": "Buat agen di platform pengembang Huawei untuk mendapatkan AK/SK dan ID Agen. AK/SK tersedia di halaman pengelolaan kredensial.",
     "fieldHomeserverURL": "URL server utama",
@@ -2258,7 +2258,7 @@
       },
       "migration_compat_inspect": {
         "name": "Periksa aset migrasi",
-        "description": "Periksa aset yang disiapkan dan kemampuan 新小蝶 saat ini."
+        "description": "Periksa aset yang disiapkan dan kemampuan QwenPaw saat ini."
       },
       "migration_compat_read_file": {
         "name": "Baca berkas migrasi",
@@ -2504,7 +2504,7 @@
     "importReviewBadge": "Impor perlu ditinjau",
     "importReviewApprove": "Setujui tinjauan",
     "importReviewTitle": "Tinjau tugas impor",
-    "importReviewContent": "Apakah Anda telah memeriksa instruksi, direktori kerja, dan izin “{{name}}” serta memastikan tugas dapat berjalan aman di 新小蝶? Setelah disetujui, tugas tetap nonaktif dan harus diaktifkan secara terpisah.",
+    "importReviewContent": "Apakah Anda telah memeriksa instruksi, direktori kerja, dan izin “{{name}}” serta memastikan tugas dapat berjalan aman di QwenPaw? Setelah disetujui, tugas tetap nonaktif dan harus diaktifkan secara terpisah.",
     "importReviewConfirm": "Setujui tinjauan",
     "importReviewSuccess": "Tinjauan disetujui. Tugas tetap nonaktif; aktifkan saat siap.",
     "importReviewFailed": "Tinjauan tidak dapat disetujui",
@@ -2792,7 +2792,7 @@
   },
   "mcp": {
     "title": "Klien MCP",
-    "qwenpawManaged": "Dikelola 新小蝶",
+    "qwenpawManaged": "Dikelola QwenPaw",
     "qwenpawManagedHint": "Konfigurasi panel kontrol bersama disuntikkan ke Agent pihak ketiga yang didukung saat runtime.",
     "providerManaged": "MCP lokal {{provider}}",
     "providerManagedHint": "Ditemukan dari konfigurasi agen pihak ketiga; hanya-baca dan hanya tersedia untuk agen tersebut.",
@@ -3043,7 +3043,7 @@
   "codingMode": {
     "title": "Mode Coding",
     "experimental": "Fitur Eksperimental",
-    "experimentalDesc": "Mode Coding mengubah 新小蝶 menjadi Web IDE ringan dengan editor kode, pohon file, integrasi Git, dan bantuan coding bertenaga AI.",
+    "experimentalDesc": "Mode Coding mengubah QwenPaw menjadi Web IDE ringan dengan editor kode, pohon file, integrasi Git, dan bantuan coding bertenaga AI.",
     "experimentalNote": "Fitur ini masih eksperimental dan dalam pengembangan aktif. Beberapa fungsi mungkin terbatas atau berubah pada pembaruan mendatang.",
     "confirmBtn": "Aktifkan Mode Coding",
     "enterTooltip": "Masuk ke Mode Coding",
@@ -3079,7 +3079,7 @@
     "importing": "Mengimpor...",
     "dropFailed": "Gagal membaca folder",
     "workingDir": "Direktori kerja",
-    "importCopyNote": "Folder akan disalin ke pustaka proyek terkelola 新小蝶. File asli tidak akan diubah.",
+    "importCopyNote": "Folder akan disalin ke pustaka proyek terkelola QwenPaw. File asli tidak akan diubah.",
     "importCopyDesc": "Impor akan membuat salinan folder. Agent bekerja pada salinan, file asli tidak diubah. Untuk bekerja langsung pada aslinya, gunakan \"Workspace Bawaan\".",
     "openDirEmpty": "Tidak ada subdirektori",
     "openDirHiddenFolders": "Folder Tersembunyi"
@@ -3142,9 +3142,9 @@
   "approvalNotifications": {
     "settingTitle": "Notifikasi persetujuan desktop",
     "openApprovals": "Lihat persetujuan tertunda",
-    "description": "Terima notifikasi sistem saat persetujuan masuk selagi 新小蝶 berjalan di latar belakang.",
-    "title": "新小蝶 · Persetujuan diperlukan",
-    "body": "{{tool}} menunggu persetujuan Anda. Buka 新小蝶 untuk meninjaunya.",
+    "description": "Terima notifikasi sistem saat persetujuan masuk selagi QwenPaw berjalan di latar belakang.",
+    "title": "QwenPaw · Persetujuan diperlukan",
+    "body": "{{tool}} menunggu persetujuan Anda. Buka QwenPaw untuk meninjaunya.",
     "failed": "Tidak dapat mengirim notifikasi. Periksa pengaturan notifikasi Anda.",
     "permission": {
       "default": "Izin diperlukan saat diaktifkan",
@@ -3155,7 +3155,7 @@
       "unavailable": "Tidak dapat memeriksa izin notifikasi sistem. Buka kembali aplikasi desktop.",
       "nativeDefault": "Izin sistem diperlukan saat diaktifkan",
       "nativeGranted": "Izin notifikasi sistem telah diberikan",
-      "nativeDenied": "Diblokir — izinkan 新小蝶 di pengaturan notifikasi sistem",
+      "nativeDenied": "Diblokir — izinkan QwenPaw di pengaturan notifikasi sistem",
       "unsupported": "Browser ini tidak mendukung notifikasi desktop",
       "insecure": "Buka melalui HTTPS atau localhost untuk mengaktifkan notifikasi"
     }
@@ -3433,7 +3433,7 @@
     "noCustomVariables": "Belum ada variabel khusus.",
     "editVariable": "Edit variabel",
     "applyNow": "Terapkan sekarang",
-    "applyHint": "Proses 新小蝶 saat ini langsung diperbarui. Proses MCP yang berjalan perlu dimuat ulang.",
+    "applyHint": "Proses QwenPaw saat ini langsung diperbarui. Proses MCP yang berjalan perlu dimuat ulang.",
     "applied": "Variabel lingkungan diterapkan",
     "appliedWithFailures": "Tersimpan, tetapi {{count}} proses MCP gagal dimuat ulang",
     "resetVariable": "Atur ulang variabel",
@@ -3448,15 +3448,15 @@
     "restartNone": "Jangan muat ulang",
     "restartAllStdio": "Muat ulang semua MCP stdio",
     "readonlyReason": {
-      "startup": "Ditentukan saat 新小蝶 dimulai",
+      "startup": "Ditentukan saat QwenPaw dimulai",
       "agent_owned": "Dikelola oleh konfigurasi setiap Agent",
       "initial_default": "Hanya nilai awal konfigurasi Agent"
     },
     "mutabilityDescription": {
-      "hot_runtime": "Dibaca dari proses 新小蝶 saat ini pada awal setiap operasi.",
+      "hot_runtime": "Dibaca dari proses QwenPaw saat ini pada awal setiap operasi.",
       "hot_process": "Tersedia melalui os.getenv() dan diwarisi oleh subproses berikutnya.",
-      "startup_only": "Hanya untuk referensi; tidak dapat diubah saat 新小蝶 berjalan.",
-      "internal": "Dikelola secara internal oleh 新小蝶."
+      "startup_only": "Hanya untuk referensi; tidak dapat diubah saat QwenPaw berjalan.",
+      "internal": "Dikelola secara internal oleh QwenPaw."
     },
     "variableDescriptions": {
       "QWENPAW_SHELL_MEMORY_LIMIT_MB": "Perlindungan memori pohon proses shell: 0 menonaktifkannya, auto menggunakan separuh memori yang tersedia (maksimum 4096 MiB), atau masukkan batas berupa bilangan bulat positif dalam MiB. Batas yang ditentukan juga tidak boleh melebihi separuh memori yang tersedia. Perubahan berlaku mulai pemanggilan shell berikutnya; perintah yang sedang berjalan tetap menggunakan batas awal. Perlindungan melalui pemeriksaan berkala bukan batas memori ketat yang diberlakukan oleh sistem operasi.",
@@ -3464,11 +3464,11 @@
       "QWENPAW_LLM_STREAM_IDLE_TIMEOUT": "Waktu tunggu maksimum antarbagian stream; nol menonaktifkan pemantauan."
     },
     "source": {
-      "user": "新小蝶",
+      "user": "QwenPaw",
       "system": "Sistem",
       "default": "Bawaan"
     },
-    "qwenpawSettings": "Pengaturan lingkungan 新小蝶",
+    "qwenpawSettings": "Pengaturan lingkungan QwenPaw",
     "emptyValue": "String kosong"
   },
   "tokenUsage": {
@@ -3622,7 +3622,7 @@
     "providerTypeLocalWhisperDesc": "Jalankan transkripsi secara lokal menggunakan pustaka Python openai-whisper. Memerlukan ffmpeg dan openai-whisper yang terinstal.",
     "localWhisperReady": "Whisper Lokal siap. ffmpeg dan openai-whisper terinstal.",
     "localWhisperMissing": "Whisper Lokal tidak siap. Dependensi yang hilang harus diinstal.",
-    "localWhisperMissingDesc": "ffmpeg: {{ffmpeg}} | openai-whisper: {{whisper}}. Instal dependensi yang hilang: ffmpeg (paket sistem) dan openai-whisper (uv pip install openai-whisper, atau instal 新小蝶 dengan ekstra [whisper]).",
+    "localWhisperMissingDesc": "ffmpeg: {{ffmpeg}} | openai-whisper: {{whisper}}. Instal dependensi yang hilang: ffmpeg (paket sistem) dan openai-whisper (uv pip install openai-whisper, atau instal QwenPaw dengan ekstra [whisper]).",
     "providerLabel": "Penyedia Whisper API",
     "providerDescription": "Pilih penyedia mana yang akan digunakan untuk transkripsi audio melalui Whisper API. Hanya penyedia dengan endpoint yang kompatibel dengan Whisper yang ditampilkan.",
     "providerPlaceholder": "Pilih penyedia...",
@@ -4146,7 +4146,7 @@
     },
     "chatgpt": {
       "contextHelp": "Batas akun: {{maximum}} token; anggaran sesi default: {{default}} token.",
-      "localHelp": "Karena kebijakan OpenAI dan callback OAuth lokal, 新小蝶 dan browser harus berjalan di komputer yang sama.",
+      "localHelp": "Karena kebijakan OpenAI dan callback OAuth lokal, QwenPaw dan browser harus berjalan di komputer yang sama.",
       "account": "Akun ChatGPT",
       "connected": "Langganan ChatGPT terhubung",
       "disconnected": "Belum terhubung",
@@ -4158,9 +4158,9 @@
       "accountActions": "Tindakan akun ChatGPT",
       "connectedShort": "Terhubung",
       "signOut": "Keluar",
-      "revokeWarning": "Anda telah keluar secara lokal. Pencabutan izin belum dikonfirmasi; putuskan 新小蝶 di pengaturan ChatGPT.",
+      "revokeWarning": "Anda telah keluar secara lokal. Pencabutan izin belum dikonfirmasi; putuskan QwenPaw di pengaturan ChatGPT.",
       "modelHelp": "Model berasal dari akun ChatGPT saat ini. Penggunaan mengurangi kuota langganan atau kredit. Pengaturan sampling dan batas token keluaran tidak didukung melalui akses ini.",
-      "oauthDescription": "Browser akan terbuka untuk mengizinkan penggunaan langganan ChatGPT Anda. Kembali ke 新小蝶 setelah selesai."
+      "oauthDescription": "Browser akan terbuka untuk mengizinkan penggunaan langganan ChatGPT Anda. Kembali ke QwenPaw setelah selesai."
     },
     "providerVariants": {
       "chatgpt": "Langganan ChatGPT"
@@ -4408,7 +4408,7 @@
       "enableRepetitionProtection": "Aktifkan perlindungan pengulangan",
       "removeRule": "Hapus aturan",
       "custom": "Kustom",
-      "customDescription": "Bangun pipeline tersimpan dari Gate bawaan 新小蝶.",
+      "customDescription": "Bangun pipeline tersimpan dari Gate bawaan QwenPaw.",
       "duplicate": "Duplikat",
       "delete": "Hapus",
       "displayName": "Nama tampilan",
@@ -4441,9 +4441,9 @@
       "completionRubricDescription": "Memeriksa sinyal penyelesaian pada respons teks tanpa panggilan alat.",
       "completionRubricHelp": "Dipicu setelah respons teks tanpa panggilan alat. Agen mengeluarkan sinyal penyelesaian saat selesai; jika belum, agen terus bekerja hingga batas putaran evaluasi tercapai.",
       "completionPrompt": "Prompt pemeriksaan penyelesaian",
-      "completionPromptHelp": "Jelaskan kapan hasil dianggap selesai. 新小蝶 secara otomatis menyisipkan instruksi keluaran sinyal penyelesaian.",
+      "completionPromptHelp": "Jelaskan kapan hasil dianggap selesai. QwenPaw secara otomatis menyisipkan instruksi keluaran sinyal penyelesaian.",
       "completionSignal": "Sinyal penyelesaian",
-      "completionSignalHelp": "新小蝶 menyisipkan sinyal ini dan instruksi untuk hanya mengeluarkan sinyal tersebut ke prompt pemeriksaan. Loop hanya selesai pada kecocokan penuh setelah spasi dibuang dan huruf besar-kecil diabaikan.",
+      "completionSignalHelp": "QwenPaw menyisipkan sinyal ini dan instruksi untuk hanya mengeluarkan sinyal tersebut ke prompt pemeriksaan. Loop hanya selesai pada kecocokan penuh setelah spasi dibuang dan huruf besar-kecil diabaikan.",
       "removeCriterion": "Hapus kriteria {{number}}",
       "totalTokensHelp": "Batas gabungan token input dan output yang digunakan dalam giliran ini.",
       "promptTokensHelp": "Mencakup instruksi sistem, konteks percakapan, skema alat, dan hasil alat.",
@@ -4502,7 +4502,7 @@
       "advisorPlanDescription": "Penasihat menulis rencana sebelum langkah pertama agen.",
       "advisorPlanHelp": "Rencana disuntikkan ke konteks agen sebagai panggilan dan hasil consult_advisor, dan ditampilkan di obrolan saat sedang ditulis.",
       "advisorFollowupTitle": "Intervensi otomatis di tengah jalan",
-      "advisorFollowupDescription": "新小蝶 memantau hasil alat dan memanggil penasihat saat agen terus gagal.",
+      "advisorFollowupDescription": "QwenPaw memantau hasil alat dan memanggil penasihat saat agen terus gagal.",
       "advisorFollowupHelp": "Dipicu saat kegagalan berturut-turut, atau kegagalan dalam jendela terakhir, mencapai jumlah yang diatur di bawah, paling banyak sejumlah yang ditentukan per jalankan. Penghitung direset setelah setiap intervensi. Penasihat menjawab CONTINUE, atau ADJUST dengan rencana yang direvisi.",
       "advisorOnDemandTitle": "Konsultasi sesuai permintaan",
       "advisorOnDemandDescription": "Agen boleh bertanya sendiri kepada penasihat melalui alat consult_advisor.",
@@ -4851,7 +4851,7 @@
     "contextManagerBackend": "Backend Manajer Konteks",
     "contextManagerBackendTooltip": "Jenis backend untuk manajer konteks. Saat ini hanya Light yang didukung.",
     "contextStrategy": "Strategi Konteks",
-    "contextStrategyTooltip": "Cara agen mengelola konteks panjang. Scroll (disarankan) menyimpan giliran yang dievakuasi ke penyimpanan riwayat permanen dan memanggilnya kembali sesuai kebutuhan; Native menggunakan kompresi di tempat. Mulai ulang 新小蝶 agar perubahan diterapkan.",
+    "contextStrategyTooltip": "Cara agen mengelola konteks panjang. Scroll (disarankan) menyimpan giliran yang dievakuasi ke penyimpanan riwayat permanen dan memanggilnya kembali sesuai kebutuhan; Native menggunakan kompresi di tempat. Mulai ulang QwenPaw agar perubahan diterapkan.",
     "contextStrategyScroll": "Scroll",
     "contextStrategyNative": "Native",
     "offloadPolicy": {

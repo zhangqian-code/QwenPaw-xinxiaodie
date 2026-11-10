@@ -22,6 +22,31 @@ from PyInstaller.utils.hooks import (
 
 REPO_ROOT = Path(SPECPATH).parent.parent
 
+
+def _optional(collector, package, **kwargs):
+    """Collect from a package that ships in an optional extra.
+
+    Packaging variants (QWENPAW_PACK_EXTRAS) may exclude extras such as
+    whisper or qoder, and the spec must not abort for a package that was never
+    installed. Only "package missing" is swallowed; real collection errors
+    still surface.
+    """
+    try:
+        return collector(package, **kwargs)
+    except (ImportError, ModuleNotFoundError, ValueError):
+        print(f"[spec] optional package not installed, skipping: {package}")
+        return []
+
+
+def _optional_paths(package):
+    try:
+        _, path = get_package_paths(package)
+        return Path(path)
+    except (ImportError, ModuleNotFoundError, ValueError):
+        print(f"[spec] optional package not installed, skipping: {package}")
+        return None
+
+
 SRC = REPO_ROOT / "src" / "qwenpaw"
 MAIL_MCP_SRC = REPO_ROOT / "packages" / "qwenpawmail-mcp" / "src"
 _external_channel_modules = tuple(
@@ -108,7 +133,7 @@ datas.append(
 datas += collect_data_files("reme")
 datas += collect_data_files("reme_auto_fin")
 datas += collect_data_files("reme_daily_paper")
-datas += collect_data_files("whisper")
+datas += _optional(collect_data_files, "whisper")
 datas += collect_data_files("agentscope")
 datas += collect_data_files(
     "agentscope.tool._builtin._scripts",
@@ -122,53 +147,67 @@ datas += collect_data_files(
 # The Qoder SDK ships a platform-specific qodercli executable. Classify it as
 # a binary so PyInstaller preserves executable permissions and signs it with
 # the rest of the macOS bundle.
-_, _qoder_sdk_dir = get_package_paths("qoder_agent_sdk")
-_qoder_cli_name = "qodercli.exe" if sys.platform == "win32" else "qodercli"
-_qoder_cli = Path(_qoder_sdk_dir) / "_bundled" / _qoder_cli_name
-if not _qoder_cli.is_file():
-    raise SystemExit(
-        f"Qoder SDK CLI not found at {_qoder_cli}; reinstall qoder-agent-sdk"
-    )
-qoder_binaries = [
-    (str(_qoder_cli), "qoder_agent_sdk/_bundled"),
-]
+qoder_binaries = []
+_qoder_sdk_dir = _optional_paths("qoder_agent_sdk")
+if _qoder_sdk_dir is not None:
+    _qoder_cli_name = "qodercli.exe" if sys.platform == "win32" else "qodercli"
+    _qoder_cli = _qoder_sdk_dir / "_bundled" / _qoder_cli_name
+    if not _qoder_cli.is_file():
+        raise SystemExit(
+            f"Qoder SDK CLI not found at {_qoder_cli}; reinstall qoder-agent-sdk"
+        )
+    qoder_binaries = [
+        (str(_qoder_cli), "qoder_agent_sdk/_bundled"),
+    ]
 
 # The official Codex Python SDK depends on a platform wheel that exposes a
 # stable bundled_codex_path() API. Preserve its runtime layout because Codex
 # resolves sibling hosts and resources relative to the main executable.
-_, _codex_bin_dir = get_package_paths("codex_cli_bin")
-_codex_bin_dir = Path(_codex_bin_dir)
-_codex_executable = "codex.exe" if sys.platform == "win32" else "codex"
-_codex_cli = _codex_bin_dir / "bin" / _codex_executable
-if not _codex_cli.is_file():
-    raise SystemExit(
-        f"Codex SDK CLI not found at {_codex_cli}; reinstall openai-codex"
+codex_binaries = []
+_codex_present = False
+_codex_bin_dir = _optional_paths("codex_cli_bin")
+if _codex_bin_dir is not None:
+    _codex_executable = "codex.exe" if sys.platform == "win32" else "codex"
+    _codex_cli = _codex_bin_dir / "bin" / _codex_executable
+    if not _codex_cli.is_file():
+        raise SystemExit(
+            f"Codex SDK CLI not found at {_codex_cli}; reinstall openai-codex",
+        )
+    _codex_present = True
+    codex_binaries = [
+        (
+            str(path),
+            str(Path("codex_cli_bin") / path.relative_to(_codex_bin_dir).parent),
+        )
+        for directory_name in ("bin", "codex-path", "codex-resources")
+        for path in (_codex_bin_dir / directory_name).rglob("*")
+        if path.is_file()
+    ]
+    datas.append(
+        (
+            str(_codex_bin_dir / "codex-package.json"),
+            *(["codex_cli_bin"] if _codex_present else []),
+        ),
     )
-codex_binaries = [
-    (
-        str(path),
-        str(Path("codex_cli_bin") / path.relative_to(_codex_bin_dir).parent),
-    )
-    for directory_name in ("bin", "codex-path", "codex-resources")
-    for path in (_codex_bin_dir / directory_name).rglob("*")
-    if path.is_file()
-]
-datas.append(
-    (
-        str(_codex_bin_dir / "codex-package.json"),
-        "codex_cli_bin",
-    ),
-)
 
 # The native Code Mode worker runs under the bundled standalone CPython.
 datas.append((str(SRC / "modes/coding/_worker.py"), "qwenpaw/modes/coding"))
 
 # The dependency gate needs complete host metadata, not only the packages
-# that query their own versions. Both desktop builds install qwenpaw[full].
+# that query their own versions; the requirement list follows the variant.
+# The dependency gate needs complete host metadata for the extras actually
+# frozen into this build; `full` is the default variant, slim/minimal pass a
+# narrower QWENPAW_PACK_EXTRAS.
+_pack_extras = [
+    value.strip()
+    for value in os.environ.get("QWENPAW_PACK_EXTRAS", "full").split(",")
+    if value.strip()
+]
+_metadata_requirements = [f"qwenpaw[{extra}]" for extra in _pack_extras] or ["qwenpaw"]
 datas += runpy.run_path(str(Path(SPECPATH) / "collect_runtime_metadata.py"))[
     "collect_runtime_metadata"
 ](
-    ["qwenpaw[full]"],
+    _metadata_requirements,
     copy_metadata,
 )
 
@@ -222,7 +261,7 @@ a = Analysis(
         "qwenpaw.market.providers.clawhub",
         "qwenpaw.market.providers.modelscope",
         "qwenpaw.market.providers.aliyun",
-        "codex_cli_bin",
+        *(["codex_cli_bin"] if _codex_present else []),
         # uvicorn internals (not auto-discovered by PyInstaller)
         "uvicorn.logging",
         "uvicorn.loops",
@@ -281,8 +320,8 @@ a = Analysis(
         "modelscope.hub.snapshot_download",
         *collect_submodules("agentscope.tool._builtin._scripts"),
         *collect_submodules("agentscope.workspace._mcp_gateway"),
-        *collect_submodules("whisper"),
-        *collect_submodules("chromadb"),
+        *_optional(collect_submodules, "whisper"),
+        *_optional(collect_submodules, "chromadb"),
     ],
     hookspath=[],
     hooksconfig={},

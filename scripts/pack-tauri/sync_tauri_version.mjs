@@ -43,7 +43,9 @@ function toSemver(version) {
   if (dev) labels.push(`dev.${dev}`);
 
   const prereleaseSuffix = labels.length ? `-${labels.join(".")}` : "";
-  const postMetadata = post ? `+post.${post}` : "";
+  // BYOC desktop-client builds carry build metadata so a Hub-connected
+  // build is distinguishable from an upstream release of the same version.
+  const postMetadata = `+${post ? `post.${post}.` : ""}byoc.1`;
   return `${major}.${minor}.${patch}${prereleaseSuffix}${postMetadata}`;
 }
 

@@ -61,16 +61,16 @@
   },
   "desktop": {
     "update": {
-      "title": "新小蝶 を更新しますか？",
+      "title": "QwenPaw を更新しますか？",
       "otherWindows": "他に {{count}} 個のウィンドウが開いています。",
       "otherWindows_one": "他に {{count}} 個のウィンドウが開いています。",
       "otherWindows_other": "他に {{count}} 個のウィンドウが開いています。",
-      "description": "更新すると、すべての 新小蝶 ウィンドウが閉じられ、実行中のタスクが中断されます。",
+      "description": "更新すると、すべての QwenPaw ウィンドウが閉じられ、実行中のタスクが中断されます。",
       "confirm": "閉じて更新",
       "preparing": "ウィンドウを閉じています…"
     },
     "closeWindow": {
-      "title": "新小蝶 を閉じますか？",
+      "title": "QwenPaw を閉じますか？",
       "description": "バックグラウンドではタスクが続行されます。完全に終了すると、実行中のタスクも終了します。",
       "remember": "選択を記憶する",
       "showWindow": "ウィンドウを表示",
@@ -79,7 +79,7 @@
       "keepRunning": "バックグラウンドで続行",
       "quitting": "終了中…",
       "stopService": "完全に終了",
-      "stopBlocked": "新小蝶 は他のウィンドウやアプリで使用中です。完全に終了する前に、それらを閉じてください。",
+      "stopBlocked": "QwenPaw は他のウィンドウやアプリで使用中です。完全に終了する前に、それらを閉じてください。",
       "preference": "ウィンドウを閉じる",
       "askEveryTime": "毎回確認する"
     }
@@ -118,9 +118,9 @@
     }
   },
   "portabilityImport": {
-    "qwenpawOnly": "インポートは 新小蝶 バックエンドを使用するエージェントでのみ利用できます。新小蝶 エージェントを選択して続行してください。",
+    "qwenpawOnly": "インポートは QwenPaw バックエンドを使用するエージェントでのみ利用できます。QwenPaw エージェントを選択して続行してください。",
     "title": "インポート",
-    "description": "他のアプリのデータを 新小蝶 に取り込みます。取り込み元を選び、内容を確認して選択します。取り込みを開始するまで 新小蝶 には書き込まれません。",
+    "description": "他のアプリのデータを QwenPaw に取り込みます。取り込み元を選び、内容を確認して選択します。取り込みを開始するまで QwenPaw には書き込まれません。",
     "steps": {
       "sources": "アプリ",
       "inventory": "内容を選択",
@@ -169,14 +169,14 @@
     "importing": "インポート中",
     "cancelling": "インポートを停止中",
     "cancellingHint": "互換性修復 Agent が安全に停止するのを待っています。",
-    "keepOpen": "各項目の状態を確認できます。処理中は 新小蝶 を閉じないでください。",
+    "keepOpen": "各項目の状態を確認できます。処理中は QwenPaw を閉じないでください。",
     "details": "移行の詳細",
     "targetAgent": "インポート先エージェント：{{agent}}",
     "selectAllFailed": "失敗したツールをすべて選択",
     "retrySelected": "選択項目を再試行 ({{count}})",
-    "retryConfirm": "選択した {{count}} 件の失敗したツールを再試行しますか？既存の 新小蝶 項目は保持されます。",
+    "retryConfirm": "選択した {{count}} 件の失敗したツールを再試行しますか？既存の QwenPaw 項目は保持されます。",
     "pluginWarningTitle": "プラグイン実行の警告",
-    "pluginWarning": "これらのプラグインは Python 依存関係をインストールし、新小蝶 プロセスでコードを実行し、グローバルなツール、Hook、ルート、コマンドを登録する可能性があります。プラグインを選択すると、紐付く MCP の設定と認証情報もレビュー用に無効のままインポートされます。信頼できる提供元のプラグインのみをインポートしてください。",
+    "pluginWarning": "これらのプラグインは Python 依存関係をインストールし、QwenPaw プロセスでコードを実行し、グローバルなツール、Hook、ルート、コマンドを登録する可能性があります。プラグインを選択すると、紐付く MCP の設定と認証情報もレビュー用に無効のままインポートされます。信頼できる提供元のプラグインのみをインポートしてください。",
     "pluginWarningConfirm": "これらのプラグインの提供元を信頼し、依存関係のインストールとコード実行を許可します。",
     "pluginWarningAction": "確認してインポート",
     "done": "完了"
@@ -314,13 +314,13 @@
     "appInstalled": "アプリをインストールしました",
     "appInstallFailed": "アプリのインストールに失敗しました",
     "appCompatibilityWarningTitle": "アプリの互換性に関する警告",
-    "appCompatibilityWarningContent": "このアプリは 新小蝶 {{labels}} 向けです。現在の 新小蝶 バージョンは {{version}} です。インストールするとエラーが発生する可能性があります。続行しますか？",
+    "appCompatibilityWarningContent": "このアプリは QwenPaw {{labels}} 向けです。現在の QwenPaw バージョンは {{version}} です。インストールするとエラーが発生する可能性があります。続行しますか？",
     "appCompatibilityWarningConfirm": "それでもインストール",
-    "appCompatibilityUnverified": "現在の 新小蝶 バージョンとの互換性を確認できません。",
+    "appCompatibilityUnverified": "現在の QwenPaw バージョンとの互換性を確認できません。",
     "restoreAll": "すべて復元",
     "returnToConsole": "コンソールに戻る",
     "desktopMode": "デスクトップモード",
-    "qwenpawMenu": "新小蝶 メニュー",
+    "qwenpawMenu": "QwenPaw メニュー",
     "restoredAll": "すべてのアプリを復元しました",
     "sortBy": "並べ替え",
     "sortFree": "自由配置",
@@ -374,12 +374,12 @@
       "eyebrow": "エージェントアーキテクチャ",
       "typeTitle": "このエージェントの動作方式を選択",
       "typeDescription": "エージェントの種類は、Chat、Coding、Channel のすべての会話に適用されます。",
-      "nativeTitle": "新小蝶 ネイティブエージェント",
+      "nativeTitle": "QwenPaw ネイティブエージェント",
       "nativeBadge": "ネイティブ",
-      "nativeDescription": "設定済みの LLM、Skills、ツール、メモリ、新小蝶 ランタイムを使用します。",
+      "nativeDescription": "設定済みの LLM、Skills、ツール、メモリ、QwenPaw ランタイムを使用します。",
       "thirdPartyTitle": "サードパーティエージェント",
       "thirdPartyBadge": "サードパーティ",
-      "thirdPartyDescription": "新小蝶 モデルの代わりに、認証済みの外部エージェントランタイムを使用します。",
+      "thirdPartyDescription": "QwenPaw モデルの代わりに、認証済みの外部エージェントランタイムを使用します。",
       "providerTitle": "サードパーティエージェントを選択",
       "providerDescription": "認証情報はこのデバイスで共有されますが、プロジェクトと会話はエージェントごとに分離されます。",
       "codexHint": "ChatGPT OAuth · エージェントワークスペース",
@@ -387,7 +387,7 @@
       "account": "Codex アカウント",
       "qoderAccount": "Qoder アカウント",
       "binary": "Codex 実行ファイル",
-      "binaryHelp": "空欄の場合は Python SDK 付属の Codex CLI を優先し、単独インストールも自動検出します。手動で指定する場合は、macOS/Linux の codex または Windows の codex.exe のフルパスを入力してください。ChatGPT App やエディター拡張機能に内蔵されたバイナリはサポートされません。新小蝶 は CODEX_BINARY とバックエンドの PATH も参照します。",
+      "binaryHelp": "空欄の場合は Python SDK 付属の Codex CLI を優先し、単独インストールも自動検出します。手動で指定する場合は、macOS/Linux の codex または Windows の codex.exe のフルパスを入力してください。ChatGPT App やエディター拡張機能に内蔵されたバイナリはサポートされません。QwenPaw は CODEX_BINARY とバックエンドの PATH も参照します。",
       "binaryPlaceholder": "自動検出、または Codex 実行ファイルのパスを貼り付け",
       "qoderBinary": "Qoder 実行ファイル",
       "qoderBinaryHelp": "空欄の場合は Python SDK 同梱の qodercli を優先し、既存のインストールも自動検出します。手動指定では macOS/Linux の qodercli または Windows の qodercli.exe へのフルパスを入力してください。QODERCLI_PATH とバックエンドの PATH も参照します。",
@@ -406,7 +406,7 @@
       "codexNotFound": "Codex runtime が見つかりません。qwenpaw[codex] をインストールするか、単独の Codex CLI を指定してください。",
       "qoderNotFound": "Qoder runtime が見つかりません。qwenpaw[qoder] をインストールするか、qodercli を指定してください。",
       "chatSettingsHint": "Chat ツールバーでモデル、推論レベル、実行権限を選択します。",
-      "capabilityTitle": "新小蝶 の機能",
+      "capabilityTitle": "QwenPaw の機能",
       "inheritedSkills": "スキル",
       "inheritedMcp": "MCP サーバー",
       "runtimeInherited": "実行時に継承 · 新規セッション",
@@ -718,7 +718,7 @@
     "description": "エージェントのスキルと機能を管理します。",
     "preload": "プリロード",
     "preloadHint": "有効にすると、エージェントがこのスキルをプリロードし、会話中に探して読み込む必要がなくなります。",
-    "qwenpawManaged": "新小蝶 管理",
+    "qwenpawManaged": "QwenPaw 管理",
     "qwenpawManagedHint": "編集可能で、実行時に対応する外部エージェントへ反映されます。",
     "providerManaged": "サードパーティエージェントのスキル",
     "providerManagedHint": "現在のサードパーティエージェントから検出され、読み取り専用で表示されます。",
@@ -726,7 +726,7 @@
     "readOnly": "読み取り専用",
     "noDescription": "説明はありません。",
     "providerSkillDetails": "サードパーティエージェント Skill の詳細",
-    "providerManagedDetailHint": "この Skill はサードパーティエージェントによって管理されています。新小蝶 では表示および使用できますが、変更はできません。",
+    "providerManagedDetailHint": "この Skill はサードパーティエージェントによって管理されています。QwenPaw では表示および使用できますが、変更はできません。",
     "provider": "サードパーティエージェント",
     "scope": "スコープ",
     "statusLabel": "ステータス",
@@ -977,7 +977,7 @@
   },
   "mcp": {
     "title": "MCPクライアント",
-    "qwenpawManaged": "新小蝶 管理",
+    "qwenpawManaged": "QwenPaw 管理",
     "qwenpawManagedHint": "統合コントロールプレーンで管理し、対応するサードパーティエージェントへ実行時に注入します。",
     "providerManaged": "{{provider}} ローカル MCP",
     "providerManagedHint": "サードパーティエージェント固有の設定から検出されます。読み取り専用で、そのエージェントだけで使用できます。",
@@ -1374,7 +1374,7 @@
     "importReviewBadge": "インポート後の確認が必要",
     "importReviewApprove": "確認を承認",
     "importReviewTitle": "インポートした定期タスクを確認",
-    "importReviewContent": "「{{name}}」の指示、作業ディレクトリ、権限を確認し、新小蝶 で安全に実行できると判断しましたか？承認後も無効のままです。有効化は別途行ってください。",
+    "importReviewContent": "「{{name}}」の指示、作業ディレクトリ、権限を確認し、QwenPaw で安全に実行できると判断しましたか？承認後も無効のままです。有効化は別途行ってください。",
     "importReviewConfirm": "確認を承認",
     "importReviewSuccess": "確認を承認しました。準備ができたら別途有効にしてください。",
     "importReviewFailed": "確認を承認できませんでした",
@@ -1630,7 +1630,7 @@
     "manualCredentials": "認証情報を手動入力",
     "presentationSettings": "メッセージ表示",
     "welcomeText": "ウェルカムメッセージ",
-    "welcomeTextPlaceholder": "こんにちは！新小蝶です。何かお手伝いできますか？",
+    "welcomeTextPlaceholder": "こんにちは！QwenPawです。何かお手伝いできますか？",
     "welcomeTextTooltip": "ユーザーがその日初めてボットとの個別チャットを開いたときに自動送信します",
     "xiaoyiSetupGuide": "Huawei開発者プラットフォームでエージェントを作成し、AK/SKとエージェントIDを取得してください。AK/SKは認証情報管理ページにあります。",
     "fieldHomeserverURL": "ホームサーバーURL",
@@ -1778,7 +1778,7 @@
     "noCustomVariables": "カスタム変数はまだありません。",
     "editVariable": "変数を編集",
     "applyNow": "今すぐ適用",
-    "applyHint": "現在の 新小蝶 プロセスは即時更新されます。実行中の MCP には再読み込みが必要です。",
+    "applyHint": "現在の QwenPaw プロセスは即時更新されます。実行中の MCP には再読み込みが必要です。",
     "applied": "環境変数を適用しました",
     "appliedWithFailures": "保存しましたが、{{count}} 件の MCP を再読み込みできませんでした",
     "resetVariable": "変数をリセット",
@@ -1793,15 +1793,15 @@
     "restartNone": "再読み込みしない",
     "restartAllStdio": "すべての stdio MCP を再読み込み",
     "readonlyReason": {
-      "startup": "新小蝶 起動時に確定",
+      "startup": "QwenPaw 起動時に確定",
       "agent_owned": "各エージェント設定で管理",
       "initial_default": "Agent 設定の初期値としてのみ使用"
     },
     "mutabilityDescription": {
-      "hot_runtime": "各操作の開始時に現在の 新小蝶 プロセスから読み取ります。",
+      "hot_runtime": "各操作の開始時に現在の QwenPaw プロセスから読み取ります。",
       "hot_process": "os.getenv() で利用でき、今後の子プロセスに継承されます。",
-      "startup_only": "参照専用で、新小蝶 の実行中は変更できません。",
-      "internal": "新小蝶 が内部で管理します。"
+      "startup_only": "参照専用で、QwenPaw の実行中は変更できません。",
+      "internal": "QwenPaw が内部で管理します。"
     },
     "variableDescriptions": {
       "QWENPAW_SHELL_MEMORY_LIMIT_MB": "シェルのプロセスツリーのメモリ保護：0 で無効、auto で利用可能なメモリの半分（最大 4096 MiB）を使用します。MiB 単位の上限を正の整数で指定することもできます。指定した上限も利用可能なメモリの半分を超えません。変更は次回のシェル呼び出しから適用され、実行中のコマンドは開始時の上限を維持します。定期的な監視による保護は、OS が強制する厳密なメモリ制限ではありません。",
@@ -1809,11 +1809,11 @@
       "QWENPAW_LLM_STREAM_IDLE_TIMEOUT": "有効なストリームチャンク間の最大待機時間です。0 で監視を無効化します。"
     },
     "source": {
-      "user": "新小蝶",
+      "user": "QwenPaw",
       "system": "システム",
       "default": "既定値"
     },
-    "qwenpawSettings": "新小蝶 の環境設定",
+    "qwenpawSettings": "QwenPaw の環境設定",
     "emptyValue": "空の文字列"
   },
   "tokenUsage": {
@@ -2292,7 +2292,7 @@
     },
     "chatgpt": {
       "contextHelp": "アカウントの上限：{{maximum}} トークン、セッションの既定値：{{default}} トークン。",
-      "localHelp": "OpenAI のポリシーとローカル OAuth コールバックの制限により、新小蝶 とブラウザを同じコンピューターで実行する必要があります。",
+      "localHelp": "OpenAI のポリシーとローカル OAuth コールバックの制限により、QwenPaw とブラウザを同じコンピューターで実行する必要があります。",
       "account": "ChatGPT アカウント",
       "connected": "ChatGPT サブスクリプションに接続済み",
       "disconnected": "未接続",
@@ -2304,9 +2304,9 @@
       "accountActions": "ChatGPT アカウントの操作",
       "connectedShort": "接続済み",
       "signOut": "ログアウト",
-      "revokeWarning": "ローカルでログアウトしました。認可の取り消しを確認できませんでした。ChatGPT の設定で 新小蝶 の接続を解除してください。",
+      "revokeWarning": "ローカルでログアウトしました。認可の取り消しを確認できませんでした。ChatGPT の設定で QwenPaw の接続を解除してください。",
       "modelHelp": "モデルは現在の ChatGPT アカウントから取得します。プランの利用枠またはクレジットを消費します。この接続ではサンプリングと出力トークン制限を設定できません。",
-      "oauthDescription": "ブラウザを開いて ChatGPT プランの利用を承認します。完了後、新小蝶 に戻ってください。"
+      "oauthDescription": "ブラウザを開いて ChatGPT プランの利用を承認します。完了後、QwenPaw に戻ってください。"
     },
     "providerVariants": {
       "chatgpt": "ChatGPT サブスクリプション"
@@ -2554,7 +2554,7 @@
       "enableRepetitionProtection": "反復保護を有効化",
       "removeRule": "ルールを削除",
       "custom": "カスタム",
-      "customDescription": "新小蝶 組み込み Gate で保存可能なパイプラインを構築します。",
+      "customDescription": "QwenPaw 組み込み Gate で保存可能なパイプラインを構築します。",
       "duplicate": "複製",
       "delete": "削除",
       "displayName": "表示名",
@@ -2587,9 +2587,9 @@
       "completionRubricDescription": "ツール呼び出しのないテキスト応答で完了信号を確認します。",
       "completionRubricHelp": "ツール呼び出しのないテキスト応答後に実行します。完了時は完了信号を出力し、未完了時は最大判定回数に達するまで作業を続行します。",
       "completionPrompt": "完了判定プロンプト",
-      "completionPromptHelp": "完了と見なす条件を記述します。完了信号の出力指示は 新小蝶 が自動的に挿入します。",
+      "completionPromptHelp": "完了と見なす条件を記述します。完了信号の出力指示は QwenPaw が自動的に挿入します。",
       "completionSignal": "完了信号",
-      "completionSignalHelp": "新小蝶 はこの信号と、この信号だけを出力する指示を判定プロンプトに挿入します。前後の空白と大文字小文字を無視した完全一致のみが Loop を終了します。",
+      "completionSignalHelp": "QwenPaw はこの信号と、この信号だけを出力する指示を判定プロンプトに挿入します。前後の空白と大文字小文字を無視した完全一致のみが Loop を終了します。",
       "removeCriterion": "基準 {{number}} を削除",
       "totalTokensHelp": "このターンで使用する入力・出力トークンの合計上限です。",
       "promptTokensHelp": "システム指示、会話履歴、ツール定義、ツール結果を含みます。",
@@ -2648,7 +2648,7 @@
       "advisorPlanDescription": "エージェントの最初のステップの前に、アドバイザーが計画を書きます。",
       "advisorPlanHelp": "計画は consult_advisor の呼び出しと結果としてエージェントのコンテキストに注入され、書かれている途中からチャットに表示されます。",
       "advisorFollowupTitle": "実行中の自動介入",
-      "advisorFollowupDescription": "新小蝶 がツール結果を監視し、エージェントが失敗し続けるとアドバイザーを呼びます。",
+      "advisorFollowupDescription": "QwenPaw がツール結果を監視し、エージェントが失敗し続けるとアドバイザーを呼びます。",
       "advisorFollowupHelp": "連続失敗、または直近ウィンドウ内の失敗が下の設定回数に達すると発動し、1 回の実行につき設定回数までです。介入のたびにカウンターはリセットされます。アドバイザーは CONTINUE か、修正計画付きの ADJUST で答えます。",
       "advisorOnDemandTitle": "オンデマンド相談",
       "advisorOnDemandDescription": "エージェントが consult_advisor ツールで自らアドバイザーに質問できます。",
@@ -2830,7 +2830,7 @@
     "dreamCronRequired": "ドリームを有効にする場合は Cron 式を入力してください",
     "dreamCronInvalid": "有効な5フィールドの Cron 式を入力してください",
     "autoMemorySearch": "自動記憶検索（Beta）",
-    "autoMemorySearchTooltip": "毎回の会話で記憶検索を自動実行します。各クエリで自動的に記憶検索機能を呼び出し、新小蝶があなたをより理解できますが、トークン消費が増加します。",
+    "autoMemorySearchTooltip": "毎回の会話で記憶検索を自動実行します。各クエリで自動的に記憶検索機能を呼び出し、QwenPawがあなたをより理解できますが、トークン消費が増加します。",
     "autoMaxResults": "自動検索の最大結果数",
     "autoMaxResultsTooltip": "自動記憶検索が有効な場合に返される最大結果数",
     "autoMaxResultsRequired": "最大結果数は必須です",
@@ -3144,7 +3144,7 @@
       },
       "migration_compat_inspect": {
         "name": "移行データを検査",
-        "description": "準備されたデータと現在の 新小蝶 の機能を確認します。"
+        "description": "準備されたデータと現在の QwenPaw の機能を確認します。"
       },
       "migration_compat_read_file": {
         "name": "移行ファイルを読む",
@@ -3212,7 +3212,7 @@
       "title": "新しいバージョンが利用可能です: v{{version}}",
       "viewReleases": "リリースを見る",
       "installDesktopUpdate": "今すぐ更新",
-      "desktopInstallHint": "新小蝶 {{version}} のインストール準備が整いました。更新後にアプリが再起動します。",
+      "desktopInstallHint": "QwenPaw Desktop {{version}} のインストール準備が整いました。更新後にアプリが再起動します。",
       "checking": "更新を確認中…",
       "checkingHint": "最新バージョンを確認しています",
       "downloading": "更新をダウンロード中",
@@ -3229,7 +3229,7 @@
       "errors": {
         "network": "更新サーバーに接続できませんでした。インターネット接続を確認して再試行してください。",
         "signature": "更新ファイルの署名検証に失敗しました。もう一度ダウンロードしてください。",
-        "appLocation": "新小蝶 は読み取り専用の macOS の場所から実行されています。新小蝶.app を Applications フォルダーへ移動し、そこから起動してからもう一度更新してください。",
+        "appLocation": "QwenPaw は読み取り専用の macOS の場所から実行されています。QwenPaw.app を Applications フォルダーへ移動し、そこから起動してからもう一度更新してください。",
         "other": "更新に失敗しました。"
       },
       "updateLater": "バックグラウンドでダウンロード",
@@ -3247,7 +3247,7 @@
     "quickMenu": {
       "settings": "設定",
       "appearance": "外観",
-      "about": "新小蝶 について"
+      "about": "QwenPaw について"
     },
     "collapse": "サイドバーを折りたたむ",
     "expand": "サイドバーを展開する",
@@ -3275,7 +3275,7 @@
     "searchAgentTaskOnly": "この設定はエージェントタスクでのみ利用できます。",
     "searchEnableFallback": "フォールバックモデルを有効にして、フォールバックリストを設定してください。",
     "searchUnsupportedChannel": "このチャンネルはこれらのアクセス制御設定に対応していません。",
-    "searchUnsupportedBackend": "モデルルーティングは 新小蝶 エージェントで利用できます。",
+    "searchUnsupportedBackend": "モデルルーティングは QwenPaw エージェントで利用できます。",
     "groups": {
       "application": "アプリ設定",
       "agentConfiguration": "エージェント設定",
@@ -3290,7 +3290,7 @@
     "descriptions": {
       "general": "言語、テーマ、アプリの動作",
       "navigation": "サイドバーの表示項目",
-      "agents": "新小蝶、Codex、Qoder のプロファイル",
+      "agents": "QwenPaw、Codex、Qoder のプロファイル",
       "models": "プロバイダー、認証情報、モデルカタログ",
       "skillPool": "再利用可能なスキルと拡張機能",
       "channels": "IM とメッセージチャンネルを接続",
@@ -3753,7 +3753,7 @@
       "settings": "システム設定"
     },
     "actions": {
-      "backTo新小蝶": "新小蝶に戻る",
+      "backToQwenPaw": "QwenPawに戻る",
       "useLightTheme": "ライトテーマを使用する",
       "useDarkTheme": "ダークテーマを使用する",
       "signOut": "サインアウト",
@@ -3819,9 +3819,9 @@
       "noFallback": "サンドボックスなしでは実行しない",
       "executionBlocked": "ランタイムの実行がブロックされています",
       "isolationTitle": "異常時に起動を拒否するローカル分離",
-      "isolationDescription": "ランタイム プロセス ツリー全体がサンドボックス化されます。ネイティブ分離プローブが失敗した場合、新小蝶 はその開始を拒否します。",
+      "isolationDescription": "ランタイム プロセス ツリー全体がサンドボックス化されます。ネイティブ分離プローブが失敗した場合、QwenPaw はその開始を拒否します。",
       "unavailableTitle": "セキュアなランタイム バックエンドが利用できない",
-      "unavailableDescription": "{{provisioner}} は利用できません: {{reason}} バックエンドのインストール、実行状態、システム設定を確認してから、新小蝶 Hub を再起動してください。",
+      "unavailableDescription": "{{provisioner}} は利用できません: {{reason}} バックエンドのインストール、実行状態、システム設定を確認してから、QwenPaw Hub を再起動してください。",
       "unavailableUserDescription": "ランタイムバックエンドは一時的に利用できません。管理者に連絡してください。",
       "preflightFailed": "セキュリティチェックに失敗しました。",
       "localEndpoint": "ローカルエンドポイント · {{endpoint}}",
@@ -3837,7 +3837,7 @@
       "rebuildTitle": "現在のイメージで {{id}} を再構築しますか?",
       "rebuildDescription": "コンテナはシステム設定のイメージを使用して置き換えられます。永続的なワークスペース、シークレット、バックアップは保持されます。",
       "emptyTitle": "ランタイムはまだありません",
-      "emptyDescription": "最初の分離されたローカル 新小蝶 ランタイムを作成します。"
+      "emptyDescription": "最初の分離されたローカル QwenPaw ランタイムを作成します。"
     },
     "users": {
       "eyebrow": "アイデンティティとアクセス",
@@ -4116,7 +4116,7 @@
         "advancedLimits": "詳細設定 · レート制限",
         "shareLimits": "レート制限を共有する接続",
         "shareLimitsHint": "プロバイダーが接続間で制限を共有する場合のみ選択してください。リクエストと同時実行数を合算し、グループ内の最小の制限を適用します。メンバーのトークン予算には影響しません。",
-        "estimatedTokenLimits": "モデルの上限は完全には確認されていません。コンテキスト情報がない場合は、新小蝶 の既定値 131,072 トークンを使用します。出力上限を空欄にするとプロバイダーの既定値を使用します。実際の最大値は不明です。",
+        "estimatedTokenLimits": "モデルの上限は完全には確認されていません。コンテキスト情報がない場合は、QwenPaw の既定値 131,072 トークンを使用します。出力上限を空欄にするとプロバイダーの既定値を使用します。実際の最大値は不明です。",
         "independentLimits": "独立した制限（既定）",
         "rpm": "毎分のリクエスト上限",
         "concurrency": "同時実行数",
@@ -4361,7 +4361,7 @@
     }
   },
   "login": {
-    "title": "新小蝶 にログイン",
+    "title": "QwenPaw にログイン",
     "registerTitle": "アカウント作成",
     "firstUserHint": "管理者アカウントを作成して始めましょう",
     "usernamePlaceholder": "ユーザー名",
@@ -4436,7 +4436,7 @@
     "providerTypeLocalWhisperDesc": "ローカルにインストールされた openai-whisper Python ライブラリで文字起こしを実行します。ffmpeg と openai-whisper の両方のインストールが必要です。",
     "localWhisperReady": "ローカル Whisper は準備完了です。ffmpeg と openai-whisper がインストールされています。",
     "localWhisperMissing": "ローカル Whisper は準備ができていません。不足している依存関係をインストールしてください。",
-    "localWhisperMissingDesc": "ffmpeg: {{ffmpeg}} | openai-whisper: {{whisper}}。不足している依存関係をインストールしてください：ffmpeg（システムパッケージ）と openai-whisper（uv pip install openai-whisper、または 新小蝶 を [whisper] エクストラ付きでインストール）。",
+    "localWhisperMissingDesc": "ffmpeg: {{ffmpeg}} | openai-whisper: {{whisper}}。不足している依存関係をインストールしてください：ffmpeg（システムパッケージ）と openai-whisper（uv pip install openai-whisper、または QwenPaw を [whisper] エクストラ付きでインストール）。",
     "providerLabel": "Whisper API プロバイダー",
     "providerDescription": "Whisper API による音声文字起こしに使用するプロバイダーを選択します。Whisper 対応エンドポイントを持つプロバイダーのみ表示されます。",
     "providerPlaceholder": "プロバイダーを選択...",
@@ -4750,9 +4750,9 @@
   "approvalNotifications": {
     "settingTitle": "承認のデスクトップ通知",
     "openApprovals": "保留中の承認を表示",
-    "description": "新小蝶 がバックグラウンドにある間に承認が届いたとき、システム通知で知らせます。",
-    "title": "新小蝶 · 承認が必要です",
-    "body": "{{tool}} が承認を待っています。新小蝶 を開いて確認してください。",
+    "description": "QwenPaw がバックグラウンドにある間に承認が届いたとき、システム通知で知らせます。",
+    "title": "QwenPaw · 承認が必要です",
+    "body": "{{tool}} が承認を待っています。QwenPaw を開いて確認してください。",
     "failed": "通知を送信できませんでした。通知設定を確認してください。",
     "permission": {
       "default": "有効にすると権限が必要です",
@@ -4763,7 +4763,7 @@
       "unavailable": "システムの通知権限を確認できませんでした。デスクトップアプリを開き直してください。",
       "nativeDefault": "有効にするとシステム権限が必要です",
       "nativeGranted": "システムの通知が許可されています",
-      "nativeDenied": "ブロックされています — システムの通知設定で 新小蝶 を許可してください",
+      "nativeDenied": "ブロックされています — システムの通知設定で QwenPaw を許可してください",
       "unsupported": "このブラウザはデスクトップ通知に対応していません",
       "insecure": "通知を有効にするには HTTPS または localhost で開いてください"
     }
@@ -4886,7 +4886,7 @@
   "codingMode": {
     "title": "コーディングモード",
     "experimental": "実験的機能",
-    "experimentalDesc": "コーディングモードは 新小蝶 を軽量な Web IDE に変換し、コードエディター、ファイルツリー、Git 統合、AI コーディング支援を提供します。",
+    "experimentalDesc": "コーディングモードは QwenPaw を軽量な Web IDE に変換し、コードエディター、ファイルツリー、Git 統合、AI コーディング支援を提供します。",
     "experimentalNote": "この機能は実験的であり、現在も積極的に開発中です。一部の機能は制限されているか、将来のアップデートで変更される場合があります。",
     "confirmBtn": "コーディングモードを有効にする",
     "enterTooltip": "コーディングモードに入る",
@@ -4922,7 +4922,7 @@
     "importing": "インポート中...",
     "dropFailed": "フォルダの読み取りに失敗",
     "workingDir": "作業ディレクトリ",
-    "importCopyNote": "フォルダは 新小蝶 の管理対象プロジェクトライブラリにコピーされます。元のファイルは変更されません。",
+    "importCopyNote": "フォルダは QwenPaw の管理対象プロジェクトライブラリにコピーされます。元のファイルは変更されません。",
     "importCopyDesc": "インポートするとフォルダのコピーが作成され、Agent はコピー上で作業します。元のファイルは変更されません。元のディレクトリで直接作業するには「既定のワークスペース」を使用してください。",
     "openDirEmpty": "サブディレクトリがありません",
     "openDirHiddenFolders": "隠しフォルダ"

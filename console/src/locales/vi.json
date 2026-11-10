@@ -63,16 +63,16 @@
   },
   "desktop": {
     "update": {
-      "title": "Cập nhật 新小蝶?",
+      "title": "Cập nhật QwenPaw?",
       "otherWindows": "Còn {{count}} cửa sổ khác đang mở.",
       "otherWindows_one": "Còn {{count}} cửa sổ khác đang mở.",
       "otherWindows_other": "Còn {{count}} cửa sổ khác đang mở.",
-      "description": "Cập nhật sẽ đóng tất cả cửa sổ 新小蝶 và ngắt các tác vụ đang chạy.",
+      "description": "Cập nhật sẽ đóng tất cả cửa sổ QwenPaw và ngắt các tác vụ đang chạy.",
       "confirm": "Đóng và cập nhật",
       "preparing": "Đang đóng cửa sổ…"
     },
     "closeWindow": {
-      "title": "Đóng 新小蝶?",
+      "title": "Đóng QwenPaw?",
       "description": "Tiếp tục chạy nền để duy trì tác vụ. Thoát hoàn toàn sẽ kết thúc các tác vụ đang chạy.",
       "remember": "Ghi nhớ lựa chọn của tôi",
       "showWindow": "Hiển thị cửa sổ",
@@ -81,7 +81,7 @@
       "keepRunning": "Tiếp tục chạy nền",
       "quitting": "Đang thoát…",
       "stopService": "Thoát hoàn toàn",
-      "stopBlocked": "新小蝶 vẫn đang được sử dụng trong cửa sổ hoặc ứng dụng khác. Hãy đóng chúng trước khi thoát hoàn toàn.",
+      "stopBlocked": "QwenPaw vẫn đang được sử dụng trong cửa sổ hoặc ứng dụng khác. Hãy đóng chúng trước khi thoát hoàn toàn.",
       "preference": "Đóng cửa sổ",
       "askEveryTime": "Hỏi mỗi lần"
     }
@@ -120,9 +120,9 @@
     }
   },
   "portabilityImport": {
-    "qwenpawOnly": "Chỉ các tác tử sử dụng backend 新小蝶 mới có thể nhập dữ liệu. Hãy chọn tác tử 新小蝶 để tiếp tục.",
+    "qwenpawOnly": "Chỉ các tác tử sử dụng backend QwenPaw mới có thể nhập dữ liệu. Hãy chọn tác tử QwenPaw để tiếp tục.",
     "title": "Nhập dữ liệu",
-    "description": "Nhập dữ liệu từ ứng dụng khác vào 新小蝶. Chọn nguồn, xem trước và chọn nội dung. Dữ liệu chỉ được ghi vào 新小蝶 khi bạn bắt đầu nhập.",
+    "description": "Nhập dữ liệu từ ứng dụng khác vào QwenPaw. Chọn nguồn, xem trước và chọn nội dung. Dữ liệu chỉ được ghi vào QwenPaw khi bạn bắt đầu nhập.",
     "steps": {
       "sources": "Ứng dụng",
       "inventory": "Chọn nội dung",
@@ -171,14 +171,14 @@
     "importing": "Đang nhập dữ liệu",
     "cancelling": "Đang dừng nhập dữ liệu",
     "cancellingHint": "Đang chờ Agent sửa khả năng tương thích dừng an toàn.",
-    "keepOpen": "Bạn có thể xem trạng thái từng mục bên dưới. Không đóng 新小蝶 trong khi nhập.",
+    "keepOpen": "Bạn có thể xem trạng thái từng mục bên dưới. Không đóng QwenPaw trong khi nhập.",
     "details": "Chi tiết di chuyển",
     "targetAgent": "Agent đích: {{agent}}",
     "selectAllFailed": "Chọn tất cả công cụ thất bại",
     "retrySelected": "Thử lại mục đã chọn ({{count}})",
-    "retryConfirm": "Thử lại {{count}} công cụ thất bại đã chọn? Mục 新小蝶 hiện có sẽ được giữ nguyên.",
+    "retryConfirm": "Thử lại {{count}} công cụ thất bại đã chọn? Mục QwenPaw hiện có sẽ được giữ nguyên.",
     "pluginWarningTitle": "Cảnh báo thực thi plugin",
-    "pluginWarning": "Các plugin này có thể cài đặt phụ thuộc Python, thực thi mã trong tiến trình 新小蝶 và đăng ký công cụ, Hook, route hoặc lệnh toàn cục. Chọn plugin cũng sẽ nhập cấu hình và thông tin xác thực MCP liên kết ở trạng thái tắt để xem xét. Chỉ nhập plugin từ nguồn bạn tin cậy.",
+    "pluginWarning": "Các plugin này có thể cài đặt phụ thuộc Python, thực thi mã trong tiến trình QwenPaw và đăng ký công cụ, Hook, route hoặc lệnh toàn cục. Chọn plugin cũng sẽ nhập cấu hình và thông tin xác thực MCP liên kết ở trạng thái tắt để xem xét. Chỉ nhập plugin từ nguồn bạn tin cậy.",
     "pluginWarningConfirm": "Tôi tin cậy nguồn của các plugin này và cho phép cài đặt phụ thuộc cũng như thực thi mã.",
     "pluginWarningAction": "Xác nhận và nhập",
     "done": "Hoàn tất"
@@ -318,13 +318,13 @@
     "appInstalled": "Cài đặt ứng dụng thành công",
     "appInstallFailed": "Cài đặt ứng dụng thất bại",
     "appCompatibilityWarningTitle": "Cảnh báo tương thích ứng dụng",
-    "appCompatibilityWarningContent": "Ứng dụng này dành cho 新小蝶 {{labels}}, trong khi phiên bản 新小蝶 hiện tại là {{version}}. Việc cài đặt có thể gây lỗi. Bạn có muốn tiếp tục không?",
+    "appCompatibilityWarningContent": "Ứng dụng này dành cho QwenPaw {{labels}}, trong khi phiên bản QwenPaw hiện tại là {{version}}. Việc cài đặt có thể gây lỗi. Bạn có muốn tiếp tục không?",
     "appCompatibilityWarningConfirm": "Vẫn cài đặt",
-    "appCompatibilityUnverified": "Chưa xác minh khả năng tương thích với phiên bản 新小蝶 hiện tại.",
+    "appCompatibilityUnverified": "Chưa xác minh khả năng tương thích với phiên bản QwenPaw hiện tại.",
     "restoreAll": "Khôi phục tất cả",
     "returnToConsole": "Quay lại bảng điều khiển",
     "desktopMode": "Chế độ màn hình nền",
-    "qwenpawMenu": "Menu 新小蝶",
+    "qwenpawMenu": "Menu QwenPaw",
     "restoredAll": "Đã khôi phục tất cả ứng dụng",
     "sortBy": "Sắp xếp theo",
     "sortFree": "Sắp xếp tự do",
@@ -364,7 +364,7 @@
     "quickMenu": {
       "settings": "Cài đặt",
       "appearance": "Giao diện",
-      "about": "Giới thiệu 新小蝶"
+      "about": "Giới thiệu QwenPaw"
     },
     "collapse": "Thu gọn thanh bên",
     "expand": "Mở rộng thanh bên",
@@ -392,7 +392,7 @@
     "searchAgentTaskOnly": "Cài đặt này chỉ khả dụng cho các tác vụ của tác tử.",
     "searchEnableFallback": "Bật mô hình dự phòng để cấu hình danh sách mô hình dự phòng.",
     "searchUnsupportedChannel": "Kênh này không hỗ trợ các cài đặt kiểm soát truy cập này.",
-    "searchUnsupportedBackend": "Định tuyến mô hình khả dụng cho tác tử 新小蝶.",
+    "searchUnsupportedBackend": "Định tuyến mô hình khả dụng cho tác tử QwenPaw.",
     "groups": {
       "application": "Cài đặt ứng dụng",
       "agentConfiguration": "Cấu hình tác tử",
@@ -407,7 +407,7 @@
     "descriptions": {
       "general": "Ngôn ngữ, giao diện và hành vi ứng dụng",
       "navigation": "Khả năng hiển thị của thanh bên",
-      "agents": "Hồ sơ 新小蝶, Codex và Qoder",
+      "agents": "Hồ sơ QwenPaw, Codex và Qoder",
       "models": "Nhà cung cấp, thông tin xác thực và danh mục mô hình",
       "skillPool": "Kỹ năng và tiện ích mở rộng có thể tái sử dụng",
       "channels": "Kết nối IM và các kênh nhắn tin",
@@ -518,7 +518,7 @@
       "settings": "Cài đặt hệ thống"
     },
     "actions": {
-      "backTo新小蝶": "Quay lại 新小蝶",
+      "backToQwenPaw": "Quay lại QwenPaw",
       "useLightTheme": "Dùng giao diện sáng",
       "useDarkTheme": "Sử dụng chủ đề tối",
       "signOut": "Đăng xuất",
@@ -584,9 +584,9 @@
       "noFallback": "Không chạy khi thiếu sandbox",
       "executionBlocked": "Môi trường chạy đã bị chặn",
       "isolationTitle": "Cách ly cục bộ có chặn khi lỗi",
-      "isolationDescription": "Toàn bộ cây quy trình thời gian chạy được đóng hộp cát. Nếu đầu dò cách ly gốc không thành công, 新小蝶 sẽ từ chối khởi động nó.",
+      "isolationDescription": "Toàn bộ cây quy trình thời gian chạy được đóng hộp cát. Nếu đầu dò cách ly gốc không thành công, QwenPaw sẽ từ chối khởi động nó.",
       "unavailableTitle": "Phụ trợ thời gian chạy an toàn không có sẵn",
-      "unavailableDescription": "{{provisioner}} không khả dụng: {{reason}} Kiểm tra cài đặt backend, trạng thái hoạt động và cấu hình hệ thống, sau đó khởi động lại 新小蝶 Hub.",
+      "unavailableDescription": "{{provisioner}} không khả dụng: {{reason}} Kiểm tra cài đặt backend, trạng thái hoạt động và cấu hình hệ thống, sau đó khởi động lại QwenPaw Hub.",
       "unavailableUserDescription": "Backend runtime tạm thời không khả dụng. Hãy liên hệ với quản trị viên.",
       "preflightFailed": "Kiểm tra bảo mật không thành công.",
       "localEndpoint": "Điểm cuối cục bộ · {{endpoint}}",
@@ -602,7 +602,7 @@
       "rebuildTitle": "Xây dựng lại {{id}} với hình ảnh hiện tại?",
       "rebuildDescription": "Vùng chứa sẽ được thay thế bằng hình ảnh trong cài đặt hệ thống. Không gian làm việc, bí mật và bản sao lưu liên tục được giữ lại.",
       "emptyTitle": "Chưa có thời gian chạy",
-      "emptyDescription": "Tạo thời gian chạy 新小蝶 cục bộ bị cô lập đầu tiên."
+      "emptyDescription": "Tạo thời gian chạy QwenPaw cục bộ bị cô lập đầu tiên."
     },
     "users": {
       "eyebrow": "Nhận dạng và truy cập",
@@ -881,7 +881,7 @@
         "advancedLimits": "Nâng cao · Giới hạn tốc độ",
         "shareLimits": "Chia sẻ giới hạn tốc độ với",
         "shareLimitsHint": "Chỉ chọn khi nhà cung cấp dùng chung giới hạn giữa các kết nối này. Yêu cầu và lượt gọi đồng thời được tính chung theo giới hạn thấp nhất của nhóm. Ngân sách token của thành viên không bị ảnh hưởng.",
-        "estimatedTokenLimits": "Giới hạn của mô hình chưa được xác nhận đầy đủ. Khi thiếu thông tin ngữ cảnh, 新小蝶 dùng giá trị mặc định 131.072 token. Để trống giới hạn đầu ra để dùng mặc định của nhà cung cấp; mức tối đa thực tế chưa rõ.",
+        "estimatedTokenLimits": "Giới hạn của mô hình chưa được xác nhận đầy đủ. Khi thiếu thông tin ngữ cảnh, QwenPaw dùng giá trị mặc định 131.072 token. Để trống giới hạn đầu ra để dùng mặc định của nhà cung cấp; mức tối đa thực tế chưa rõ.",
         "independentLimits": "Giới hạn riêng (mặc định)",
         "rpm": "Yêu cầu mỗi phút",
         "concurrency": "Số lượt gọi đồng thời",
@@ -1127,7 +1127,7 @@
   },
   "login": {
     "title": "Đăng nhập",
-    "description": "Nhập mật khẩu để truy cập 新小蝶控制台.",
+    "description": "Nhập mật khẩu để truy cập QwenPaw Console.",
     "passwordLabel": "Mật khẩu",
     "passwordPlaceholder": "Nhập mật khẩu",
     "submit": "Đăng nhập",
@@ -1346,9 +1346,9 @@
   "approvalNotifications": {
     "settingTitle": "Thông báo phê duyệt trên desktop",
     "openApprovals": "Xem các phê duyệt đang chờ",
-    "description": "Nhận thông báo hệ thống khi có yêu cầu phê duyệt trong lúc 新小蝶 chạy ở chế độ nền.",
-    "title": "新小蝶 · Cần phê duyệt",
-    "body": "{{tool}} đang chờ bạn phê duyệt. Mở 新小蝶 để xem xét.",
+    "description": "Nhận thông báo hệ thống khi có yêu cầu phê duyệt trong lúc QwenPaw chạy ở chế độ nền.",
+    "title": "QwenPaw · Cần phê duyệt",
+    "body": "{{tool}} đang chờ bạn phê duyệt. Mở QwenPaw để xem xét.",
     "failed": "Không thể gửi thông báo. Hãy kiểm tra cài đặt thông báo.",
     "permission": {
       "default": "Cần cấp quyền khi bật",
@@ -1359,7 +1359,7 @@
       "unavailable": "Không thể kiểm tra quyền thông báo hệ thống. Hãy mở lại ứng dụng desktop.",
       "nativeDefault": "Cần cấp quyền hệ thống khi bật",
       "nativeGranted": "Đã được cấp quyền thông báo hệ thống",
-      "nativeDenied": "Đã chặn — hãy cho phép 新小蝶 trong cài đặt thông báo hệ thống",
+      "nativeDenied": "Đã chặn — hãy cho phép QwenPaw trong cài đặt thông báo hệ thống",
       "unsupported": "Trình duyệt này không hỗ trợ thông báo desktop",
       "insecure": "Mở qua HTTPS hoặc localhost để bật thông báo"
     }
@@ -1702,12 +1702,12 @@
       "eyebrow": "Kiến trúc tác nhân",
       "typeTitle": "Chọn cách tác nhân này hoạt động",
       "typeDescription": "Loại tác nhân chi phối mọi cuộc trò chuyện trong Chat, Coding và Channel.",
-      "nativeTitle": "Tác nhân 新小蝶 gốc",
+      "nativeTitle": "Tác nhân QwenPaw gốc",
       "nativeBadge": "Gốc",
-      "nativeDescription": "Sử dụng LLM, Skills, công cụ, bộ nhớ và runtime 新小蝶 đã cấu hình.",
+      "nativeDescription": "Sử dụng LLM, Skills, công cụ, bộ nhớ và runtime QwenPaw đã cấu hình.",
       "thirdPartyTitle": "Tác nhân bên thứ ba",
       "thirdPartyBadge": "Bên thứ ba",
-      "thirdPartyDescription": "Sử dụng runtime tác nhân bên ngoài đã được cấp quyền thay cho mô hình 新小蝶.",
+      "thirdPartyDescription": "Sử dụng runtime tác nhân bên ngoài đã được cấp quyền thay cho mô hình QwenPaw.",
       "providerTitle": "Chọn tác nhân bên thứ ba",
       "providerDescription": "Thông tin xác thực được dùng chung trên thiết bị này; dự án và cuộc trò chuyện vẫn được tách riêng theo từng tác nhân.",
       "codexHint": "ChatGPT OAuth · Không gian làm việc của tác nhân",
@@ -1715,10 +1715,10 @@
       "account": "Tài khoản Codex",
       "qoderAccount": "Tài khoản Qoder",
       "binary": "Tệp thực thi Codex",
-      "binaryHelp": "Để trống để ưu tiên Codex CLI đi kèm Python SDK và phát hiện bản cài đặt độc lập. Nếu nhập thủ công, hãy nhập đường dẫn đầy đủ tới codex trên macOS/Linux hoặc codex.exe trên Windows. Không hỗ trợ tệp thực thi tích hợp trong ứng dụng ChatGPT hoặc tiện ích mở rộng trình soạn thảo. 新小蝶 cũng đọc CODEX_BINARY và PATH của backend.",
+      "binaryHelp": "Để trống để ưu tiên Codex CLI đi kèm Python SDK và phát hiện bản cài đặt độc lập. Nếu nhập thủ công, hãy nhập đường dẫn đầy đủ tới codex trên macOS/Linux hoặc codex.exe trên Windows. Không hỗ trợ tệp thực thi tích hợp trong ứng dụng ChatGPT hoặc tiện ích mở rộng trình soạn thảo. QwenPaw cũng đọc CODEX_BINARY và PATH của backend.",
       "binaryPlaceholder": "Tự động phát hiện hoặc dán đường dẫn tệp thực thi Codex",
       "qoderBinary": "Tệp thực thi Qoder",
-      "qoderBinaryHelp": "Để trống để dùng qodercli đi kèm SDK Python hoặc phát hiện bản cài đặt hiện có. Nếu nhập thủ công, hãy nhập đường dẫn đầy đủ tới qodercli trên macOS/Linux hoặc qodercli.exe trên Windows. 新小蝶 cũng đọc QODERCLI_PATH và PATH của backend.",
+      "qoderBinaryHelp": "Để trống để dùng qodercli đi kèm SDK Python hoặc phát hiện bản cài đặt hiện có. Nếu nhập thủ công, hãy nhập đường dẫn đầy đủ tới qodercli trên macOS/Linux hoặc qodercli.exe trên Windows. QwenPaw cũng đọc QODERCLI_PATH và PATH của backend.",
       "qoderBinaryPlaceholder": "Tự động phát hiện hoặc dán đường dẫn qodercli",
       "detect": "Phát hiện",
       "detectedBinary": "Đã phát hiện Codex",
@@ -1734,7 +1734,7 @@
       "codexNotFound": "Không tìm thấy runtime Codex. Hãy cài đặt qwenpaw[codex] hoặc cung cấp Codex CLI độc lập.",
       "qoderNotFound": "Không tìm thấy runtime Qoder. Hãy cài đặt qwenpaw[qoder] hoặc cung cấp qodercli.",
       "chatSettingsHint": "Chọn mô hình, mức suy luận và quyền thực thi trên thanh công cụ Chat.",
-      "capabilityTitle": "Khả năng 新小蝶",
+      "capabilityTitle": "Khả năng QwenPaw",
       "inheritedSkills": "Kỹ năng",
       "inheritedMcp": "Máy chủ MCP",
       "runtimeInherited": "Kế thừa khi chạy · phiên mới",
@@ -1932,7 +1932,7 @@
     "noCustomVariables": "Chưa có biến tùy chỉnh.",
     "editVariable": "Sửa biến",
     "applyNow": "Áp dụng ngay",
-    "applyHint": "Tiến trình 新小蝶 hiện tại được cập nhật ngay. MCP đang chạy cần được tải lại.",
+    "applyHint": "Tiến trình QwenPaw hiện tại được cập nhật ngay. MCP đang chạy cần được tải lại.",
     "applied": "Đã áp dụng biến môi trường",
     "appliedWithFailures": "Đã lưu nhưng {{count}} tiến trình MCP không thể tải lại",
     "resetVariable": "Đặt lại biến",
@@ -1947,15 +1947,15 @@
     "restartNone": "Không tải lại",
     "restartAllStdio": "Tải lại toàn bộ MCP stdio",
     "readonlyReason": {
-      "startup": "Được xác định khi 新小蝶 khởi động",
+      "startup": "Được xác định khi QwenPaw khởi động",
       "agent_owned": "Do cấu hình của từng Agent quản lý",
       "initial_default": "Chỉ là giá trị khởi tạo cấu hình Agent"
     },
     "mutabilityDescription": {
-      "hot_runtime": "Được đọc từ tiến trình 新小蝶 hiện tại khi bắt đầu mỗi thao tác.",
+      "hot_runtime": "Được đọc từ tiến trình QwenPaw hiện tại khi bắt đầu mỗi thao tác.",
       "hot_process": "Có thể đọc bằng os.getenv() và được các tiến trình con mới kế thừa.",
-      "startup_only": "Chỉ để tham khảo; không thể sửa khi 新小蝶 đang chạy.",
-      "internal": "Do 新小蝶 quản lý nội bộ."
+      "startup_only": "Chỉ để tham khảo; không thể sửa khi QwenPaw đang chạy.",
+      "internal": "Do QwenPaw quản lý nội bộ."
     },
     "variableDescriptions": {
       "QWENPAW_SHELL_MEMORY_LIMIT_MB": "Bảo vệ bộ nhớ cho cây tiến trình shell: 0 để tắt, auto sử dụng một nửa bộ nhớ khả dụng (tối đa 4096 MiB), hoặc nhập giới hạn là số nguyên dương theo MiB. Giới hạn được chỉ định cũng không vượt quá một nửa bộ nhớ khả dụng. Thay đổi có hiệu lực từ lần gọi shell tiếp theo; các lệnh đang chạy giữ nguyên giới hạn ban đầu. Bảo vệ bằng kiểm tra định kỳ không phải là giới hạn bộ nhớ cứng do hệ điều hành áp đặt.",
@@ -1963,11 +1963,11 @@
       "QWENPAW_LLM_STREAM_IDLE_TIMEOUT": "Thời gian chờ tối đa giữa các phần stream; đặt 0 để tắt giám sát."
     },
     "source": {
-      "user": "新小蝶",
+      "user": "QwenPaw",
       "system": "Hệ thống",
       "default": "Mặc định"
     },
-    "qwenpawSettings": "Cài đặt môi trường 新小蝶",
+    "qwenpawSettings": "Cài đặt môi trường QwenPaw",
     "emptyValue": "Chuỗi rỗng"
   },
   "tools": {
@@ -2126,7 +2126,7 @@
       },
       "migration_compat_inspect": {
         "name": "Kiểm tra dữ liệu di chuyển",
-        "description": "Kiểm tra dữ liệu đã chuẩn bị và khả năng hiện tại của 新小蝶."
+        "description": "Kiểm tra dữ liệu đã chuẩn bị và khả năng hiện tại của QwenPaw."
       },
       "migration_compat_read_file": {
         "name": "Đọc tệp di chuyển",
@@ -2165,7 +2165,7 @@
   },
   "mcp": {
     "title": "MCP Client",
-    "qwenpawManaged": "Do 新小蝶 quản lý",
+    "qwenpawManaged": "Do QwenPaw quản lý",
     "qwenpawManagedHint": "Cấu hình dùng chung được đưa vào các Agent bên thứ ba được hỗ trợ khi chạy.",
     "providerManaged": "MCP cục bộ của {{provider}}",
     "providerManagedHint": "Được phát hiện từ cấu hình riêng của tác nhân bên thứ ba; chỉ đọc và chỉ dùng cho tác nhân đó.",
@@ -2418,7 +2418,7 @@
   "codingMode": {
     "title": "Chế độ Lập trình",
     "experimental": "Tính năng thử nghiệm",
-    "experimentalDesc": "Chế độ Lập trình biến 新小蝶 thành một Web IDE nhẹ với trình soạn thảo code, cây thư mục, tích hợp Git và hỗ trợ lập trình bằng AI.",
+    "experimentalDesc": "Chế độ Lập trình biến QwenPaw thành một Web IDE nhẹ với trình soạn thảo code, cây thư mục, tích hợp Git và hỗ trợ lập trình bằng AI.",
     "experimentalNote": "Tính năng này đang thử nghiệm và có thể thay đổi trong các bản cập nhật sau.",
     "confirmBtn": "Xác nhận",
     "enterTooltip": "Vào Chế độ Lập trình",
@@ -2691,7 +2691,7 @@
       "enableRepetitionProtection": "Bật bảo vệ khỏi lặp lại",
       "removeRule": "Xóa quy tắc",
       "custom": "Tùy chỉnh",
-      "customDescription": "Tạo pipeline đã lưu từ các Gate tích hợp của 新小蝶.",
+      "customDescription": "Tạo pipeline đã lưu từ các Gate tích hợp của QwenPaw.",
       "duplicate": "Nhân bản",
       "delete": "Xóa",
       "displayName": "Tên hiển thị",
@@ -2724,9 +2724,9 @@
       "completionRubricDescription": "Kiểm tra tín hiệu hoàn thành trong phản hồi văn bản không có lệnh gọi công cụ.",
       "completionRubricHelp": "Được kích hoạt sau phản hồi văn bản không có lệnh gọi công cụ. Agent xuất tín hiệu hoàn thành khi xong; nếu chưa, agent tiếp tục làm việc cho đến khi đạt số vòng đánh giá tối đa.",
       "completionPrompt": "Prompt kiểm tra hoàn thành",
-      "completionPromptHelp": "Mô tả khi nào kết quả được xem là hoàn thành. 新小蝶 tự động chèn hướng dẫn xuất tín hiệu hoàn thành.",
+      "completionPromptHelp": "Mô tả khi nào kết quả được xem là hoàn thành. QwenPaw tự động chèn hướng dẫn xuất tín hiệu hoàn thành.",
       "completionSignal": "Tín hiệu hoàn thành",
-      "completionSignalHelp": "新小蝶 chèn tín hiệu này và yêu cầu chỉ xuất tín hiệu đó vào prompt kiểm tra. Loop chỉ kết thúc khi khớp toàn bộ sau khi bỏ khoảng trắng và không phân biệt hoa thường.",
+      "completionSignalHelp": "QwenPaw chèn tín hiệu này và yêu cầu chỉ xuất tín hiệu đó vào prompt kiểm tra. Loop chỉ kết thúc khi khớp toàn bộ sau khi bỏ khoảng trắng và không phân biệt hoa thường.",
       "removeCriterion": "Xóa tiêu chí {{number}}",
       "totalTokensHelp": "Giới hạn tổng token đầu vào và đầu ra dùng trong lượt này.",
       "promptTokensHelp": "Bao gồm chỉ dẫn hệ thống, ngữ cảnh hội thoại, schema công cụ và kết quả công cụ.",
@@ -2785,7 +2785,7 @@
       "advisorPlanDescription": "Cố vấn viết kế hoạch trước bước đầu tiên của agent.",
       "advisorPlanHelp": "Kế hoạch được đưa vào ngữ cảnh của agent dưới dạng lời gọi consult_advisor và kết quả, và hiển thị trong chat ngay khi đang được viết.",
       "advisorFollowupTitle": "Tự động can thiệp giữa chừng",
-      "advisorFollowupDescription": "新小蝶 theo dõi kết quả công cụ và gọi cố vấn khi agent liên tục thất bại.",
+      "advisorFollowupDescription": "QwenPaw theo dõi kết quả công cụ và gọi cố vấn khi agent liên tục thất bại.",
       "advisorFollowupHelp": "Kích hoạt khi số lần thất bại liên tiếp, hoặc trong cửa sổ gần đây, đạt ngưỡng đặt bên dưới, tối đa số lần đã đặt mỗi lượt chạy. Bộ đếm được đặt lại sau mỗi lần can thiệp. Cố vấn trả lời CONTINUE, hoặc ADJUST kèm kế hoạch sửa đổi.",
       "advisorOnDemandTitle": "Tham vấn theo yêu cầu",
       "advisorOnDemandDescription": "Agent có thể tự hỏi cố vấn qua công cụ consult_advisor.",
@@ -2877,7 +2877,7 @@
     "autoMemoryIntervalRequired": "Bắt buộc nhập khoảng tự động ghi nhớ",
     "autoMemoryIntervalMin": "Khoảng tự động ghi nhớ phải lớn hơn hoặc bằng 0",
     "autoMemorySearch": "Tìm kiếm bộ nhớ tự động (Beta)",
-    "autoMemorySearchTooltip": "Tự động chạy tìm kiếm bộ nhớ ở mỗi lượt hội thoại. Mỗi truy vấn sẽ tự động gọi khả năng tìm kiếm bộ nhớ, giúp 新小蝶 hiểu bạn hơn, nhưng sẽ làm tăng mức tiêu thụ token.",
+    "autoMemorySearchTooltip": "Tự động chạy tìm kiếm bộ nhớ ở mỗi lượt hội thoại. Mỗi truy vấn sẽ tự động gọi khả năng tìm kiếm bộ nhớ, giúp QwenPaw hiểu bạn hơn, nhưng sẽ làm tăng mức tiêu thụ token.",
     "autoMaxResults": "Số kết quả tối đa khi tự động tìm kiếm",
     "autoMaxResultsTooltip": "Số kết quả tối đa trả về khi bật tìm kiếm bộ nhớ tự động",
     "autoMaxResultsRequired": "Bắt buộc nhập số kết quả tối đa",
@@ -3222,7 +3222,7 @@
     "localRuntimeSectionTitle": "Môi trường chạy mô hình cục bộ",
     "chatgpt": {
       "contextHelp": "Giới hạn tài khoản: {{maximum}} token; ngân sách phiên mặc định: {{default}} token.",
-      "localHelp": "Do chính sách OpenAI và yêu cầu gọi lại OAuth cục bộ, 新小蝶 và trình duyệt phải chạy trên cùng một máy tính.",
+      "localHelp": "Do chính sách OpenAI và yêu cầu gọi lại OAuth cục bộ, QwenPaw và trình duyệt phải chạy trên cùng một máy tính.",
       "account": "Tài khoản ChatGPT",
       "connected": "Đã kết nối gói ChatGPT",
       "disconnected": "Chưa kết nối",
@@ -3234,9 +3234,9 @@
       "accountActions": "Thao tác tài khoản ChatGPT",
       "connectedShort": "Đã kết nối",
       "signOut": "Đăng xuất",
-      "revokeWarning": "Đã đăng xuất cục bộ. Chưa xác nhận việc thu hồi quyền; hãy ngắt kết nối 新小蝶 trong cài đặt ChatGPT.",
+      "revokeWarning": "Đã đăng xuất cục bộ. Chưa xác nhận việc thu hồi quyền; hãy ngắt kết nối QwenPaw trong cài đặt ChatGPT.",
       "modelHelp": "Mô hình được lấy từ tài khoản ChatGPT hiện tại. Mức sử dụng được tính vào hạn mức gói hoặc tín dụng. Cách truy cập này không hỗ trợ cài đặt lấy mẫu và giới hạn token đầu ra.",
-      "oauthDescription": "Trình duyệt sẽ mở để cấp quyền sử dụng gói ChatGPT của bạn. Quay lại 新小蝶 khi hoàn tất."
+      "oauthDescription": "Trình duyệt sẽ mở để cấp quyền sử dụng gói ChatGPT của bạn. Quay lại QwenPaw khi hoàn tất."
     },
     "providerVariants": {
       "chatgpt": "Gói ChatGPT"
@@ -3540,7 +3540,7 @@
     "wecomSetupGuide": "Khi tạo bot qua QR, chọn \"Bỏ qua cấp quyền\" cho khả năng của bot. Chọn \"Xác nhận cấp quyền\" có thể khiến chỉ người tạo bot mới tương tác được.",
     "welcomeGreeting": "Lời chào",
     "welcomeText": "Tin nhắn chào mừng",
-    "welcomeTextPlaceholder": "Xin chào! Tôi là 新小蝶. Tôi có thể giúp gì cho bạn?",
+    "welcomeTextPlaceholder": "Xin chào! Tôi là QwenPaw. Tôi có thể giúp gì cho bạn?",
     "welcomeTextTooltip": "Tự gửi khi người dùng lần đầu mở cuộc trò chuyện riêng với bot trong ngày",
     "whitelist": "Danh sách cho phép",
     "xiaoyiSetupGuide": "Tạo tác tử trên nền tảng nhà phát triển Huawei để lấy AK/SK và ID tác tử. AK/SK nằm ở trang quản lý thông tin xác thực.",
@@ -3638,7 +3638,7 @@
     "importReviewBadge": "Cần kiểm tra tác vụ nhập",
     "importReviewApprove": "Duyệt kiểm tra",
     "importReviewTitle": "Kiểm tra tác vụ đã nhập",
-    "importReviewContent": "Bạn đã kiểm tra hướng dẫn, thư mục làm việc và quyền của “{{name}}”, đồng thời xác nhận tác vụ có thể chạy an toàn trong 新小蝶 chưa? Sau khi duyệt, tác vụ vẫn tắt và cần được bật riêng.",
+    "importReviewContent": "Bạn đã kiểm tra hướng dẫn, thư mục làm việc và quyền của “{{name}}”, đồng thời xác nhận tác vụ có thể chạy an toàn trong QwenPaw chưa? Sau khi duyệt, tác vụ vẫn tắt và cần được bật riêng.",
     "importReviewConfirm": "Duyệt kiểm tra",
     "importReviewSuccess": "Đã duyệt. Tác vụ vẫn tắt; hãy bật riêng khi sẵn sàng.",
     "importReviewFailed": "Không thể duyệt kiểm tra",
@@ -3906,7 +3906,7 @@
     "description": "Quản lý kỹ năng và khả năng của agent.",
     "preload": "Tải trước",
     "preloadHint": "Khi bật, agent sẽ tải trước kỹ năng này và không cần tìm rồi tải lại trong cuộc trò chuyện.",
-    "qwenpawManaged": "Do 新小蝶 quản lý",
+    "qwenpawManaged": "Do QwenPaw quản lý",
     "qwenpawManagedHint": "Có thể chỉnh sửa và được truyền vào agent bên thứ ba được hỗ trợ khi chạy.",
     "providerManaged": "Kỹ năng của tác nhân bên thứ ba",
     "providerManagedHint": "Được phát hiện từ tác nhân bên thứ ba hiện tại và chỉ hiển thị để đọc.",
@@ -3914,7 +3914,7 @@
     "readOnly": "Chỉ đọc",
     "noDescription": "Không có mô tả.",
     "providerSkillDetails": "Chi tiết Skill của tác nhân bên thứ ba",
-    "providerManagedDetailHint": "Skill này do tác nhân bên thứ ba quản lý. 新小蝶 có thể hiển thị và sử dụng nhưng không thể chỉnh sửa.",
+    "providerManagedDetailHint": "Skill này do tác nhân bên thứ ba quản lý. QwenPaw có thể hiển thị và sử dụng nhưng không thể chỉnh sửa.",
     "provider": "Tác nhân bên thứ ba",
     "scope": "Phạm vi",
     "statusLabel": "Trạng thái",

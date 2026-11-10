@@ -63,15 +63,15 @@
   },
   "desktop": {
     "update": {
-      "title": "Atualizar o 新小蝶?",
+      "title": "Atualizar o QwenPaw?",
       "otherWindows_one": "Há mais {{count}} janela aberta.",
       "otherWindows_other": "Há mais {{count}} janelas abertas.",
-      "description": "A atualização fechará todas as janelas do 新小蝶 e interromperá as tarefas em execução.",
+      "description": "A atualização fechará todas as janelas do QwenPaw e interromperá as tarefas em execução.",
       "confirm": "Fechar e atualizar",
       "preparing": "Fechando janelas…"
     },
     "closeWindow": {
-      "title": "Fechar o 新小蝶?",
+      "title": "Fechar o QwenPaw?",
       "description": "Continue em segundo plano para manter suas tarefas. Sair completamente encerra as tarefas em execução.",
       "remember": "Lembrar minha escolha",
       "showWindow": "Mostrar janela",
@@ -80,7 +80,7 @@
       "keepRunning": "Continuar em segundo plano",
       "quitting": "Saindo…",
       "stopService": "Sair completamente",
-      "stopBlocked": "O 新小蝶 ainda está em uso em outras janelas ou aplicativos. Feche-os antes de sair completamente.",
+      "stopBlocked": "O QwenPaw ainda está em uso em outras janelas ou aplicativos. Feche-os antes de sair completamente.",
       "preference": "Fechar Janela",
       "askEveryTime": "Perguntar sempre"
     }
@@ -119,9 +119,9 @@
     }
   },
   "portabilityImport": {
-    "qwenpawOnly": "A importação está disponível apenas para agentes que usam o backend 新小蝶. Selecione um agente 新小蝶 para continuar.",
+    "qwenpawOnly": "A importação está disponível apenas para agentes que usam o backend QwenPaw. Selecione um agente QwenPaw para continuar.",
     "title": "Importar",
-    "description": "Importe dados de outros aplicativos para o 新小蝶. Escolha a origem, visualize e selecione o conteúdo. Os dados só serão gravados no 新小蝶 quando você iniciar a importação.",
+    "description": "Importe dados de outros aplicativos para o QwenPaw. Escolha a origem, visualize e selecione o conteúdo. Os dados só serão gravados no QwenPaw quando você iniciar a importação.",
     "steps": {
       "sources": "Aplicativos",
       "inventory": "Escolher conteúdo",
@@ -170,14 +170,14 @@
     "importing": "Importação em andamento",
     "cancelling": "Interrompendo importação",
     "cancellingHint": "Aguardando o Agent de reparo de compatibilidade parar com segurança.",
-    "keepOpen": "Revise cada item abaixo. Não feche o 新小蝶 durante a importação.",
+    "keepOpen": "Revise cada item abaixo. Não feche o QwenPaw durante a importação.",
     "details": "Detalhes da migração",
     "targetAgent": "Agente de destino: {{agent}}",
     "selectAllFailed": "Selecionar todas as ferramentas com falha",
     "retrySelected": "Tentar novamente as selecionadas ({{count}})",
-    "retryConfirm": "Tentar novamente {{count}} ferramentas com falha selecionadas? Itens existentes do 新小蝶 serão preservados.",
+    "retryConfirm": "Tentar novamente {{count}} ferramentas com falha selecionadas? Itens existentes do QwenPaw serão preservados.",
     "pluginWarningTitle": "Aviso de execução de plugin",
-    "pluginWarning": "Estes plugins podem instalar dependências Python, executar código no processo do 新小蝶 e registrar ferramentas, Hooks, rotas ou comandos globais. Selecionar um plugin também importa suas configurações e credenciais MCP vinculadas, desativadas para revisão. Importe apenas plugins de fontes confiáveis.",
+    "pluginWarning": "Estes plugins podem instalar dependências Python, executar código no processo do QwenPaw e registrar ferramentas, Hooks, rotas ou comandos globais. Selecionar um plugin também importa suas configurações e credenciais MCP vinculadas, desativadas para revisão. Importe apenas plugins de fontes confiáveis.",
     "pluginWarningConfirm": "Confio nas fontes destes plugins e permito a instalação de dependências e a execução de código.",
     "pluginWarningAction": "Confirmar e importar",
     "done": "Concluir"
@@ -315,13 +315,13 @@
     "appInstalled": "Aplicativo instalado com sucesso",
     "appInstallFailed": "Falha na instalação do aplicativo",
     "appCompatibilityWarningTitle": "Aviso de compatibilidade do aplicativo",
-    "appCompatibilityWarningContent": "Este aplicativo é destinado ao 新小蝶 {{labels}}, mas a versão atual do 新小蝶 é {{version}}. A instalação pode causar erros. Continuar?",
+    "appCompatibilityWarningContent": "Este aplicativo é destinado ao QwenPaw {{labels}}, mas a versão atual do QwenPaw é {{version}}. A instalação pode causar erros. Continuar?",
     "appCompatibilityWarningConfirm": "Instalar mesmo assim",
-    "appCompatibilityUnverified": "A compatibilidade com a versão atual do 新小蝶 não foi verificada.",
+    "appCompatibilityUnverified": "A compatibilidade com a versão atual do QwenPaw não foi verificada.",
     "restoreAll": "Restaurar tudo",
     "returnToConsole": "Voltar ao console",
     "desktopMode": "Modo desktop",
-    "qwenpawMenu": "Menu 新小蝶",
+    "qwenpawMenu": "Menu QwenPaw",
     "restoredAll": "Todos os aplicativos restaurados",
     "sortBy": "Ordenar por",
     "sortFree": "Organização livre",
@@ -457,7 +457,7 @@
     "providerTypeLocalWhisperDesc": "Run transcription locally using the openai-whisper Python library. Requires both ffmpeg and openai-whisper to be installed.",
     "localWhisperReady": "Local Whisper is ready. Both ffmpeg and openai-whisper are installed.",
     "localWhisperMissing": "Local Whisper is not ready. Missing dependencies must be installed.",
-    "localWhisperMissingDesc": "ffmpeg: {{ffmpeg}} | openai-whisper: {{whisper}}. Install missing dependencies: ffmpeg (system package) and openai-whisper (uv pip install openai-whisper, or install 新小蝶 with the [whisper] extra).",
+    "localWhisperMissingDesc": "ffmpeg: {{ffmpeg}} | openai-whisper: {{whisper}}. Install missing dependencies: ffmpeg (system package) and openai-whisper (uv pip install openai-whisper, or install QwenPaw with the [whisper] extra).",
     "providerLabel": "Whisper API Provedor",
     "providerDescription": "Select which provider to use for audio transcription via the Whisper API. Only providers with a Whisper-compatible endpoint are shown.",
     "providerPlaceholder": "Selecionar a provider...",
@@ -716,12 +716,12 @@
       "eyebrow": "Arquitetura do agente",
       "typeTitle": "Escolha como este agente funciona",
       "typeDescription": "O tipo de agente controla todas as conversas no Chat, Coding e Channel.",
-      "nativeTitle": "Agente nativo do 新小蝶",
+      "nativeTitle": "Agente nativo do QwenPaw",
       "nativeBadge": "Nativo",
-      "nativeDescription": "Usa o LLM, Skills, ferramentas, memória e runtime do 新小蝶 configurados.",
+      "nativeDescription": "Usa o LLM, Skills, ferramentas, memória e runtime do QwenPaw configurados.",
       "thirdPartyTitle": "Agente de terceiros",
       "thirdPartyBadge": "Terceiros",
-      "thirdPartyDescription": "Usa um runtime de agente externo autorizado em vez de um modelo do 新小蝶.",
+      "thirdPartyDescription": "Usa um runtime de agente externo autorizado em vez de um modelo do QwenPaw.",
       "providerTitle": "Escolha um agente de terceiros",
       "providerDescription": "A autenticação é compartilhada neste dispositivo; projetos e conversas permanecem isolados por agente.",
       "codexHint": "ChatGPT OAuth · Workspace do agente",
@@ -729,10 +729,10 @@
       "account": "Conta do Codex",
       "qoderAccount": "Conta do Qoder",
       "binary": "Executável do Codex",
-      "binaryHelp": "Deixe em branco para priorizar o Codex CLI incluído no SDK Python e detectar uma instalação independente. Se preencher, informe o caminho completo para codex no macOS/Linux ou codex.exe no Windows. Binários internos do aplicativo ChatGPT ou de extensões do editor não são compatíveis. O 新小蝶 também lê CODEX_BINARY e o PATH do backend.",
+      "binaryHelp": "Deixe em branco para priorizar o Codex CLI incluído no SDK Python e detectar uma instalação independente. Se preencher, informe o caminho completo para codex no macOS/Linux ou codex.exe no Windows. Binários internos do aplicativo ChatGPT ou de extensões do editor não são compatíveis. O QwenPaw também lê CODEX_BINARY e o PATH do backend.",
       "binaryPlaceholder": "Detectar automaticamente ou colar o caminho do executável Codex",
       "qoderBinary": "Executável do Qoder",
-      "qoderBinaryHelp": "Deixe em branco para usar o qodercli incluído no SDK Python ou detectar uma instalação existente. Se preencher, informe o caminho completo para qodercli no macOS/Linux ou qodercli.exe no Windows. O 新小蝶 também lê QODERCLI_PATH e o PATH do backend.",
+      "qoderBinaryHelp": "Deixe em branco para usar o qodercli incluído no SDK Python ou detectar uma instalação existente. Se preencher, informe o caminho completo para qodercli no macOS/Linux ou qodercli.exe no Windows. O QwenPaw também lê QODERCLI_PATH e o PATH do backend.",
       "qoderBinaryPlaceholder": "Detectar automaticamente ou colar o caminho do qodercli",
       "detect": "Detectar",
       "detectedBinary": "Codex detectado",
@@ -748,7 +748,7 @@
       "codexNotFound": "O runtime do Codex não foi encontrado. Instale qwenpaw[codex] ou forneça um Codex CLI independente.",
       "qoderNotFound": "O runtime do Qoder não foi encontrado. Instale qwenpaw[qoder] ou forneça o qodercli.",
       "chatSettingsHint": "Escolha o modelo, o nível de raciocínio e as permissões de execução na barra de ferramentas do Chat.",
-      "capabilityTitle": "Recursos do 新小蝶",
+      "capabilityTitle": "Recursos do QwenPaw",
       "inheritedSkills": "Skills",
       "inheritedMcp": "Servidores MCP",
       "runtimeInherited": "Herdado em execução · novas sessões",
@@ -951,7 +951,7 @@
     "description": "Manage agent skills and capabilities.",
     "preload": "Pré-carregar",
     "preloadHint": "Quando ativado, o agente pré-carrega esta Skill e não precisa procurá-la e carregá-la durante a conversa.",
-    "qwenpawManaged": "Gerenciado pelo 新小蝶",
+    "qwenpawManaged": "Gerenciado pelo QwenPaw",
     "qwenpawManagedHint": "Editável e projetado em agentes de terceiros compatíveis durante a execução.",
     "providerManaged": "Skills do agente de terceiros",
     "providerManagedHint": "Descobertas no agente de terceiros atual e exibidas somente para leitura.",
@@ -959,7 +959,7 @@
     "readOnly": "Somente leitura",
     "noDescription": "Nenhuma descrição disponível.",
     "providerSkillDetails": "Detalhes da Skill do agente de terceiros",
-    "providerManagedDetailHint": "Esta Skill é gerenciada pelo agente de terceiros. O 新小蝶 pode exibi-la e usá-la, mas não pode modificá-la.",
+    "providerManagedDetailHint": "Esta Skill é gerenciada pelo agente de terceiros. O QwenPaw pode exibi-la e usá-la, mas não pode modificá-la.",
     "provider": "Agente de terceiros",
     "scope": "Escopo",
     "statusLabel": "Status",
@@ -1213,7 +1213,7 @@
   },
   "mcp": {
     "title": "MCP Clients",
-    "qwenpawManaged": "Gerenciado pelo 新小蝶",
+    "qwenpawManaged": "Gerenciado pelo QwenPaw",
     "qwenpawManagedHint": "A configuração compartilhada do painel é injetada nos Agents de terceiros compatíveis durante a execução.",
     "providerManaged": "MCP local do {{provider}}",
     "providerManagedHint": "Detectado na configuração do agente de terceiros; é somente leitura e exclusivo desse agente.",
@@ -1610,7 +1610,7 @@
     "importReviewBadge": "Importação precisa de revisão",
     "importReviewApprove": "Aprovar revisão",
     "importReviewTitle": "Revisar tarefa importada",
-    "importReviewContent": "Você verificou as instruções, o diretório e as permissões de “{{name}}” e confirmou que ela pode ser executada com segurança no 新小蝶? Após a aprovação, continuará desativada e deverá ser ativada separadamente.",
+    "importReviewContent": "Você verificou as instruções, o diretório e as permissões de “{{name}}” e confirmou que ela pode ser executada com segurança no QwenPaw? Após a aprovação, continuará desativada e deverá ser ativada separadamente.",
     "importReviewConfirm": "Aprovar revisão",
     "importReviewSuccess": "Revisão aprovada. A tarefa continua desativada; ative-a quando estiver pronta.",
     "importReviewFailed": "Não foi possível aprovar a revisão",
@@ -1719,7 +1719,7 @@
     "welcomeGreeting": "Welcome Greeting",
     "welcomeText": "Welcome Message",
     "welcomeTextTooltip": "Message automatically sent when a user enters a single chat session with the bot for the first time that day",
-    "welcomeTextPlaceholder": "e.g. Hello! I'm 新小蝶. How can I help you?",
+    "welcomeTextPlaceholder": "e.g. Hello! I'm QwenPaw. How can I help you?",
     "loginWeCom": "Get WeCom QR Code",
     "wecomSetupGuide": "When creating a bot via QR code, please select \"Skip Authorization\" when asked to authorize bot capabilities. If you select \"Confirm Authorization\", users other than the bot creator may not be able to interact with the bot.",
     "wecomScanAuth": "Scan to Authorize",
@@ -2014,7 +2014,7 @@
     "noCustomVariables": "Nenhuma variável personalizada adicionada.",
     "editVariable": "Editar variável",
     "applyNow": "Aplicar agora",
-    "applyHint": "O processo atual do 新小蝶 é atualizado imediatamente. Processos MCP em execução precisam ser recarregados.",
+    "applyHint": "O processo atual do QwenPaw é atualizado imediatamente. Processos MCP em execução precisam ser recarregados.",
     "applied": "Variável de ambiente aplicada",
     "appliedWithFailures": "Salvo, mas {{count}} processo(s) MCP não puderam ser recarregados",
     "resetVariable": "Redefinir variável",
@@ -2029,15 +2029,15 @@
     "restartNone": "Não recarregar",
     "restartAllStdio": "Recarregar todos os MCPs stdio",
     "readonlyReason": {
-      "startup": "Definido quando o 新小蝶 inicia",
+      "startup": "Definido quando o QwenPaw inicia",
       "agent_owned": "Gerenciado pela configuração de cada Agent",
       "initial_default": "Usado apenas como padrão inicial do Agent"
     },
     "mutabilityDescription": {
-      "hot_runtime": "Lido do processo 新小蝶 atual no início de cada operação.",
+      "hot_runtime": "Lido do processo QwenPaw atual no início de cada operação.",
       "hot_process": "Disponível por os.getenv() e herdado por futuros subprocessos.",
       "startup_only": "Somente para referência; não pode ser alterado durante a execução.",
-      "internal": "Gerenciado internamente pelo 新小蝶."
+      "internal": "Gerenciado internamente pelo QwenPaw."
     },
     "variableDescriptions": {
       "QWENPAW_SHELL_MEMORY_LIMIT_MB": "Proteção de memória da árvore de processos do shell: 0 desativa a proteção, auto usa metade da memória disponível (até 4096 MiB), ou informe um limite inteiro positivo em MiB. Os limites definidos também ficam restritos à metade da memória disponível. As alterações valem a partir da próxima chamada do shell; comandos em execução mantêm o limite inicial. A proteção por verificações periódicas não é um limite rígido de memória imposto pelo sistema operacional.",
@@ -2045,11 +2045,11 @@
       "QWENPAW_LLM_STREAM_IDLE_TIMEOUT": "Espera máxima entre partes relevantes do stream; zero desativa o monitoramento."
     },
     "source": {
-      "user": "新小蝶",
+      "user": "QwenPaw",
       "system": "Sistema",
       "default": "Padrão"
     },
-    "qwenpawSettings": "Configurações de ambiente do 新小蝶",
+    "qwenpawSettings": "Configurações de ambiente do QwenPaw",
     "emptyValue": "String vazia"
   },
   "modelSelector": {
@@ -2535,7 +2535,7 @@
     },
     "chatgpt": {
       "contextHelp": "Limite da conta: {{maximum}} tokens; orçamento padrão da sessão: {{default}} tokens.",
-      "localHelp": "Devido às políticas da OpenAI e ao retorno OAuth local, o 新小蝶 e o navegador devem estar no mesmo computador.",
+      "localHelp": "Devido às políticas da OpenAI e ao retorno OAuth local, o QwenPaw e o navegador devem estar no mesmo computador.",
       "account": "Conta ChatGPT",
       "connected": "Assinatura ChatGPT conectada",
       "disconnected": "Não conectado",
@@ -2547,9 +2547,9 @@
       "accountActions": "Ações da conta ChatGPT",
       "connectedShort": "Conectado",
       "signOut": "Sair",
-      "revokeWarning": "Você saiu localmente. A revogação não foi confirmada; desconecte o 新小蝶 nas configurações do ChatGPT.",
+      "revokeWarning": "Você saiu localmente. A revogação não foi confirmada; desconecte o QwenPaw nas configurações do ChatGPT.",
       "modelHelp": "Os modelos vêm da conta ChatGPT atual. O uso consome os limites da assinatura ou créditos. Configurações de amostragem e limite de tokens de saída não são compatíveis com este acesso.",
-      "oauthDescription": "O navegador será aberto para autorizar o uso da sua assinatura ChatGPT. Volte ao 新小蝶 ao concluir."
+      "oauthDescription": "O navegador será aberto para autorizar o uso da sua assinatura ChatGPT. Volte ao QwenPaw ao concluir."
     },
     "providerVariants": {
       "chatgpt": "Assinatura ChatGPT"
@@ -2797,7 +2797,7 @@
       "enableRepetitionProtection": "Ativar proteção contra repetição",
       "removeRule": "Remover regra",
       "custom": "Personalizado",
-      "customDescription": "Crie um pipeline salvo com Gates integrados do 新小蝶.",
+      "customDescription": "Crie um pipeline salvo com Gates integrados do QwenPaw.",
       "duplicate": "Duplicar",
       "delete": "Excluir",
       "displayName": "Nome de exibição",
@@ -2830,9 +2830,9 @@
       "completionRubricDescription": "Verifica o sinal de conclusão em respostas de texto sem chamadas de ferramentas.",
       "completionRubricHelp": "Acionada após respostas de texto sem chamadas de ferramentas. O agente produz o sinal de conclusão quando termina; caso contrário, continua trabalhando até atingir o máximo de rodadas de avaliação.",
       "completionPrompt": "Prompt de verificação da conclusão",
-      "completionPromptHelp": "Descreva quando o resultado está completo. O 新小蝶 injeta automaticamente a instrução de saída do sinal de conclusão.",
+      "completionPromptHelp": "Descreva quando o resultado está completo. O QwenPaw injeta automaticamente a instrução de saída do sinal de conclusão.",
       "completionSignal": "Sinal de conclusão",
-      "completionSignalHelp": "O 新小蝶 injeta este sinal e a instrução para produzir somente ele no prompt de verificação. Somente uma correspondência exata, sem diferenciar maiúsculas e após remover espaços, encerra o Loop.",
+      "completionSignalHelp": "O QwenPaw injeta este sinal e a instrução para produzir somente ele no prompt de verificação. Somente uma correspondência exata, sem diferenciar maiúsculas e após remover espaços, encerra o Loop.",
       "removeCriterion": "Remover critério {{number}}",
       "totalTokensHelp": "Limite combinado de tokens de entrada e saída usados neste turno.",
       "promptTokensHelp": "Inclui instruções do sistema, contexto da conversa, esquemas e resultados de ferramentas.",
@@ -2891,7 +2891,7 @@
       "advisorPlanDescription": "O conselheiro escreve um plano antes do primeiro passo do agente.",
       "advisorPlanHelp": "O plano é injetado no contexto do agente como uma chamada e resultado de consult_advisor, e aparece no chat enquanto está sendo escrito.",
       "advisorFollowupTitle": "Intervenção automática no meio da execução",
-      "advisorFollowupDescription": "O 新小蝶 observa os resultados das ferramentas e chama o conselheiro quando o agente continua falhando.",
+      "advisorFollowupDescription": "O QwenPaw observa os resultados das ferramentas e chama o conselheiro quando o agente continua falhando.",
       "advisorFollowupHelp": "Dispara quando as falhas seguidas, ou as falhas dentro da janela recente, atingem os limites abaixo, no máximo um número definido de vezes por execução. Os contadores zeram após cada intervenção. O conselheiro responde CONTINUE, ou ADJUST com um plano revisado.",
       "advisorOnDemandTitle": "Consulta sob demanda",
       "advisorOnDemandDescription": "O agente pode perguntar ao conselheiro por conta própria pela ferramenta consult_advisor.",
@@ -3071,7 +3071,7 @@
     "dreamCronRequired": "Insira uma expressão Cron quando o Dream estiver ativado",
     "dreamCronInvalid": "Insira uma expressão Cron válida de 5 campos",
     "autoMemorySearch": "Busca automática na memória (Beta)",
-    "autoMemorySearchTooltip": "Auto memory search to run on every conversation turn. Each query will automatically invoke memory search capabilities, helping 新小蝶 understand you better — but this increases token consumption.",
+    "autoMemorySearchTooltip": "Auto memory search to run on every conversation turn. Each query will automatically invoke memory search capabilities, helping QwenPaw understand you better — but this increases token consumption.",
     "autoMaxResults": "Automatico Pesquisar Max Results",
     "autoMaxResultsTooltip": "Maximum number of results returned when auto memory search is enabled",
     "autoMaxResultsRequired": "Max results is Obrigatorio",
@@ -3234,7 +3234,7 @@
     "contextManagerBackend": "Context Manager Backend",
     "contextManagerBackendTooltip": "Backend type for the context manager. Currently only Light is supported.",
     "contextStrategy": "Context Strategy",
-    "contextStrategyTooltip": "How the agent manages long context. Scroll (recommended) persists evicted turns to a durable history store and recalls them on demand; Native uses in-place compression. Restart 新小蝶 for changes to take effect.",
+    "contextStrategyTooltip": "How the agent manages long context. Scroll (recommended) persists evicted turns to a durable history store and recalls them on demand; Native uses in-place compression. Restart QwenPaw for changes to take effect.",
     "contextStrategyScroll": "Scroll",
     "contextStrategyNative": "Native",
     "offloadPolicy": {
@@ -3398,7 +3398,7 @@
       },
       "migration_compat_inspect": {
         "name": "Inspecionar dados de migração",
-        "description": "Inspecione os dados preparados e os recursos atuais do 新小蝶."
+        "description": "Inspecione os dados preparados e os recursos atuais do QwenPaw."
       },
       "migration_compat_read_file": {
         "name": "Ler arquivos de migração",
@@ -3466,7 +3466,7 @@
       "title": "Novo Versao available: v{{version}}",
       "viewReleases": "Visualizar Releases",
       "installDesktopUpdate": "Atualizar agora",
-      "desktopInstallHint": "新小蝶 {{version}} está pronto para instalar. O aplicativo será reiniciado após a atualização.",
+      "desktopInstallHint": "QwenPaw Desktop {{version}} está pronto para instalar. O aplicativo será reiniciado após a atualização.",
       "checking": "Verificando atualizações…",
       "checkingHint": "Confirmando a versão mais recente",
       "downloading": "Baixando atualização",
@@ -3483,7 +3483,7 @@
       "errors": {
         "network": "Não foi possível alcançar o servidor de atualização. Verifique sua internet e tente novamente.",
         "signature": "Assinatura do arquivo de atualização inválida. Tente baixar novamente.",
-        "appLocation": "O 新小蝶 está sendo executado a partir de um local somente leitura do macOS. Mova 新小蝶.app para a pasta Aplicativos, abra-o a partir de lá e tente atualizar novamente.",
+        "appLocation": "O QwenPaw está sendo executado a partir de um local somente leitura do macOS. Mova QwenPaw.app para a pasta Aplicativos, abra-o a partir de lá e tente atualizar novamente.",
         "other": "Falha na atualização."
       },
       "updateLater": "Baixar em segundo plano",
@@ -3501,7 +3501,7 @@
     "quickMenu": {
       "settings": "Configurações",
       "appearance": "Aparência",
-      "about": "Sobre o 新小蝶"
+      "about": "Sobre o QwenPaw"
     },
     "collapse": "Recolher barra lateral",
     "expand": "Expandir barra lateral",
@@ -3529,7 +3529,7 @@
     "searchAgentTaskOnly": "Esta configuração está disponível apenas para tarefas de agente.",
     "searchEnableFallback": "Ative os modelos de fallback para configurar a lista de fallback.",
     "searchUnsupportedChannel": "Este canal não oferece suporte a estas configurações de controle de acesso.",
-    "searchUnsupportedBackend": "O roteamento de modelos está disponível para agentes 新小蝶.",
+    "searchUnsupportedBackend": "O roteamento de modelos está disponível para agentes QwenPaw.",
     "groups": {
       "application": "Configurações do aplicativo",
       "agentConfiguration": "Configuração do agente",
@@ -3544,7 +3544,7 @@
     "descriptions": {
       "general": "Idioma, tema e comportamento do aplicativo",
       "navigation": "Visibilidade da barra lateral",
-      "agents": "Perfis do 新小蝶, Codex e Qoder",
+      "agents": "Perfis do QwenPaw, Codex e Qoder",
       "models": "Provedores, credenciais e catálogo de modelos",
       "skillPool": "Skills e extensões reutilizáveis",
       "channels": "Conectar canais de mensagens e IM",
@@ -4037,7 +4037,7 @@
       "settings": "Configurações do sistema"
     },
     "actions": {
-      "backTo新小蝶": "Voltar para 新小蝶",
+      "backToQwenPaw": "Voltar para QwenPaw",
       "useLightTheme": "Use tema claro",
       "useDarkTheme": "Usar tema escuro",
       "signOut": "Sair",
@@ -4103,9 +4103,9 @@
       "noFallback": "Nenhum substituto sem sandbox",
       "executionBlocked": "A execução do tempo de execução está bloqueada",
       "isolationTitle": "Isolamento local com falha fechada",
-      "isolationDescription": "Toda a árvore do processo de tempo de execução está em área restrita. Se a sonda de isolamento nativo falhar, 新小蝶 se recusará a iniciá-la.",
+      "isolationDescription": "Toda a árvore do processo de tempo de execução está em área restrita. Se a sonda de isolamento nativo falhar, QwenPaw se recusará a iniciá-la.",
       "unavailableTitle": "Back-end de tempo de execução seguro indisponível",
-      "unavailableDescription": "{{provisioner}} está indisponível: {{reason}} Verifique a instalação, o status de execução e a configuração do sistema do backend e reinicie o 新小蝶 Hub.",
+      "unavailableDescription": "{{provisioner}} está indisponível: {{reason}} Verifique a instalação, o status de execução e a configuração do sistema do backend e reinicie o QwenPaw Hub.",
       "unavailableUserDescription": "O backend de runtime está temporariamente indisponível. Entre em contato com um administrador.",
       "preflightFailed": "A simulação de segurança falhou.",
       "localEndpoint": "Ponto de extremidade local · {{endpoint}}",
@@ -4121,7 +4121,7 @@
       "rebuildTitle": "Reconstruir {{id}} com a imagem atual?",
       "rebuildDescription": "O contêiner será substituído usando a imagem nas configurações do sistema. Espaço de trabalho persistente, segredos e backups são mantidos.",
       "emptyTitle": "Ainda não há tempos de execução",
-      "emptyDescription": "Crie o primeiro tempo de execução 新小蝶 local isolado."
+      "emptyDescription": "Crie o primeiro tempo de execução QwenPaw local isolado."
     },
     "users": {
       "eyebrow": "Identidade e acesso",
@@ -4400,7 +4400,7 @@
         "advancedLimits": "Avançado · Limites de requisições",
         "shareLimits": "Compartilhar limites com",
         "shareLimitsHint": "Selecione apenas se o provedor compartilhar limites entre essas conexões. Requisições e chamadas simultâneas são contadas juntas, usando os menores limites do grupo. Os orçamentos de tokens dos membros não são afetados.",
-        "estimatedTokenLimits": "Os limites do modelo não foram totalmente confirmados. Sem metadados de contexto, o 新小蝶 usa o padrão de 131.072 tokens. Deixe o limite de saída vazio para usar o padrão do provedor; o máximo real é desconhecido.",
+        "estimatedTokenLimits": "Os limites do modelo não foram totalmente confirmados. Sem metadados de contexto, o QwenPaw usa o padrão de 131.072 tokens. Deixe o limite de saída vazio para usar o padrão do provedor; o máximo real é desconhecido.",
         "independentLimits": "Limites independentes (padrão)",
         "rpm": "Requisições por minuto",
         "concurrency": "Chamadas simultâneas",
@@ -4645,7 +4645,7 @@
     }
   },
   "login": {
-    "title": "Login to 新小蝶",
+    "title": "Login to QwenPaw",
     "registerTitle": "Criar Account",
     "firstUserHint": "Create your admin account to get started",
     "usernamePlaceholder": "Username",
@@ -4802,9 +4802,9 @@
   "approvalNotifications": {
     "settingTitle": "Notificações de aprovação na área de trabalho",
     "openApprovals": "Ver aprovações pendentes",
-    "description": "Receba uma notificação do sistema quando chegar uma aprovação enquanto o 新小蝶 estiver em segundo plano.",
-    "title": "新小蝶 · Aprovação necessária",
-    "body": "{{tool}} está aguardando sua aprovação. Abra o 新小蝶 para revisar.",
+    "description": "Receba uma notificação do sistema quando chegar uma aprovação enquanto o QwenPaw estiver em segundo plano.",
+    "title": "QwenPaw · Aprovação necessária",
+    "body": "{{tool}} está aguardando sua aprovação. Abra o QwenPaw para revisar.",
     "failed": "Não foi possível enviar uma notificação. Verifique as configurações de notificação.",
     "permission": {
       "default": "Permissão necessária ao ativar",
@@ -4815,7 +4815,7 @@
       "unavailable": "Não foi possível verificar a permissão de notificação do sistema. Reabra o aplicativo.",
       "nativeDefault": "Permissão do sistema necessária ao ativar",
       "nativeGranted": "Permissão de notificação do sistema concedida",
-      "nativeDenied": "Bloqueado — permita o 新小蝶 nas configurações de notificação do sistema",
+      "nativeDenied": "Bloqueado — permita o QwenPaw nas configurações de notificação do sistema",
       "unsupported": "Este navegador não oferece suporte a notificações da área de trabalho",
       "insecure": "Abra via HTTPS ou localhost para ativar as notificações"
     }
@@ -4938,7 +4938,7 @@
   "codingMode": {
     "title": "Modo de Codificação",
     "experimental": "Funcionalidade Experimental",
-    "experimentalDesc": "O Modo de Codificação transforma o 新小蝶 em uma IDE Web leve com editor de código, árvore de arquivos, integração Git e assistência de codificação por IA.",
+    "experimentalDesc": "O Modo de Codificação transforma o QwenPaw em uma IDE Web leve com editor de código, árvore de arquivos, integração Git e assistência de codificação por IA.",
     "experimentalNote": "Esta funcionalidade é experimental e ainda está em desenvolvimento ativo. Algumas funcionalidades podem ser limitadas ou mudar em atualizações futuras.",
     "confirmBtn": "Ativar Modo de Codificação",
     "enterTooltip": "Entrar no Modo de Codificação",
@@ -4974,7 +4974,7 @@
     "importing": "Importando...",
     "dropFailed": "Falha ao ler a pasta",
     "workingDir": "Diretório de trabalho",
-    "importCopyNote": "A pasta será copiada para a biblioteca de projetos gerenciada do 新小蝶. Os arquivos originais não serão modificados.",
+    "importCopyNote": "A pasta será copiada para a biblioteca de projetos gerenciada do QwenPaw. Os arquivos originais não serão modificados.",
     "importCopyDesc": "A importacao cria uma copia da pasta. O Agent trabalha na copia e seus arquivos originais nao sao alterados. Para trabalhar diretamente no original, use \"Workspace padrão\".",
     "openDirEmpty": "Sem subdiretórios",
     "openDirHiddenFolders": "Pastas Ocultas"

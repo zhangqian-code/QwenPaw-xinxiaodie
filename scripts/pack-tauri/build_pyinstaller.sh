@@ -75,6 +75,15 @@ echo "== Creating PyInstaller build environment =="
 echo "Python: $("$PYTHON_BIN" --version)"
 echo ""
 
+# Packaging variant. `full` bundles every optional integration (torch ~930 MB
+# via whisper, the 295 MB Codex CLI, playwright, dbt/pyarrow, qoder...), which
+# is what the upstream release pipeline ships. Override to trade features for
+# installer size:
+#   full     every optional integration (default)
+#   slim     channels,hub,local   — no whisper/codex/qoder/data-analysis
+#   minimal  local                — plain chat client only
+PACK_EXTRAS="${QWENPAW_PACK_EXTRAS:-full}"
+
 install_python_packages() {
     if command -v uv &>/dev/null; then
         uv pip install --python "$PYTHON_BIN" "$@"
@@ -116,7 +125,7 @@ mkdir -p "$DESKTOP_WHEELS"
 # Reuse published wheels; build source-only dependencies once for both the
 # frozen host and readable runtime, using the canonical Python ABI.
 "$PYTHON_BIN" -m pip wheel --prefer-binary --wheel-dir "$DESKTOP_WHEELS" \
-    ".[full]" "setuptools<82" wheel \
+    ".[${PACK_EXTRAS}]" "setuptools<82" wheel \
     -r "${REPO_ROOT}/scripts/pack-tauri/native-host-requirements.txt"
 HOST_WHEELS=("$DESKTOP_WHEELS"/qwenpaw-*.whl)
 [ "${#HOST_WHEELS[@]}" -eq 1 ] && [ -f "${HOST_WHEELS[0]}" ] || \
@@ -125,8 +134,8 @@ HOST_WHEEL="${HOST_WHEELS[0]}"
 
 echo "== Installing project dependencies =="
 install_python_packages --no-index --only-binary=:all: \
-    --find-links "$DESKTOP_WHEELS" "${HOST_WHEEL}[full]" "setuptools<82" wheel
-echo "Project dependencies installed with full extras"
+    --find-links "$DESKTOP_WHEELS" "${HOST_WHEEL}[${PACK_EXTRAS}]" "setuptools<82" wheel
+echo "Project dependencies installed with extras: ${PACK_EXTRAS}"
 
 # Fix agent-client-protocol namespace collision
 # PyPI has an empty 'acp' stub that shadows the real package

@@ -110,6 +110,9 @@ function Test-PythonImport {
     }
 }
 
+# Packaging variant: see QWENPAW_PACK_EXTRAS in build_pyinstaller.sh.
+$PackExtras = if ($env:QWENPAW_PACK_EXTRAS) { $env:QWENPAW_PACK_EXTRAS } else { "full" }
+
 function Install-PythonPackages {
     param([string[]]$Packages)
     if ($UV_BIN) {
@@ -173,7 +176,7 @@ New-Item -ItemType Directory -Force -Path $DESKTOP_WHEELS | Out-Null
 # Reuse published wheels; build source-only dependencies once for both the
 # frozen host and readable runtime, using the canonical Python ABI.
 & $PYTHON_BIN -m pip wheel --prefer-binary --wheel-dir $DESKTOP_WHEELS `
-    ".[full]" "setuptools<82" wheel `
+    ".[$PackExtras]" "setuptools<82" wheel `
     -r (Join-Path $REPO_ROOT "scripts\pack-tauri\native-host-requirements.txt")
 Assert-LastExit "Desktop dependency wheel build failed"
 $HOST_WHEELS = @(Get-ChildItem $DESKTOP_WHEELS -Filter "qwenpaw-*.whl")
@@ -183,9 +186,9 @@ $HOST_WHEEL = $HOST_WHEELS[0].FullName
 Write-Host "== Installing project dependencies ==" -ForegroundColor Yellow
 Install-PythonPackages -Packages @(
     "--no-index", "--only-binary=:all:", "--find-links", $DESKTOP_WHEELS,
-    "${HOST_WHEEL}[full]", "setuptools<82", "wheel"
+    "${HOST_WHEEL}[$PackExtras]", "setuptools<82", "wheel"
 )
-Write-Host "Project dependencies installed with full extras" -ForegroundColor Green
+Write-Host "Project dependencies installed with extras: $PackExtras" -ForegroundColor Green
 
 # Fix agent-client-protocol namespace collision
 # PyPI has an empty 'acp' stub that shadows the real package

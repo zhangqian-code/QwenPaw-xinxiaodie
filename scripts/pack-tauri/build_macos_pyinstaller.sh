@@ -79,21 +79,48 @@ echo ""
 # Step 1: Build console static assets
 echo "== Step 1: Building Console Static Assets =="
 cd console
-npm ci
+if [ -n "${SKIP_NPM_CI:-}" ]; then
+    # Local builds behind bulk-deletion guards can reuse node_modules;
+    # run "npm install" manually before setting this.
+    echo "Skipping npm ci (SKIP_NPM_CI set); reusing node_modules"
+else
+    npm ci
+fi
 echo "Generating Tauri icons..."
-npm exec -- tauri icon ../scripts/pack/assets/icon.svg
+npm exec -- tauri icon ../scripts/pack/assets/brand-xinxiaodie.png
 echo "Syncing Tauri version..."
 node ../scripts/pack-tauri/sync_tauri_version.mjs
 echo "Building console frontend..."
 npm run build:prod
+# Brand strings are applied to the build OUTPUT only — the source tree stays
+# upstream-pristine (locale/HTML rebrand edits live in apply_brand.sh, not in
+# src/locales). See apply_brand.sh for the replacement rules.
+echo "Applying 新小蝶 brand to build output..."
+bash ../scripts/pack-tauri/apply_brand.sh dist
+# build:prod's precompress ran BEFORE the brand replacement, so the .gz/.br
+# sidecars embed pre-brand strings. Tauri serves them preferentially —
+# regenerate from the brand-applied raw files or the bundle ships stale text.
+find dist \( -name '*.gz' -o -name '*.br' \) -type f -delete
+echo "Recompressing brand-applied assets..."
+node scripts/precompress-assets.mjs
 cd ..
 echo "Console static assets built"
 echo ""
 
 # Step 2: Build PyInstaller backend
 echo "== Step 2: Building PyInstaller Backend =="
-bash scripts/pack-tauri/build_pyinstaller.sh
-echo "PyInstaller backend built"
+if [ -n "${SKIP_BACKEND:-}" ]; then
+    # Reuse is only safe when Python sources and packaging deps are unchanged;
+    # the bundler still needs binaries/qwenpaw-backend to embed.
+    if [ ! -e "console/src-tauri/binaries/qwenpaw-backend" ]; then
+        echo "ERROR: SKIP_BACKEND is set but console/src-tauri/binaries/qwenpaw-backend is missing" >&2
+        exit 1
+    fi
+    echo "Skipping PyInstaller build (SKIP_BACKEND set); reusing existing backend"
+else
+    bash scripts/pack-tauri/build_pyinstaller.sh
+    echo "PyInstaller backend built"
+fi
 echo ""
 
 echo "== Step 2b: Signing PyInstaller Backend =="
@@ -103,24 +130,52 @@ bash "${SIGN_MACOS_BUNDLE}" \
 echo "PyInstaller backend signed"
 echo ""
 
+# Tauri's macOS bundler strips extended attributes with `xattr -r`. Some
+# environments put a different `xattr` first on PATH — anaconda ships a Python
+# reimplementation that rejects -r (exit 64) — which fails bundling with the
+# opaque "failed to run xattr". Prefer the system implementation.
+if [ -x /usr/bin/xattr ]; then
+    RESOLVED_XATTR="$(command -v xattr 2>/dev/null || true)"
+    if [ "$RESOLVED_XATTR" != "/usr/bin/xattr" ]; then
+        XATTR_SHIM="$(mktemp -d)"
+        ln -sf /usr/bin/xattr "$XATTR_SHIM/xattr"
+        PATH="$XATTR_SHIM:$PATH"
+        export PATH
+        trap 'rm -rf "$XATTR_SHIM"' EXIT
+        echo "Using system xattr (PATH had: ${RESOLVED_XATTR:-none})"
+    fi
+fi
+
 # Step 3: Build Tauri app
 echo "== Step 3: Building Tauri App =="
 BUNDLE_DIR="${REPO_ROOT}/console/src-tauri/target/release/bundle"
-rm -rf "${BUNDLE_DIR}/dmg" "${BUNDLE_DIR}/macos"
-cd console
+
+build_tauri_app() {
+    rm -rf "${BUNDLE_DIR}/dmg" "${BUNDLE_DIR}/macos"
+    ( cd console && npm exec -- tauri build \
+        --config src-tauri/tauri.version.conf.json \
+        --bundles app )
+}
+
 echo "Building for macOS..."
-npm exec -- tauri build \
-    --config src-tauri/tauri.version.conf.json \
-    --bundles app
-cd ..
+if ! build_tauri_app; then
+    # The bundler intermittently dies with "failed to run xattr" while clearing
+    # extended attributes; it succeeds on a clean retry. Anything else must
+    # still fail the build, so the retry is attempted exactly once.
+    echo "Tauri bundling failed; retrying once after clearing the bundle directory"
+    build_tauri_app || { echo "ERROR: Tauri build failed twice" >&2; exit 1; }
+fi
 echo "Tauri app built"
 echo ""
 
-APP_PATH="${BUNDLE_DIR}/macos/QwenPaw Desktop.app"
-if [ ! -d "${APP_PATH}" ]; then
-    echo "ERROR: No Tauri macOS app found at ${APP_PATH}"
+# The bundle is named after the configured productName (新小蝶), so locate
+# it dynamically instead of hardcoding a product name.
+APP_PATH="$(find "${BUNDLE_DIR}/macos" -maxdepth 1 -name '*.app' -print -quit)"
+if [ -z "${APP_PATH}" ] || [ ! -d "${APP_PATH}" ]; then
+    echo "ERROR: No Tauri macOS app found under ${BUNDLE_DIR}/macos"
     exit 1
 fi
+echo "Built app bundle: ${APP_PATH}"
 HELPER_PATH="${APP_PATH}/Contents/MacOS/qwenpaw-computer-use-helper"
 if [ ! -x "${HELPER_PATH}" ]; then
     echo "ERROR: Computer Use helper was not bundled at ${HELPER_PATH}"
@@ -152,7 +207,7 @@ STAGED_APP_PATH="${DIST_DIR}/$(basename "${APP_PATH}")"
 echo ".app copied to ${STAGED_APP_PATH}"
 
 # Create ZIP archive
-ZIP_NAME="${DIST_ROOT}/QwenPaw-Tauri-${VERSION}-macOS.zip"
+ZIP_NAME="${DIST_ROOT}/Xinxiaodie-Tauri-${VERSION}-macOS.zip"
 if [ -f "${ZIP_NAME}" ]; then
     rm -f "${ZIP_NAME}"
 fi
@@ -173,7 +228,7 @@ else
 fi
 echo ""
 
-UPDATER_NAME="${DIST_ROOT}/QwenPaw-Tauri-${VERSION}-macOS.app.tar.gz"
+UPDATER_NAME="${DIST_ROOT}/Xinxiaodie-Tauri-${VERSION}-macOS.app.tar.gz"
 if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
     case "$(uname -m)" in
         arm64 | aarch64) UPDATER_TARGET="darwin-aarch64" ;;

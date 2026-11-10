@@ -92,7 +92,11 @@ fn parse_post_metadata(value: &str) -> Option<Option<u64>> {
     let parts: Vec<_> = value.split('.').collect();
     match parts.as_slice() {
         ["post", number] => Some(Some(number.parse().ok()?)),
-        _ => None,
+        // Build/local metadata such as the `+byoc.1` packaging suffix carries
+        // no release-ordering information (SemVer ignores it for precedence).
+        // Treating it as absent keeps the desktop/backend version handshake
+        // Equal instead of failing the whole comparison.
+        _ => Some(None),
     }
 }
 
@@ -177,5 +181,29 @@ mod tests {
     fn cached_update_comparison_honors_post_metadata() {
         assert!(version_lte("2.0.0", "2.0.0+post.1"));
         assert!(!version_lte("2.0.0+post.1", "2.0.0"));
+    }
+
+    #[test]
+    fn packaging_local_suffix_matches_its_base_version() {
+        // The BYOC desktop is 2.3.0-beta.3+byoc.1 while the bundled backend
+        // reports 2.3.0-beta.3; the shared-runtime handshake requires Equal.
+        fn ordering(a: &str, b: &str) -> Ordering {
+            let a = Version::parse(a).unwrap();
+            let b = Version::parse(b).unwrap();
+            compare_pep440(&a, &b).unwrap()
+        }
+        assert_eq!(
+            ordering("2.3.0-beta.3+byoc.1", "2.3.0-beta.3"),
+            Ordering::Equal
+        );
+        assert_eq!(
+            ordering("2.3.0-beta.3", "2.3.0-beta.3+byoc.1"),
+            Ordering::Equal
+        );
+        assert_eq!(
+            ordering("2.3.0-beta.3+byoc.1", "2.3.0-beta.2"),
+            Ordering::Greater
+        );
+        assert_eq!(ordering("2.3.0-beta.3+byoc.1", "2.3.0"), Ordering::Less);
     }
 }
