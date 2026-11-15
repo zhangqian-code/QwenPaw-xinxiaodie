@@ -11,10 +11,12 @@ Run from the repo root:
 Kept in the repo so the derived assets can be regenerated when the artwork is
 revised; the build pipeline (tauri icon + apply_brand.sh) consumes the outputs.
 """
+
 from __future__ import annotations
 
 import base64
 import io
+import math
 import sys
 from pathlib import Path
 
@@ -73,7 +75,9 @@ def build_icon(character: Image.Image) -> Image.Image:
     canvas = rounded_background(size, radius=192)
     # Leave breathing room: 84% of the tile, optically centred a touch high.
     art = fit(character, int(size * 0.80), int(size * 0.86))
-    canvas.alpha_composite(art, ((size - art.width) // 2, (size - art.height) // 2 - 12))
+    canvas.alpha_composite(
+        art, ((size - art.width) // 2, (size - art.height) // 2 - 12)
+    )
     return canvas
 
 
@@ -109,15 +113,56 @@ def build_favicon(icon: Image.Image) -> str:
     )
 
 
-def build_avatar(character: Image.Image) -> Image.Image:
-    """Circular head crop for chat avatars."""
-    head = head_crop(character)
-    head = fit(head, 240, 240)
-    canvas = Image.new("RGBA", (240, 240), (0, 0, 0, 0))
-    mask = Image.new("L", (240, 240), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, 239, 239), fill=255)
-    canvas.paste(head, ((240 - head.width) // 2, (240 - head.height) // 2), mask)
-    return canvas.resize((120, 120), Image.LANCZOS)
+def build_avatar(icon: Image.Image) -> Image.Image:
+    """Keep the complete mascot visible instead of reducing it to a head crop."""
+    return icon.resize((120, 120), Image.LANCZOS)
+
+
+def build_animated_avatar(avatar: Image.Image) -> list[Image.Image]:
+    """Create a gentle hover loop that remains legible in the 34px sidebar.
+
+    Keep the artwork itself unchanged: each frame only rotates and translates
+    the generated avatar. The inset prevents the antennae from clipping at the
+    extremes of the loop.
+    """
+    size = 120
+    frame_count = 32
+    inset_avatar = fit(avatar.convert("RGBA"), 96, 96)
+    frames: list[Image.Image] = []
+    for index in range(frame_count):
+        phase = math.tau * index / frame_count
+        bob_y = round(7 * math.sin(phase))
+        sway_x = round(2.5 * math.sin(phase + math.pi / 2))
+        angle = 6 * math.sin(phase + math.pi / 2)
+        posed = inset_avatar.rotate(
+            angle,
+            resample=Image.BICUBIC,
+            expand=True,
+        )
+        frame = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        frame.alpha_composite(
+            posed,
+            (
+                (size - posed.width) // 2 + sway_x,
+                (size - posed.height) // 2 + bob_y,
+            ),
+        )
+        frames.append(frame)
+    return frames
+
+
+def save_animated_avatar(avatar: Image.Image, path: Path) -> None:
+    frames = build_animated_avatar(avatar)
+    frames[0].save(
+        path,
+        format="GIF",
+        save_all=True,
+        append_images=frames[1:],
+        duration=60,
+        loop=0,
+        disposal=2,
+        optimize=True,
+    )
 
 
 def head_crop(character: Image.Image) -> Image.Image:
@@ -134,7 +179,9 @@ def load_font(size: int) -> ImageFont.FreeTypeFont:
     raise SystemExit("no CJK font found for the wordmark")
 
 
-def build_wordmark(character: Image.Image, text_color: tuple[int, int, int, int]) -> Image.Image:
+def build_wordmark(
+    character: Image.Image, text_color: tuple[int, int, int, int]
+) -> Image.Image:
     """Horizontal lockup: head badge + 新小蝶 wordmark, tightly cropped.
 
     The header renders this at 18px height (see index.module.less `.logoImg`),
@@ -172,11 +219,14 @@ def main() -> None:
         build_favicon(icon), encoding="utf-8"
     )
 
-    avatar = build_avatar(character)
+    avatar = build_avatar(icon)
     avatar.save(ASSET_DIR / "brand-xinxiaodie-avatar.png")
-    # The default chat avatar is referenced as `.gif`; ship a real GIF so the
-    # served MIME type matches the file the app asks for.
-    avatar.save(ASSET_DIR / "brand-xinxiaodie-avatar.gif", format="GIF")
+    # The desktop sidebar renders this GIF directly, so preserve the animated
+    # behaviour of the upstream mascot instead of shipping a static GIF shell.
+    save_animated_avatar(
+        avatar,
+        ASSET_DIR / "brand-xinxiaodie-avatar.gif",
+    )
 
     for theme, colour in (("light", LIGHT_TEXT), ("dark", DARK_TEXT)):
         wordmark = build_wordmark(character, colour)
