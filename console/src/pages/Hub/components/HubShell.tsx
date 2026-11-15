@@ -2,7 +2,6 @@ import { useState, type ReactNode } from "react";
 import { Button, Drawer, Grid } from "antd";
 import { useTranslation } from "react-i18next";
 import {
-  Activity,
   ChevronRight,
   House,
   LogOut,
@@ -14,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import LanguageSwitcher from "../../../components/LanguageSwitcher";
+import { xinxiaodieAvatar, xinxiaodieLogoDark } from "../../../brandAssets";
 import type { Section } from "../pageUtils";
 import styles from "./HubShell.module.less";
 
@@ -62,18 +62,17 @@ export default function HubShell(props: Props) {
   const sidebar = (
     <>
       <div className={styles.brand}>
-        <span>
-          <Activity size={23} />
-        </span>
-        <div>
-          <strong>
-            QwenPaw <b>Hub</b>
-          </strong>
-          <small>{t("hub.brand.controlPlane")}</small>
-        </div>
+        <img
+          className={styles.brandLogo}
+          src={xinxiaodieLogoDark}
+          alt="新小蝶 Hub"
+        />
+        <small>{t("hub.brand.controlPlane")}</small>
       </div>
       <div className={styles.workspace}>
-        <span className={styles.workspaceMark}>Q</span>
+        <span className={styles.workspaceMark}>
+          <img src={xinxiaodieAvatar} alt="" />
+        </span>
         <span>
           QwenPaw<small>{t("hub.overview.localIsolation")}</small>
         </span>

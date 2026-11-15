@@ -9,14 +9,14 @@ export interface ThemePreset {
 export const THEME_PRESETS: readonly ThemePreset[] = [
   {
     id: "qwenpaw",
-    name: "QwenPaw",
+    name: "新小蝶",
     theme: {
-      accent: "#ff7f16",
-      accent_hover: "#e96f0b",
-      accent_bg: "rgba(255, 127, 22, 0.1)",
+      accent: "#2d9deb",
+      accent_hover: "#55b4f2",
+      accent_bg: "rgba(45, 157, 235, 0.1)",
       dark: {
-        accent: "#ff9d4d",
-        accent_bg: "rgba(255, 157, 77, 0.16)",
+        accent: "#5bc4f8",
+        accent_bg: "rgba(92, 196, 248, 0.16)",
         surface: "#1f1f1f",
       },
     },

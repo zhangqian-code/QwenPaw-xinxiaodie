@@ -347,7 +347,8 @@
     "faq": "FAQ",
     "github": "GitHub",
     "resources": "Tài liệu",
-    "updateAvailable": "Có bản cập nhật"
+    "updateAvailable": "Có bản cập nhật",
+    "settings": "Cài đặt"
   },
   "sidebar": {
     "newVersion": "Phiên bản mới: v{{version}}, nhấn để cập nhật",
@@ -4332,6 +4333,7 @@
       "byocDisabled": "Máy chủ này chưa bật truy cập client desktop; hãy liên hệ quản trị viên",
       "serverError": "Lỗi máy chủ",
       "unknown": "Kết nối thất bại"
-    }
+    },
+    "notConnected": "Chưa kết nối Hub doanh nghiệp"
   }
 }

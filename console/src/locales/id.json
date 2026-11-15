@@ -345,7 +345,8 @@
     "faq": "FAQ",
     "github": "GitHub",
     "resources": "Dokumentasi",
-    "updateAvailable": "Pembaruan Tersedia"
+    "updateAvailable": "Pembaruan Tersedia",
+    "settings": "Pengaturan"
   },
   "theme": {
     "dark": "Gelap",
@@ -5013,6 +5014,7 @@
       "byocDisabled": "Akses klien desktop tidak diaktifkan di server ini; hubungi administrator",
       "serverError": "Kesalahan server",
       "unknown": "Koneksi gagal"
-    }
+    },
+    "notConnected": "Belum terhubung ke Hub perusahaan"
   }
 }

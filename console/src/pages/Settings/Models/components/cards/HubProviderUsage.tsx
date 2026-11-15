@@ -4,26 +4,54 @@ import { Button, Progress } from "antd";
 import { RefreshCw } from "lucide-react";
 import {
   governanceRequest as request,
-  type BudgetUsage,
 } from "../../../../../api/modules/hubGovernance";
 import { governanceErrorMessage } from "../../../../Hub/governance/errors";
+import { fetchHubStatus } from "@/tauri/hubConnection";
+import { isTauriRuntime } from "@/tauri/backendRuntime";
 import styles from "./HubProviderUsage.module.less";
 
+interface UsageMember {
+  charged: number;
+  reserved: number;
+  requests: number;
+  token_limit: number | null;
+  remaining: number | null;
+}
+
+interface UsageState {
+  member: UsageMember;
+  organization_blocked: boolean;
+}
+
+/**
+ * Desktop builds have no Hub governance routes on the local sidecar
+ * (`/api/hub/me/usage` 404s with "Not Found"), so there we read the same
+ * budget through the persisted Hub connection (`hub_status`) instead. The web
+ * console keeps its direct governance request.
+ */
 export default function HubProviderUsage() {
   const { t, i18n } = useTranslation();
-  const [usage, setUsage] = useState<{
-    member: BudgetUsage;
-    organization_blocked: boolean;
-  }>();
+  const [usage, setUsage] = useState<UsageState>();
   const [error, setError] = useState("");
   const load = useCallback(async () => {
     try {
-      setUsage(await request<NonNullable<typeof usage>>("me/usage"));
+      if (isTauriRuntime()) {
+        const status = await fetchHubStatus();
+        if (status.connected && status.usage) {
+          setUsage(status.usage);
+          setError("");
+        } else {
+          setUsage(undefined);
+          setError(t("hubConnection.notConnected", "Not connected"));
+        }
+        return;
+      }
+      setUsage(await request<NonNullable<UsageState>>("me/usage"));
       setError("");
     } catch (e) {
       setError((e as Error).message);
     }
-  }, []);
+  }, [t]);
   useEffect(() => {
     void load();
     const timer = window.setInterval(load, 30000);

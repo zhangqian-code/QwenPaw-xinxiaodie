@@ -16,7 +16,7 @@
  *     aliases have been removed. Project modules use `--app-*` directly.
  *
  * Values are the palette already in effect (antd default algorithm surfaces
- * plus the brand orange), not a redesign.
+ * plus the built-in brand palette).
  */
 
 :root {
@@ -84,14 +84,14 @@
   --app-icon-box: max(34px, calc(34px * var(--app-font-scale)));
   --app-icon-button: max(32px, calc(32px * var(--app-font-scale)));
   /* Surfaces */
-  --app-bg: #f9f8f4;
+  --app-bg: #f3f8fc;
   --app-surface: #ffffff;
-  --app-surface-subtle: #faf9f7;
+  --app-surface-subtle: #f7fbfd;
   --app-surface-raised: #ffffff;
   /* Inset strips such as table headers, which sit lower than the card. */
-  --app-surface-sunken: #f9f8f4;
+  --app-surface-sunken: #edf5fa;
   /* Persistent application chrome: header, sidebar, and sticky sidebar areas. */
-  --app-shell-bg: #f9f8f4;
+  --app-shell-bg: #f1f7fb;
 
   /* Fills (hover / selected / inline chips) */
   --app-fill-strong: rgba(0, 0, 0, 0.09);
@@ -100,16 +100,16 @@
   --app-fill-faint: rgba(0, 0, 0, 0.02);
 
   /* Borders */
-  --app-border: #eae8e7;
-  --app-border-strong: #d8d4cf;
-  --app-border-hover: #d8d4cf;
-  --app-border-subtle: #f0eeeb;
+  --app-border: #dce8f0;
+  --app-border-strong: #c4d7e4;
+  --app-border-hover: #b7cfde;
+  --app-border-subtle: #e9f1f6;
 
   /* Text */
-  --app-text: rgba(20, 20, 19, 0.88);
-  --app-text-secondary: rgba(20, 20, 19, 0.58);
-  --app-text-tertiary: rgba(20, 20, 19, 0.45);
-  --app-text-quaternary: rgba(20, 20, 19, 0.25);
+  --app-text: rgba(24, 59, 86, 0.92);
+  --app-text-secondary: rgba(24, 59, 86, 0.64);
+  --app-text-tertiary: rgba(24, 59, 86, 0.46);
+  --app-text-quaternary: rgba(24, 59, 86, 0.28);
   --app-text-inverse: #ffffff;
   --app-disabled-bg: rgba(20, 20, 19, 0.04);
   --app-disabled-border: rgba(20, 20, 19, 0.12);
@@ -117,8 +117,8 @@
   --app-disabled-opacity: 0.55;
 
   /* Built-in brand accent (matches the OS shell accent). */
-  --app-accent: #ff7f16;
-  --app-accent-hover: #ff9d4d;
+  --app-accent: #2d9deb;
+  --app-accent-hover: #55b4f2;
   --app-accent-active: color-mix(in srgb, var(--app-accent) 80%, black);
   /* Accent text is mixed toward black for contrast on light surfaces. */
   --app-accent-text: color-mix(in srgb, var(--app-accent) 72%, black);
@@ -194,15 +194,15 @@
 }
 
 html.dark-mode {
-  --app-accent: #ff9d4d;
+  --app-accent: #5bc4f8;
   --app-shadow-panel: 0 2px 6px rgb(0 0 0 / 12%), 0 24px 64px rgb(0 0 0 / 36%);
   /* Surfaces */
-  --app-bg: #141414;
-  --app-surface: #1f1f1f;
-  --app-surface-subtle: #1a1a1a;
-  --app-surface-raised: #262626;
-  --app-surface-sunken: #262626;
-  --app-shell-bg: #1a1a1a;
+  --app-bg: #0b1720;
+  --app-surface: #122431;
+  --app-surface-subtle: #0f1e29;
+  --app-surface-raised: #183142;
+  --app-surface-sunken: #0d1b25;
+  --app-shell-bg: #0e1d28;
 
   /* Fills */
   --app-fill-strong: rgba(255, 255, 255, 0.16);
@@ -211,10 +211,10 @@ html.dark-mode {
   --app-fill-faint: rgba(255, 255, 255, 0.04);
 
   /* Borders */
-  --app-border: rgba(255, 255, 255, 0.12);
-  --app-border-strong: rgba(255, 255, 255, 0.15);
-  --app-border-hover: rgba(255, 255, 255, 0.3);
-  --app-border-subtle: rgba(255, 255, 255, 0.08);
+  --app-border: rgba(154, 211, 239, 0.14);
+  --app-border-strong: rgba(154, 211, 239, 0.2);
+  --app-border-hover: rgba(154, 211, 239, 0.34);
+  --app-border-subtle: rgba(154, 211, 239, 0.09);
 
   /* Text */
   --app-text: rgba(255, 255, 255, 0.85);

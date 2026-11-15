@@ -9,7 +9,7 @@ import {
 describe("theme presets", () => {
   it("offers the reference-inspired color palettes", () => {
     expect(THEME_PRESETS.map((preset) => preset.name)).toEqual([
-      "QwenPaw",
+      "新小蝶",
       "Codex",
       "Ayu",
       "Catppuccin",

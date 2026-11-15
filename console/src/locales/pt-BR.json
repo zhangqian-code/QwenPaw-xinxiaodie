@@ -3453,7 +3453,8 @@
     "faq": "Perguntas Frequentes",
     "github": "GitHub",
     "resources": "Documentação",
-    "updateAvailable": "Atualização Disponível"
+    "updateAvailable": "Atualização Disponível",
+    "settings": "Configurações"
   },
   "theme": {
     "dark": "Dark",
@@ -5318,6 +5319,7 @@
       "byocDisabled": "O acesso de cliente desktop não está habilitado neste servidor; contate o administrador",
       "serverError": "Erro do servidor",
       "unknown": "Falha na conexão"
-    }
+    },
+    "notConnected": "Não conectado ao Hub corporativo"
   }
 }

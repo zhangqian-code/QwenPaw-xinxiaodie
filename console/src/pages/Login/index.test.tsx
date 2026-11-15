@@ -66,22 +66,16 @@ describe("LoginPage", () => {
     expect(
       await screen.findByText("login.hubDisclaimerTitle"),
     ).toBeInTheDocument();
+    expect(screen.queryByText("login.title")).not.toBeInTheDocument();
     expect(screen.getByText("login.hubDisclaimerPoint1")).toBeInTheDocument();
     expect(screen.getByText("login.hubDisclaimerPoint2")).toBeInTheDocument();
     expect(screen.getByText("login.hubDisclaimerPoint3")).toBeInTheDocument();
-    const languageSwitcher = screen.getByRole("button", {
-      name: "login.switchLanguage",
-    });
-    expect(languageSwitcher).toHaveTextContent("简体中文");
-    fireEvent.click(languageSwitcher);
-    expect(changeLanguage).toHaveBeenCalledWith("zh");
-    expect(localStorage.getItem("language")).toBe("zh");
     const disclaimer = screen.getByText("login.hubDisclaimerTitle")
       .parentElement?.parentElement;
     expect(disclaimer?.querySelector("a")).toBeNull();
     expect(
-      screen.getByRole("navigation", { name: "login.hubLinks" }),
-    ).toContainElement(screen.getByRole("link", { name: /GitHub/ }));
+      screen.queryByRole("navigation", { name: "login.hubLinks" }),
+    ).not.toBeInTheDocument();
     const submit = screen.getByRole("button", { name: "login.submit" });
     expect(submit).toBeEnabled();
 
@@ -118,10 +112,9 @@ describe("LoginPage", () => {
         name: "login.hubDisclaimerAccept",
       }),
     ).toBeChecked();
-    expect(screen.getByRole("link", { name: /GitHub/ })).toHaveAttribute(
-      "href",
-      "https://github.com/agentscope-ai/QwenPaw",
-    );
+    expect(
+      screen.queryByRole("link", { name: /GitHub/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("does not change the standard app login", async () => {
@@ -140,5 +133,17 @@ describe("LoginPage", () => {
       screen.queryByRole("button", { name: "login.switchLanguage" }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "login.submit" })).toBeEnabled();
+  });
+
+  it("keeps the registration title when creating the first user", async () => {
+    vi.mocked(authApi.getStatus).mockResolvedValue({
+      enabled: true,
+      has_users: false,
+    });
+
+    render(<LoginPage />);
+
+    expect(await screen.findByText("login.registerTitle")).toBeInTheDocument();
+    expect(screen.queryByText("login.title")).not.toBeInTheDocument();
   });
 });

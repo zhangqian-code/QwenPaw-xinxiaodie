@@ -355,7 +355,7 @@ export default function DockableSidebar({
               onLostPointerCapture={cancel}
               onKeyDown={keyDown}
             >
-              <GripVertical size={17} aria-hidden />
+              <GripVertical size={14} aria-hidden />
             </button>
             {floating && (
               <button

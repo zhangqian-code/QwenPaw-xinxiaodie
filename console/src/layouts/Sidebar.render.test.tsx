@@ -18,6 +18,7 @@ import { act, screen, fireEvent, waitFor } from "@testing-library/react";
 import React from "react";
 import { renderWithProviders } from "@/test/common_setup";
 import { useLocation } from "react-router-dom";
+import { useLocalAvatar } from "../stores/localAvatarStore";
 
 // ---- Hoisted mocks ---------------------------------------------------------
 
@@ -417,11 +418,37 @@ describe("Sidebar", () => {
   it("shows a local identity capsule when authentication is disabled", () => {
     renderWithProviders(<Sidebar selectedKey="core.chat" />);
     const label = screen.getByText("sidebar.localWorkspace");
-    expect(label.closest("button")).toHaveAttribute("aria-haspopup", "dialog");
+    const identity = label.closest("button");
+    expect(identity).toHaveAttribute("aria-haspopup", "dialog");
+    expect(
+      identity?.querySelector("[data-sidebar-mascot='full-body']"),
+    ).toBeInTheDocument();
+    expect(identity?.querySelector("img")).toHaveAttribute("alt", "新小蝶");
     expect(screen.getByText("sidebar.localMode")).toBeInTheDocument();
   });
 
+  it("keeps the full-body mascot in local mode when a stale avatar is cached", () => {
+    useLocalAvatar.setState({
+      selected: "legacy-avatar",
+      history: [],
+      images: { "legacy-avatar": "blob:legacy-avatar" },
+    });
+
+    renderWithProviders(<Sidebar selectedKey="core.chat" />);
+    const identity = screen
+      .getByText("sidebar.localWorkspace")
+      .closest("button");
+    expect(
+      identity?.querySelector("[data-sidebar-mascot='full-body']"),
+    ).toBeInTheDocument();
+    expect(identity?.querySelector("img")).not.toHaveAttribute(
+      "src",
+      "blob:legacy-avatar",
+    );
+  });
+
   beforeEach(() => {
+    useLocalAvatar.setState({ selected: null, history: [], images: {} });
     mockMobileViewport(false);
     localStorage.removeItem("qwenpaw_sidebar_collapsed");
     localStorage.setItem("qwenpaw_sidebar_tools_mode", "2");

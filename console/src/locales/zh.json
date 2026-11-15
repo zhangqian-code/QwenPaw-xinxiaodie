@@ -4125,7 +4125,8 @@
     "faq": "常见问题",
     "github": "GitHub",
     "resources": "文档资料",
-    "updateAvailable": "有可用更新"
+    "updateAvailable": "有可用更新",
+    "settings": "设置"
   },
   "theme": {
     "dark": "深色",
@@ -6129,6 +6130,7 @@
       "byocDisabled": "服务器未启用桌面客户端接入，请联系管理员",
       "serverError": "服务器错误",
       "unknown": "连接失败"
-    }
+    },
+    "notConnected": "未连接企业 Hub"
   }
 }

@@ -42,9 +42,10 @@ vi.mock("../components/LanguageSwitcher/index", async (importActual) => {
 });
 
 import Header from "./Header";
+import { HubModeContext } from "../contexts/HubModeContext";
 
 async function openMobileLanguageMenu() {
-  const trigger = screen.getByTitle("header.resources");
+  const trigger = screen.getByTitle("header.settings");
   await userEvent.hover(trigger);
   const languageGroup = await screen.findByText("sidebar.settings.language");
   await userEvent.hover(languageGroup);
@@ -84,5 +85,33 @@ describe("Header mobile language menu persistence", () => {
     await waitFor(() =>
       expect(errorSpy).toHaveBeenCalledWith("agentConfig.languageSaveFailed"),
     );
+  });
+});
+
+describe("Header external links", () => {
+  it("never renders the resources and GitHub actions outside hub mode", () => {
+    renderWithProviders(<Header showBrand />);
+
+    expect(
+      screen.queryByRole("button", { name: "header.resources" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "header.github" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("never renders the resources and GitHub actions in hub mode", () => {
+    renderWithProviders(
+      <HubModeContext.Provider value>
+        <Header showBrand />
+      </HubModeContext.Provider>,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "header.resources" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "header.github" }),
+    ).not.toBeInTheDocument();
   });
 });

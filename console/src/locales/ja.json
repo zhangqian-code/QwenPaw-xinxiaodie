@@ -3199,7 +3199,8 @@
     "faq": "よくある質問",
     "github": "GitHub",
     "resources": "ドキュメント資料",
-    "updateAvailable": "利用可能な更新"
+    "updateAvailable": "利用可能な更新",
+    "settings": "設定"
   },
   "theme": {
     "dark": "ダーク",
@@ -5266,6 +5267,7 @@
       "byocDisabled": "このサーバーではデスクトップクライアント接続が有効化されていません。管理者に連絡してください",
       "serverError": "サーバーエラー",
       "unknown": "接続に失敗しました"
-    }
+    },
+    "notConnected": "エンタープライズ Hub に未接続"
   }
 }

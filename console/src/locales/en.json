@@ -4269,7 +4269,8 @@
     "faq": "FAQ",
     "github": "GitHub",
     "resources": "Documentation",
-    "updateAvailable": "Update Available"
+    "updateAvailable": "Update Available",
+    "settings": "Settings"
   },
   "theme": {
     "dark": "Dark",
@@ -6113,6 +6114,7 @@
       "byocDisabled": "Desktop client access is not enabled on this server; contact your administrator",
       "serverError": "Server error",
       "unknown": "Connection failed"
-    }
+    },
+    "notConnected": "Not connected to the enterprise Hub"
   }
 }

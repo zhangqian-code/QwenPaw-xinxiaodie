@@ -35,7 +35,8 @@ import SidebarSessionList from "./SidebarSessionList";
 import DockableSidebar from "./DockableSidebar";
 import skin from "./sidebarA.module.less";
 import SidebarUsage from "./SidebarUsage";
-import { DEFAULT_AVATAR, useLocalAvatar } from "../stores/localAvatarStore";
+import { useLocalAvatar } from "../stores/localAvatarStore";
+import { xinxiaodieSidebarMascot } from "../brandAssets";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { InteractiveCard } from "../components/interaction/InteractiveCard";
 import { RunningGlow } from "../components/interaction/RunningGlow";
@@ -162,6 +163,10 @@ export default function Sidebar({
   const [agentPopoverOpen, setAgentPopoverOpen] = useState(false);
   const [version, setVersion] = useState("");
   const [accountForm] = Form.useForm();
+  // Local mode is a product identity, not a user profile. A stale avatar URL
+  // can survive briefly while the async profile store reloads, so key the
+  // brand mascot off auth mode as well as the final avatar value.
+  const showBrandMascot = !authEnabled || !localAvatar;
   // Start collapsed on mobile so the first paint does not overlay/obscure
   // the main content on narrow viewports. On desktop, restore the persisted
   // preference so a reload keeps the last collapsed/expanded state.
@@ -1121,8 +1126,20 @@ export default function Sidebar({
                 <Settings size={18} />
               ) : (
                 <>
-                  <span className={skin.avatar}>
-                    <img src={localAvatar ?? DEFAULT_AVATAR} alt="QwenPaw" />
+                  <span
+                    className={`${skin.avatar} ${
+                      showBrandMascot ? skin.mascotAvatar : ""
+                    }`}
+                    data-sidebar-mascot={
+                      showBrandMascot ? "full-body" : undefined
+                    }
+                  >
+                    <img
+                      src={
+                        showBrandMascot ? xinxiaodieSidebarMascot : localAvatar
+                      }
+                      alt={showBrandMascot ? "新小蝶" : "QwenPaw"}
+                    />
                   </span>
                   <span className={skin.identityText}>
                     <strong>

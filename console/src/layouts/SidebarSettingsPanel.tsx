@@ -1,13 +1,8 @@
 import { Popover, message } from "antd";
 import {
-  BookOpen,
-  Github,
-  CirclePlay,
   BrainCircuit,
   Check,
   ChevronRight,
-  CircleHelp,
-  FileText,
   Info,
   Languages,
   ListCollapse,
@@ -53,13 +48,6 @@ import {
   type ToolDisplayPreference,
 } from "../utils/chatDisplayPreference";
 import { openExternalLink } from "../utils/openExternalLink";
-import {
-  GITHUB_URL,
-  getFeatureDemosUrl,
-  getDocsUrl,
-  getFaqUrl,
-  getReleaseNotesUrl,
-} from "./constants";
 import styles from "./sidebarSettingsPanel.module.less";
 import LocalAvatarPicker from "./LocalAvatarPicker";
 
@@ -445,48 +433,6 @@ export default function SidebarSettingsPanel({
         <span>{t("sidebar.quickMenu.settings", "Settings")}</span>
       </button>
 
-      <div className={styles.divider} />
-
-      <button
-        type="button"
-        className={styles.menuItem}
-        onClick={() => openLink(getDocsUrl(i18n.language))}
-      >
-        <BookOpen size={16} />
-        <span>{t("header.tutorial", "Tutorial")}</span>
-      </button>
-      <button
-        type="button"
-        className={styles.menuItem}
-        onClick={() => openLink(getReleaseNotesUrl(i18n.language))}
-      >
-        <FileText size={16} />
-        <span>{t("header.changelog", "Changelog")}</span>
-      </button>
-      <button
-        type="button"
-        className={styles.menuItem}
-        onClick={() => openLink(getFaqUrl(i18n.language))}
-      >
-        <CircleHelp size={16} />
-        <span>{t("header.faq", "FAQ")}</span>
-      </button>
-      <button
-        type="button"
-        className={styles.menuItem}
-        onClick={() => openLink(getFeatureDemosUrl(i18n.language))}
-      >
-        <CirclePlay size={16} />
-        <span>{t("header.featureDemos")}</span>
-      </button>
-      <button
-        type="button"
-        className={styles.menuItem}
-        onClick={() => openLink(GITHUB_URL)}
-      >
-        <Github size={16} />
-        <span>{t("header.github")}</span>
-      </button>
       <div className={styles.divider} />
 
       <button

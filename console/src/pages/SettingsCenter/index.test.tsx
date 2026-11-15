@@ -18,6 +18,12 @@ import { settingsSearchRegistry } from "@/plugins/settingsSearch";
 import { SettingsSearchNavigation } from "./SettingsSearchNavigation";
 import { SettingsRuntimeConfigContext } from "./SettingsSearchRequest";
 
+// These tests assert English copy; pin the language before the i18n module
+// initializes, because the app now defaults to Chinese when nothing is stored.
+vi.hoisted(() => {
+  localStorage.setItem("language", "en");
+});
+
 // JSDOM cannot run NumberFlow's custom-element animation lifecycle.
 vi.mock("@number-flow/react", () => ({
   default: ({ value, suffix }: { value: number; suffix?: string }) => (
@@ -397,7 +403,7 @@ describe("SettingsCenter", () => {
     ).toBe(true);
 
     for (const name of [
-      "QwenPaw",
+      "新小蝶",
       "Codex",
       "Ayu",
       "Catppuccin",

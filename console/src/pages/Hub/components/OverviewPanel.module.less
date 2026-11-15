@@ -45,16 +45,41 @@
 .fleet {
   position: relative;
   padding: 24px 28px;
+  border: 1px solid rgba(137, 216, 251, 0.14);
   border-radius: 18px;
-  color: #fff7ee;
-  background: #252321;
+  color: #f3fbff;
+  background: radial-gradient(
+      circle at 91% 12%,
+      rgba(91, 196, 248, 0.28),
+      transparent 29%
+    ),
+    linear-gradient(145deg, #102f46 0%, #164d70 100%);
+  box-shadow: 0 18px 44px rgba(12, 55, 82, 0.18);
   overflow: hidden;
+
+  &::after {
+    position: absolute;
+    right: -70px;
+    bottom: -150px;
+    width: 300px;
+    height: 300px;
+    border: 1px solid rgba(164, 224, 251, 0.14);
+    border-radius: 47% 53% 42% 58%;
+    rotate: 24deg;
+    content: "";
+    pointer-events: none;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
 }
 .fleetTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #e9d4c2;
+  color: #cceafa;
   > span {
     display: flex;
     align-items: center;
@@ -67,12 +92,12 @@
     width: 40px;
     height: 40px;
     border-radius: 9px;
-    background: #ffffff08;
-    border: 1px solid #ffffff24;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     color: inherit;
     cursor: pointer;
     &:hover {
-      background: #ffffff16;
+      background: rgba(255, 255, 255, 0.12);
     }
   }
 }
@@ -94,7 +119,7 @@
   border-radius: 8px;
   > span {
     display: block;
-    color: #d7b99f;
+    color: #b9e2f6;
     font-size: 12px;
   }
   > strong {
@@ -108,17 +133,17 @@
       font-size: 25px;
       margin-left: 3px;
       font-weight: 400;
-      color: #d7b99f;
+      color: #b9e2f6;
     }
   }
   p {
-    color: #d1bfb1;
+    color: #c5dfec;
     font-size: 12px;
     margin: 0;
     line-height: 1.6;
   }
   &:hover > strong {
-    color: #ffc18c;
+    color: #8bd8fb;
   }
 }
 .distributionBar {
@@ -128,14 +153,14 @@
   border-radius: 3px;
   overflow: hidden;
   margin: 8px 0 12px;
-  background: #ffffff1c;
+  background: rgba(255, 255, 255, 0.12);
   span {
-    background: #908278;
+    background: #7796a8;
     &[data-state="running"] {
-      background: #e9a96f;
+      background: #66d3a1;
     }
     &[data-state="failed"] {
-      background: #df8776;
+      background: #ff8f8f;
     }
   }
 }
@@ -152,7 +177,7 @@
     border: 0;
     border-radius: 5px;
     background: transparent;
-    color: #dbc8b7;
+    color: #c9e2ef;
     font: inherit;
     font-size: 12px;
     cursor: pointer;
@@ -160,22 +185,22 @@
       width: 5px;
       height: 5px;
       border-radius: 50%;
-      background: #908278;
+      background: #7796a8;
       flex-shrink: 0;
     }
     strong {
       margin-left: auto;
-      color: #fff7ee;
+      color: #f3fbff;
       font-size: 14px;
     }
     svg {
       opacity: 0.55;
     }
     &[data-state="running"] i {
-      background: #e9a96f;
+      background: #66d3a1;
     }
     &[data-state="failed"] i {
-      background: #df8776;
+      background: #ff8f8f;
     }
     &:hover {
       color: #fff;
@@ -190,9 +215,8 @@
   padding: 22px 24px 12px;
   background: var(--app-surface);
   border-radius: 18px;
-  box-shadow:
-    0 0 0 1px var(--app-border),
-    0 3px 12px #00000003;
+  border: 1px solid var(--app-border);
+  box-shadow: 0 12px 32px rgba(16, 78, 112, 0.06);
   h2 {
     margin: 0 0 10px;
     font-size: 13px;
@@ -249,7 +273,8 @@
   padding: 22px 26px 26px;
   border-radius: 16px;
   background: var(--app-surface);
-  box-shadow: 0 0 0 1px var(--app-border);
+  border: 1px solid var(--app-border);
+  box-shadow: 0 12px 32px rgba(16, 78, 112, 0.06);
 }
 .sectionHeading {
   display: flex;
@@ -347,7 +372,8 @@
   margin-top: 16px;
   border-radius: 14px;
   background: var(--app-surface);
-  box-shadow: 0 0 0 1px var(--app-border);
+  border: 1px solid var(--app-border);
+  box-shadow: 0 12px 32px rgba(16, 78, 112, 0.05);
   overflow: hidden;
 }
 .event {

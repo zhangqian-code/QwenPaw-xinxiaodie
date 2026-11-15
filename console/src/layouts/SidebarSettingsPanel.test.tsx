@@ -205,7 +205,7 @@ describe("SidebarSettingsPanel", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it("shows the compact documentation links", () => {
+  it("hides the compact documentation links", () => {
     renderWithProviders(
       <ThemeProvider>
         <SidebarSettingsPanel
@@ -216,9 +216,15 @@ describe("SidebarSettingsPanel", () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByRole("button", { name: "Tutorial" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Changelog" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "FAQ" })).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Tutorial" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Changelog" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "FAQ" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Feature demos" }),
     ).not.toBeInTheDocument();

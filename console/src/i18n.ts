@@ -32,7 +32,7 @@ function resolveSupportedLanguage(language: string): SupportedLanguage {
   const byPrefix = (Object.keys(localeLoaders) as SupportedLanguage[]).find(
     (locale) => locale.toLowerCase().split("-")[0] === prefix,
   );
-  return byPrefix ?? "en";
+  return byPrefix ?? "zh";
 }
 
 export function loadLocale(language: string): Promise<LocaleResource> {
@@ -66,8 +66,8 @@ const localeBackend: BackendModule = {
   },
 };
 
-const initialLanguage =
-  localStorage.getItem("language") || navigator.language || "en";
+// 新小蝶 deployment defaults to Chinese; a stored preference still wins.
+const initialLanguage = localStorage.getItem("language") || "zh";
 const localeCodes = Object.keys(localeLoaders) as SupportedLanguage[];
 // nonExplicitSupportedLngs reduces a region-qualified code to its language
 // part before matching supportedLngs, so "pt-BR" is looked up as "pt" and
@@ -85,7 +85,7 @@ export const i18nReady = i18n
   .use(initReactI18next)
   .init({
     lng: initialLanguage,
-    fallbackLng: "en",
+    fallbackLng: "zh",
     supportedLngs,
     nonExplicitSupportedLngs: true,
     partialBundledLanguages: true,

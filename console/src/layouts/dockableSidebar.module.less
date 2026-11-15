@@ -19,7 +19,9 @@
 }
 .transport {
   position: absolute;
-  inset: auto 48px 20px;
+  /* 24px = 8px footer padding + (64px identity card - 32px handle) / 2,
+     so the handle's center lines up with the settings card's center. */
+  inset: auto 48px 24px;
   height: var(--app-hit-desktop);
   display: flex;
   justify-content: flex-end;
