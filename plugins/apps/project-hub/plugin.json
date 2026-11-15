@@ -1,0 +1,72 @@
+{
+  "id": "project-hub",
+  "name": "项目总控台",
+  "version": "0.1.0",
+  "description": "本地优先的多项目工作台：统一管理项目、进展、待跟进、时间风险与 AI 变更计划。",
+  "description_i18n": {
+    "zh-CN": "本地优先的多项目工作台：统一管理项目、进展、待跟进、时间风险与 AI 变更计划。",
+    "en-US": "A local-first multi-project command center for progress, follow-ups, schedule risk, and reviewed AI change plans."
+  },
+  "author": "QwenPaw Team",
+  "license": "MIT",
+  "type": "app",
+  "entry": {
+    "backend": "plugin.py",
+    "frontend": "ui/index.js"
+  },
+  "qwenpaw_version": {
+    "min": "2.2.0"
+  },
+  "pack_requires": [
+    "ui/index.js",
+    "backend/__init__.py",
+    "backend/domain.py",
+    "backend/store.py",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "pack_exclude": [
+    "tests",
+    "__pycache__",
+    "backend/__pycache__",
+    ".pytest_cache"
+  ],
+  "meta": {
+    "category": "productivity",
+    "icon": "🧭",
+    "pawapp": {
+      "icon": "🧭",
+      "category": "productivity",
+      "entry_page": "/apps/project-hub",
+      "launch_scope": "page"
+    },
+    "permissions": {
+      "chat": true,
+      "storage": true
+    },
+    "features": [
+      "project-management",
+      "risk-analysis",
+      "calendar",
+      "timeline",
+      "follow-ups",
+      "ai-change-plan",
+      "markdown-reporting"
+    ],
+    "tools": [
+      {
+        "name": "project_hub_summary",
+        "description": "读取项目总控台的项目、风险和待跟进摘要",
+        "icon": "🧭",
+        "requires_config": false
+      },
+      {
+        "name": "project_hub_query",
+        "description": "查询项目总控台中的项目和待跟进事项",
+        "icon": "🔎",
+        "requires_config": false
+      }
+    ]
+  }
+}
