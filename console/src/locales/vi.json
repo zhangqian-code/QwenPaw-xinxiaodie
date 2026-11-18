@@ -403,7 +403,8 @@
     "pages": {
       "general": "Chung",
       "navigation": "Thanh bên",
-      "enterpriseHub": "Hub doanh nghiệp"
+      "enterpriseHub": "Hub doanh nghiệp",
+      "mobileConnection": "Truy cập di động"
     },
     "descriptions": {
       "general": "Ngôn ngữ, giao diện và hành vi ứng dụng",
@@ -426,7 +427,8 @@
       "backups": "Xuất, khôi phục và di chuyển dữ liệu",
       "debug": "Nhật ký và chẩn đoán",
       "extension": "Cài đặt do tiện ích mở rộng cung cấp",
-      "enterpriseHub": "Kết nối Hub doanh nghiệp để quản lý ghế và hạn mức token"
+      "enterpriseHub": "Kết nối Hub doanh nghiệp để quản lý ghế và hạn mức token",
+      "mobileConnection": "Ghép nối điện thoại qua LAN hoặc đường hầm công khai"
     },
     "appearanceAndLanguage": "Giao diện và ngôn ngữ",
     "desktopApplication": "Ứng dụng máy tính",
@@ -4335,5 +4337,68 @@
       "unknown": "Kết nối thất bại"
     },
     "notConnected": "Chưa kết nối Hub doanh nghiệp"
+  },
+  "mobileConnection": {
+    "title": "Truy cập di động",
+    "subtitle": "Ghép nối điện thoại qua cùng Wi-Fi hoặc đường hầm công khai: điện thoại tiếp tục các phiên hội thoại của máy này, trong khi backend vẫn chỉ lắng nghe loopback.",
+    "refresh": "Làm mới",
+    "start": "Khởi động gateway",
+    "stop": "Dừng gateway",
+    "copied": "Đã sao chép",
+    "status": {
+      "cardTitle": "Gateway",
+      "notRunning": "Gateway di động chưa chạy",
+      "lanRunning": "Gateway đang chạy ở chế độ LAN",
+      "publicRunning": "Gateway đang chạy ở chế độ công khai",
+      "startedToast": "Đã khởi động gateway di động",
+      "stoppedToast": "Đã dừng gateway di động",
+      "gatewayPort": "Cổng gateway",
+      "lanUrl": "Địa chỉ LAN",
+      "publicUrl": "Địa chỉ công khai",
+      "hubStableUrl": "Điểm truy cập ổn định của Hub"
+    },
+    "mode": {
+      "label": "Chế độ truy cập",
+      "lan": "Cùng Wi-Fi (LAN)",
+      "public": "Đường hầm công khai"
+    },
+    "pair": {
+      "cardTitle": "Ghép nối điện thoại",
+      "deviceName": "Tên thiết bị",
+      "deviceNamePlaceholder": "VD: iPhone 15",
+      "ttl": "Hiệu lực trong (giây)",
+      "create": "Tạo mã QR ghép nối",
+      "qrAlt": "Mã QR ghép nối",
+      "scanHint": "Quét bằng camera điện thoại, hoặc mở liên kết trong trình duyệt điện thoại.",
+      "code": "Mã ghép nối",
+      "pin": "Mã PIN (chế độ công khai)",
+      "expiresIn": "Hết hạn sau",
+      "copyLink": "Sao chép liên kết",
+      "expiringSoon": "Phiên ghép nối này sắp hết hạn; hãy tạo phiên mới sau khi hết hạn.",
+      "hubRequired": "Chế độ công khai ghép nối qua URL tạm thời của đường hầm Cloudflare. Kết nối Hub doanh nghiệp để dùng điểm truy cập ổn định còn hiệu lực sau khi đường hầm khởi động lại.",
+      "hubRegistered": "Đã đăng ký điểm truy cập ổn định của Hub cho phiên ghép nối này",
+      "hubRegisterFailed": "Đăng ký điểm truy cập ổn định của Hub thất bại; mã QR dùng URL đường hầm tạm thời"
+    },
+    "devices": {
+      "cardTitle": "Thiết bị đã ghép nối",
+      "empty": "Chưa có điện thoại nào được ghép nối",
+      "name": "Thiết bị",
+      "mode": "Chế độ",
+      "status": "Trạng thái",
+      "createdAt": "Thời gian ghép nối",
+      "expiresAt": "Hết hạn",
+      "active": "Đang hoạt động",
+      "expired": "Đã hết hạn",
+      "revoked": "Đã thu hồi",
+      "revoke": "Thu hồi",
+      "revokeConfirm": "Thu hồi thiết bị này? Các phiên của nó dừng ngay lập tức.",
+      "revokedToast": "Đã thu hồi thiết bị",
+      "revokeFailed": "Thu hồi thiết bị thất bại"
+    },
+    "errors": {
+      "startFailed": "Khởi động gateway thất bại",
+      "stopFailed": "Dừng gateway thất bại",
+      "pairFailed": "Tạo phiên ghép nối thất bại"
+    }
   }
 }

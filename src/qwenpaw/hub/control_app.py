@@ -8,7 +8,7 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, AsyncIterator
-from urllib.parse import quote, unquote
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 import httpx
 import uvicorn
@@ -53,6 +53,7 @@ from .api_models import (
     CredentialsBody,
     DockerImagePullBody,
     HubSettingsBody,
+    MobileEntryBody,
     PasswordChangeBody,
     RuntimeCreateBody,
 )
@@ -62,6 +63,7 @@ from .auth import HubAuthService, HubDatabaseBusyError, HubUser
 from .bootstrap import get_hub_root
 from .config import HubConfig, HubConfigStore
 from .credentials import TenantCredentialVault
+from .database import HubExtensionStore
 from .provisioner import (
     ExternalRuntimeProvisioner,
     RuntimeModelNetwork,
@@ -188,6 +190,7 @@ def create_hub_app(  # pylint: disable=too-many-statements
         credential_vault,
     )
     governance = GovernanceStore(runtime_service.registry.database_path)
+    mobile_entries = HubExtensionStore(runtime_service.registry.database_path)
     model_catalog = ModelCatalog(governance, credential_vault)
     model_budgets = TokenBudgetService(governance)
     model_gateway = ModelGateway(model_catalog, model_budgets, model_transport)
@@ -307,6 +310,7 @@ def create_hub_app(  # pylint: disable=too-many-statements
     app.state.hub_config = effective_config
     app.state.config_store = config_store
     app.state.operations = operations
+    app.state.mobile_entries = mobile_entries
     app.state.access_security = access_security
     app.state.docker_pulls = docker_pulls
 
@@ -805,6 +809,75 @@ def create_hub_app(  # pylint: disable=too-many-statements
         user: HubUser = Depends(require_user),
     ) -> dict[str, object]:
         return user.to_dict()
+
+    @app.post("/api/hub/my/mobile-entry")
+    async def set_mobile_entry(
+        body: MobileEntryBody,
+        request: Request,
+        user: HubUser = Depends(require_user),
+    ) -> dict[str, str]:
+        await run_in_threadpool(
+            mobile_entries.put,
+            resource_type="user",
+            resource_id=user.user_id,
+            namespace="qwenpaw.mobile",
+            key="c2_entry",
+            value={"entry_url": body.entry_url},
+        )
+        configured_url = app.state.hub_config.control_plane.public_base_url
+        base_url = urlsplit(configured_url or str(request.base_url))
+        hub_origin = urlunsplit(
+            (base_url.scheme, base_url.netloc, "", "", ""),
+        )
+        return {
+            "entry_url": body.entry_url,
+            "stable_url": (
+                f"{hub_origin}/m/go/{quote(user.user_id, safe='')}"
+            ),
+        }
+
+    @app.delete("/api/hub/my/mobile-entry", status_code=204)
+    async def clear_mobile_entry(
+        user: HubUser = Depends(require_user),
+    ) -> Response:
+        await run_in_threadpool(
+            mobile_entries.delete,
+            resource_type="user",
+            resource_id=user.user_id,
+            namespace="qwenpaw.mobile",
+            key="c2_entry",
+        )
+        return Response(status_code=204)
+
+    @app.get("/m/go/{user_id}")
+    async def follow_mobile_entry(user_id: str) -> Response:
+        user = await run_in_threadpool(hub_auth.get_user, user_id)
+        if user is None or user.disabled:
+            raise HTTPException(
+                status_code=404,
+                detail="Mobile entry not found",
+            )
+        entry = await run_in_threadpool(
+            mobile_entries.get,
+            resource_type="user",
+            resource_id=user_id,
+            namespace="qwenpaw.mobile",
+            key="c2_entry",
+        )
+        value = entry.get("value") if entry is not None else None
+        entry_url = value.get("entry_url") if isinstance(value, dict) else None
+        if not isinstance(entry_url, str) or not entry_url:
+            raise HTTPException(
+                status_code=404,
+                detail="Mobile entry not found",
+            )
+        return Response(
+            status_code=302,
+            headers={
+                "Location": entry_url,
+                "Cache-Control": "no-store",
+            },
+        )
 
     @app.post("/api/hub/me/password")
     async def change_password(

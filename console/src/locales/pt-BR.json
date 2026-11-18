@@ -3540,7 +3540,8 @@
     "pages": {
       "general": "Geral",
       "navigation": "Barra lateral",
-      "enterpriseHub": "Hub Corporativo"
+      "enterpriseHub": "Hub Corporativo",
+      "mobileConnection": "Acesso móvel"
     },
     "descriptions": {
       "general": "Idioma, tema e comportamento do aplicativo",
@@ -3563,7 +3564,8 @@
       "backups": "Exportar, restaurar e migrar dados",
       "debug": "Logs e diagnóstico",
       "extension": "Configurações fornecidas por uma extensão",
-      "enterpriseHub": "Conecte-se a um Hub corporativo para assentos e cotas de tokens"
+      "enterpriseHub": "Conecte-se a um Hub corporativo para assentos e cotas de tokens",
+      "mobileConnection": "Pareie um telefone por LAN ou túnel público"
     },
     "appearanceAndLanguage": "Aparência e idioma",
     "desktopApplication": "Aplicativo desktop",
@@ -5321,5 +5323,68 @@
       "unknown": "Falha na conexão"
     },
     "notConnected": "Não conectado ao Hub corporativo"
+  },
+  "mobileConnection": {
+    "title": "Acesso móvel",
+    "subtitle": "Pareie um telefone pelo mesmo Wi-Fi ou por um túnel público: ele continua as conversas deste computador, enquanto o backend permanece apenas no loopback.",
+    "refresh": "Atualizar",
+    "start": "Iniciar gateway",
+    "stop": "Parar gateway",
+    "copied": "Copiado",
+    "status": {
+      "cardTitle": "Gateway",
+      "notRunning": "O gateway móvel não está em execução",
+      "lanRunning": "O gateway está em execução no modo LAN",
+      "publicRunning": "O gateway está em execução no modo público",
+      "startedToast": "Gateway móvel iniciado",
+      "stoppedToast": "Gateway móvel parado",
+      "gatewayPort": "Porta do gateway",
+      "lanUrl": "Endereço LAN",
+      "publicUrl": "Endereço público",
+      "hubStableUrl": "Entrada estável do Hub"
+    },
+    "mode": {
+      "label": "Modo de acesso",
+      "lan": "Mesmo Wi-Fi (LAN)",
+      "public": "Túnel público"
+    },
+    "pair": {
+      "cardTitle": "Parear um telefone",
+      "deviceName": "Nome do dispositivo",
+      "deviceNamePlaceholder": "Ex.: iPhone 15",
+      "ttl": "Válido por (segundos)",
+      "create": "Gerar QR de pareamento",
+      "qrAlt": "Código QR de pareamento",
+      "scanHint": "Escaneie com a câmera do telefone ou abra o link no navegador do telefone.",
+      "code": "Código de pareamento",
+      "pin": "PIN (modo público)",
+      "expiresIn": "Expira em",
+      "copyLink": "Copiar link",
+      "expiringSoon": "Este pareamento está prestes a expirar; crie um novo após o vencimento.",
+      "hubRequired": "O modo público pareia por uma URL temporária do túnel Cloudflare. Conecte o Hub corporativo para anunciar uma entrada estável que sobrevive a reinícios do túnel.",
+      "hubRegistered": "Entrada estável do Hub registrada para este pareamento",
+      "hubRegisterFailed": "Falha ao registrar a entrada estável do Hub; o QR usa a URL temporária do túnel"
+    },
+    "devices": {
+      "cardTitle": "Dispositivos pareados",
+      "empty": "Nenhum telefone foi pareado ainda",
+      "name": "Dispositivo",
+      "mode": "Modo",
+      "status": "Status",
+      "createdAt": "Pareado em",
+      "expiresAt": "Expira em",
+      "active": "Ativo",
+      "expired": "Expirado",
+      "revoked": "Revogado",
+      "revoke": "Revogar",
+      "revokeConfirm": "Revogar este dispositivo? As sessões dele param imediatamente.",
+      "revokedToast": "Dispositivo revogado",
+      "revokeFailed": "Falha ao revogar o dispositivo"
+    },
+    "errors": {
+      "startFailed": "Falha ao iniciar o gateway",
+      "stopFailed": "Falha ao parar o gateway",
+      "pairFailed": "Falha ao criar a sessão de pareamento"
+    }
   }
 }

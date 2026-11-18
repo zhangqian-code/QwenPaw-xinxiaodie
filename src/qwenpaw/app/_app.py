@@ -65,6 +65,7 @@ from .routers.approval import router as approval_router
 from .routers.coding_mode import router as coding_mode_router
 from .routers.healthz import router as healthz_router
 from .routers.loops import router as loops_router
+from .routers.mobile_gateway import shutdown_mobile_gateway
 from .routers.tool_calls import router as tool_calls_router
 from .routers.voice import voice_router
 
@@ -760,6 +761,13 @@ async def lifespan(  # pylint: disable=too-many-statements,too-many-branches
         from ..agents.tools import shutdown_browser_runtime
 
         await shutdown_browser_runtime()
+
+        # Stop the phone bridge gateway (and its public tunnel) before
+        # the loopback backend itself goes away.
+        try:
+            await shutdown_mobile_gateway(app)
+        except Exception as exc:
+            logger.error("Error stopping mobile gateway: %s", exc)
 
         local_model_mgr = getattr(app.state, "local_model_manager", None)
         if local_model_mgr is not None:

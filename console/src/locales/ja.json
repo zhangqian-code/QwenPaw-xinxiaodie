@@ -3286,7 +3286,8 @@
     "pages": {
       "general": "一般",
       "navigation": "サイドバー",
-      "enterpriseHub": "エンタープライズ Hub"
+      "enterpriseHub": "エンタープライズ Hub",
+      "mobileConnection": "モバイルアクセス"
     },
     "descriptions": {
       "general": "言語、テーマ、アプリの動作",
@@ -3309,7 +3310,8 @@
       "backups": "データのエクスポート、復元、移行",
       "debug": "ログと診断",
       "extension": "拡張機能が提供する設定",
-      "enterpriseHub": "エンタープライズ Hub に接続して席とトークン枠を管理"
+      "enterpriseHub": "エンタープライズ Hub に接続して席とトークン枠を管理",
+      "mobileConnection": "LAN または公網トンネルでスマホをペアリング"
     },
     "appearanceAndLanguage": "外観と言語",
     "desktopApplication": "デスクトップアプリ",
@@ -5269,5 +5271,68 @@
       "unknown": "接続に失敗しました"
     },
     "notConnected": "エンタープライズ Hub に未接続"
+  },
+  "mobileConnection": {
+    "title": "モバイルアクセス",
+    "subtitle": "同じ Wi-Fi または公網トンネルでスマホをペアリング：デスクトップの会話をそのまま利用でき、バックエンドはループバック限定のままです。",
+    "refresh": "更新",
+    "start": "ゲートウェイを起動",
+    "stop": "ゲートウェイを停止",
+    "copied": "コピーしました",
+    "status": {
+      "cardTitle": "ゲートウェイ",
+      "notRunning": "モバイルゲートウェイは停止中です",
+      "lanRunning": "ゲートウェイは LAN モードで実行中です",
+      "publicRunning": "ゲートウェイは公衆網モードで実行中です",
+      "startedToast": "モバイルゲートウェイを起動しました",
+      "stoppedToast": "モバイルゲートウェイを停止しました",
+      "gatewayPort": "ゲートウェイポート",
+      "lanUrl": "LAN アドレス",
+      "publicUrl": "公開アドレス",
+      "hubStableUrl": "Hub 安定エントリ"
+    },
+    "mode": {
+      "label": "アクセス方式",
+      "lan": "同じ Wi-Fi（LAN）",
+      "public": "公開トンネル"
+    },
+    "pair": {
+      "cardTitle": "スマホをペアリング",
+      "deviceName": "デバイス名",
+      "deviceNamePlaceholder": "例：iPhone 15",
+      "ttl": "有効期間（秒）",
+      "create": "ペアリング QR を生成",
+      "qrAlt": "ペアリング QR コード",
+      "scanHint": "スマホのカメラで読み取るか、スマホのブラウザでリンクを開いてください。",
+      "code": "ペアリングコード",
+      "pin": "PIN コード（公衆網モード）",
+      "expiresIn": "有効期限まで",
+      "copyLink": "リンクをコピー",
+      "expiringSoon": "このペアリングはまもなく期限切れです。失効後に再作成してください。",
+      "hubRequired": "公衆網モードは一時的な Cloudflare トンネル URL でペアリングします。企業 Hub に接続すると、トンネル再起動後も有効な安定エントリを案内できます。",
+      "hubRegistered": "このペアリングの Hub 安定エントリを登録しました",
+      "hubRegisterFailed": "Hub 安定エントリの登録に失敗しました。QR コードは一時的なトンネル URL を使用します"
+    },
+    "devices": {
+      "cardTitle": "ペアリング済みデバイス",
+      "empty": "まだペアリングされたスマホはありません",
+      "name": "デバイス",
+      "mode": "方式",
+      "status": "状態",
+      "createdAt": "ペアリング日時",
+      "expiresAt": "期限",
+      "active": "有効",
+      "expired": "期限切れ",
+      "revoked": "取り消し済み",
+      "revoke": "取り消す",
+      "revokeConfirm": "このデバイスを取り消しますか？そのセッションは即座に無効になります。",
+      "revokedToast": "デバイスを取り消しました",
+      "revokeFailed": "デバイスの取り消しに失敗しました"
+    },
+    "errors": {
+      "startFailed": "ゲートウェイの起動に失敗しました",
+      "stopFailed": "ゲートウェイの停止に失敗しました",
+      "pairFailed": "ペアリングセッションの作成に失敗しました"
+    }
   }
 }

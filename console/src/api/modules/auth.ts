@@ -1,6 +1,16 @@
 import { getApiToken, getApiUrl } from "../config";
 import { responseErrorMessage } from "../error";
 
+const AUTH_STATUS_RETRY_DELAYS_MS = [250, 750] as const;
+
+function isTransientAuthStatus(status: number): boolean {
+  return status === 408 || status === 425 || status === 429 || status >= 500;
+}
+
+function waitForAuthStatusRetry(delayMs: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, delayMs));
+}
+
 export interface LoginResponse {
   token: string;
   username: string;
@@ -55,9 +65,33 @@ export const authApi = {
   },
 
   getStatus: async (): Promise<AuthStatusResponse> => {
-    const res = await fetch(getApiUrl("/auth/status"));
-    if (!res.ok) throw new Error("Failed to check auth status");
-    return res.json();
+    const token = getApiToken();
+    const options = token
+      ? { headers: { Authorization: `Bearer ${token}` } }
+      : undefined;
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        const res = await fetch(getApiUrl("/auth/status"), options);
+        if (res.ok) return res.json();
+        if (
+          !isTransientAuthStatus(res.status) ||
+          attempt === AUTH_STATUS_RETRY_DELAYS_MS.length
+        ) {
+          throw new Error("Failed to check auth status");
+        }
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          error.message === "Failed to check auth status"
+        ) {
+          throw error;
+        }
+        if (attempt === AUTH_STATUS_RETRY_DELAYS_MS.length) {
+          throw new Error("Failed to check auth status");
+        }
+      }
+      await waitForAuthStatusRetry(AUTH_STATUS_RETRY_DELAYS_MS[attempt]);
+    }
   },
 
   getCurrentUser: async (): Promise<AuthUserResponse> => {

@@ -563,6 +563,27 @@ def revoke_token(token: str) -> bool:
         return False
 
 
+def revoke_token_id(jti: str, exp: int) -> bool:
+    """Revoke a token by its jti without needing the raw token.
+
+    Mobile devices persist only a token digest and jti, so raw tokens
+    cannot be replayed into ``revoke_token``.  This helper reaches the
+    same blacklist with the data the device registry keeps.
+
+    Returns True on success, False on failure.
+    """
+    if not jti:
+        return False
+    try:
+        _add_to_revocation_list(jti, exp)
+        logger.info("Token %s revoked by id", jti[:8])
+        _clean_expired_revocations()
+        return True
+    except Exception as exc:
+        logger.error("Failed to revoke token by id: %s", exc)
+        return False
+
+
 def revoke_all_tokens() -> bool:
     """Revoke all existing tokens by rotating the JWT secret.
 

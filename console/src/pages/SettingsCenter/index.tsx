@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -29,6 +30,7 @@ import {
   Search,
   ShieldCheck,
   SlidersHorizontal,
+  Smartphone,
   Sparkles,
   Wrench,
   type LucideIcon,
@@ -38,6 +40,7 @@ import { useTranslation } from "react-i18next";
 
 import { ChunkErrorBoundary } from "@/components/ChunkErrorBoundary";
 import { ChunkRecoverySuspense } from "@/components/ChunkRecoverySuspense";
+import { HubModeContext } from "@/contexts/HubModeContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { channelApi } from "@/api/modules/channel";
 import { request } from "@/api/request";
@@ -62,6 +65,7 @@ import { useAgentStore } from "@/stores/agentStore";
 import { supportsPortabilityImport } from "@/utils/agentBackend";
 import GeneralSettings from "./GeneralSettings";
 import HubConnectionSettings from "./HubConnectionSettings";
+import MobileConnectionSettings from "./MobileConnectionSettings";
 import SettingsAgentSelector from "./SettingsAgentSelector";
 import styles from "./index.module.less";
 import {
@@ -140,6 +144,15 @@ const SETTINGS_GROUPS: SettingsGroupDefinition[] = [
           "Connect to an enterprise Hub for seats and token budgets",
         Component: HubConnectionSettings,
         Icon: Building2,
+      },
+      {
+        key: "mobile-connection",
+        labelKey: "settingsCenter.pages.mobileConnection",
+        fallback: "Mobile access",
+        descriptionKey: "settingsCenter.descriptions.mobileConnection",
+        descriptionFallback: "Pair a phone over LAN or a public tunnel",
+        Component: MobileConnectionSettings,
+        Icon: Smartphone,
       },
     ],
   },
@@ -355,6 +368,7 @@ export default function SettingsCenter({
   const reducedMotion = useReducedMotion();
   const { t, i18n } = useTranslation();
   const { isDark } = useTheme();
+  const hubMode = useContext(HubModeContext);
   const location = useLocation();
   const navigate = useNavigate();
   const routes = useRoutes();
@@ -464,7 +478,11 @@ export default function SettingsCenter({
     const coreGroups = SETTINGS_GROUPS.map((group) => ({
       ...group,
       pages: group.pages
-        .filter((page) => !page.routeId || componentByRouteId.has(page.routeId))
+        .filter(
+          (page) =>
+            (!hubMode || page.key !== "mobile-connection") &&
+            (!page.routeId || componentByRouteId.has(page.routeId)),
+        )
         .map((page) => {
           const menuIcon = page.routeId
             ? findMenuItem(registeredMenu, page.routeId)?.icon
@@ -545,6 +563,7 @@ export default function SettingsCenter({
       }))
       .filter((group) => group.pages.length > 0);
   }, [
+    hubMode,
     componentByRouteId,
     rawAgentMenu,
     rawSettingsMenu,

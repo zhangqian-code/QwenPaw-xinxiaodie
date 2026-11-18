@@ -475,7 +475,8 @@
     "pages": {
       "general": "General",
       "navigation": "Sidebar",
-      "enterpriseHub": "Enterprise Hub"
+      "enterpriseHub": "Enterprise Hub",
+      "mobileConnection": "Mobile access"
     },
     "descriptions": {
       "general": "Language, theme and application behavior",
@@ -498,7 +499,8 @@
       "backups": "Export, restore and migrate data",
       "debug": "Logs and diagnostics",
       "extension": "Settings provided by an extension",
-      "enterpriseHub": "Connect to an enterprise Hub for seats and token budgets"
+      "enterpriseHub": "Connect to an enterprise Hub for seats and token budgets",
+      "mobileConnection": "Pair a phone over LAN or a public tunnel"
     },
     "appearanceAndLanguage": "Appearance & language",
     "desktopApplication": "Desktop app",
@@ -6116,5 +6118,68 @@
       "unknown": "Connection failed"
     },
     "notConnected": "Not connected to the enterprise Hub"
+  },
+  "mobileConnection": {
+    "title": "Mobile access",
+    "subtitle": "Pair a phone over the same Wi-Fi or a public tunnel: it continues the conversations of this desktop, while the backend itself stays loopback-only.",
+    "refresh": "Refresh",
+    "start": "Start gateway",
+    "stop": "Stop gateway",
+    "copied": "Copied",
+    "status": {
+      "cardTitle": "Gateway",
+      "notRunning": "The mobile gateway is not running",
+      "lanRunning": "Gateway is running in LAN mode",
+      "publicRunning": "Gateway is running in public mode",
+      "startedToast": "Mobile gateway started",
+      "stoppedToast": "Mobile gateway stopped",
+      "gatewayPort": "Gateway port",
+      "lanUrl": "LAN URL",
+      "publicUrl": "Public URL",
+      "hubStableUrl": "Hub stable entry"
+    },
+    "mode": {
+      "label": "Access mode",
+      "lan": "Same Wi-Fi (LAN)",
+      "public": "Public tunnel"
+    },
+    "pair": {
+      "cardTitle": "Pair a phone",
+      "deviceName": "Device name",
+      "deviceNamePlaceholder": "e.g. iPhone 15",
+      "ttl": "Valid for (seconds)",
+      "create": "Create pairing QR",
+      "qrAlt": "Pairing QR code",
+      "scanHint": "Scan with the phone camera, or open the link in the phone browser.",
+      "code": "Pairing code",
+      "pin": "PIN (public mode)",
+      "expiresIn": "Expires in",
+      "copyLink": "Copy link",
+      "expiringSoon": "This pairing is about to expire; create a new one after it lapses.",
+      "hubRequired": "Public mode pairs through a temporary Cloudflare tunnel URL. Connect the enterprise Hub to advertise a stable entry that survives tunnel restarts.",
+      "hubRegistered": "Stable Hub entry registered for this pairing",
+      "hubRegisterFailed": "Registering the stable Hub entry failed; the QR code uses the temporary tunnel URL"
+    },
+    "devices": {
+      "cardTitle": "Paired devices",
+      "empty": "No phones have been paired yet",
+      "name": "Device",
+      "mode": "Mode",
+      "status": "Status",
+      "createdAt": "Paired at",
+      "expiresAt": "Expires at",
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked",
+      "revoke": "Revoke",
+      "revokeConfirm": "Revoke this device? Its sessions stop working immediately.",
+      "revokedToast": "Device revoked",
+      "revokeFailed": "Failed to revoke the device"
+    },
+    "errors": {
+      "startFailed": "Failed to start the gateway",
+      "stopFailed": "Failed to stop the gateway",
+      "pairFailed": "Failed to create a pairing session"
+    }
   }
 }

@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { getApiToken } from "../config";
 import { authApi } from "./auth";
 
 // auth.ts uses fetch directly (not the request wrapper), so mock global fetch
 vi.mock("../config", () => ({
   getApiUrl: (path: string) => `/api${path}`,
-  getApiToken: () => "current-token",
+  getApiToken: vi.fn(() => "current-token"),
 }));
 
 function mockFetch(status: number, body: unknown) {
@@ -105,23 +106,76 @@ describe("authApi.register", () => {
 });
 
 describe("authApi.getStatus", () => {
-  afterEach(() => vi.clearAllMocks());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.mocked(getApiToken).mockReset();
+    vi.clearAllMocks();
+  });
 
-  it("returns enabled and has_users fields", async () => {
+  it("checks auth status without credentials before login", async () => {
+    vi.mocked(getApiToken).mockReturnValue("");
     mockFetch(200, { enabled: true, has_users: false });
     const result = await authApi.getStatus();
     expect(result).toEqual({ enabled: true, has_users: false });
+    const [, options] = vi.mocked(fetch).mock.calls[0];
+    expect(new Headers(options?.headers).has("Authorization")).toBe(false);
+  });
+
+  it("uses the paired device token for the first Console request", async () => {
+    vi.mocked(getApiToken).mockReturnValue("paired-device-token");
+    global.fetch = vi.fn(async (url, options) => {
+      expect(url).toBe("/api/auth/status");
+      if (
+        new Headers(options?.headers).get("Authorization") !==
+        "Bearer paired-device-token"
+      ) {
+        return new Response(null, { status: 401 });
+      }
+      return Response.json({ enabled: false, has_users: false });
+    });
+
+    await expect(authApi.getStatus()).resolves.toEqual({
+      enabled: false,
+      has_users: false,
+    });
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
   it("throws error when request fails", async () => {
     global.fetch = vi.fn().mockResolvedValue({
       ok: false,
-      status: 500,
+      status: 401,
       json: () => Promise.resolve({}),
     } as unknown as Response);
     await expect(authApi.getStatus()).rejects.toThrow(
       "Failed to check auth status",
     );
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("retries a transient startup response before reporting failure", async () => {
+    vi.useFakeTimers();
+    global.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 503,
+        json: () => Promise.resolve({}),
+      } as unknown as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ enabled: false, has_users: false }),
+      } as unknown as Response);
+
+    const status = authApi.getStatus();
+    await vi.runAllTimersAsync();
+
+    await expect(status).resolves.toEqual({
+      enabled: false,
+      has_users: false,
+    });
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -232,6 +232,23 @@ class HubExtensionStore:
             ).fetchone()
         return int(row["revision"])
 
+    def delete(
+        self,
+        *,
+        resource_type: str,
+        resource_id: str,
+        namespace: str,
+        key: str,
+    ) -> bool:
+        """Delete one extension document; return True if a row was removed."""
+        with connect_hub_database(self.database_path) as connection:
+            cursor = connection.execute(
+                "DELETE FROM hub_resource_extensions WHERE resource_type = ? "
+                "AND resource_id = ? AND namespace = ? AND extension_key = ?",
+                (resource_type, resource_id, namespace, key),
+            )
+        return cursor.rowcount > 0
+
     def get(
         self,
         *,

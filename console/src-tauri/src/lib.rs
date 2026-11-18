@@ -77,6 +77,8 @@ pub fn run() {
             hub_connection::hub_connect,
             hub_connection::hub_status,
             hub_connection::hub_disconnect,
+            hub_connection::hub_register_mobile_entry,
+            hub_connection::hub_unregister_mobile_entry,
             updates::coordination::confirm_desktop_update,
             updates::check_desktop_update,
             updates::install_desktop_update,

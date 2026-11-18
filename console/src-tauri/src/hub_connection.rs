@@ -49,6 +49,13 @@ struct CredentialResponse {
     token: String,
 }
 
+/// Hub response for the C2 mobile directory registration.
+#[derive(Deserialize)]
+struct MobileEntryResponse {
+    entry_url: String,
+    stable_url: String,
+}
+
 /// Connection result returned to the WebView after a successful connect.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -140,7 +147,16 @@ fn normalize_base_url(raw: &str) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::normalize_base_url;
+    use super::{normalize_base_url, MobileEntryResponse};
+
+    #[test]
+    fn parses_snake_case_mobile_entry_response() {
+        let response: MobileEntryResponse = serde_json::from_str(
+            r#"{"entry_url":"https://temp.trycloudflare.com/m/bridge?sid=s&code=c","stable_url":"https://hub.example.com/m/go/u"}"#,
+        )
+        .unwrap();
+        assert_eq!(response.stable_url, "https://hub.example.com/m/go/u");
+    }
 
     #[test]
     fn accepts_https_origins_and_trims_trailing_slashes() {
@@ -293,6 +309,87 @@ pub(crate) async fn hub_status(app: tauri::AppHandle) -> Result<HubStatus, Strin
         username: Some(connection.username),
         usage,
     })
+}
+
+/// Result returned to the WebView after registering a C2 mobile entry.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct HubMobileEntryResult {
+    entry_url: String,
+    stable_url: String,
+}
+
+/// Register the current one-shot Cloudflare pairing URL with the Hub and
+/// return the stable per-user entry under `/m/go/<user id>`.
+///
+/// The WebView never receives the Hub session token; this command reuses
+/// the persisted control-plane credential in Rust.
+#[tauri::command]
+pub(crate) async fn hub_register_mobile_entry(
+    app: tauri::AppHandle,
+    entry_url: String,
+) -> Result<HubMobileEntryResult, String> {
+    let Some(connection) = read_connection(&app) else {
+        return Err("hub_not_connected".to_string());
+    };
+    if entry_url.trim().is_empty() {
+        return Err("invalid_entry_url".to_string());
+    }
+    let client = http_client()?;
+    let response = client
+        .post(format!(
+            "{}/api/hub/my/mobile-entry",
+            connection.base_url
+        ))
+        .bearer_auth(&connection.session_token)
+        .json(&serde_json::json!({"entry_url": entry_url}))
+        .send()
+        .await
+        .map_err(|_| "unreachable".to_string())?;
+    match response.status().as_u16() {
+        200 => {}
+        401 | 403 => return Err("invalid_credentials".to_string()),
+        status => return Err(format!("server_error_{status}")),
+    }
+    let body: MobileEntryResponse = response
+        .json()
+        .await
+        .map_err(|_| "server_error_invalid_response".to_string())?;
+    log::info!(
+        "[hub-connection] registered mobile entry -> {}",
+        body.stable_url
+    );
+    Ok(HubMobileEntryResult {
+        entry_url: body.entry_url,
+        stable_url: body.stable_url,
+    })
+}
+
+/// Remove the Hub's C2 mobile entry for this user. Idempotent: a 404 is
+/// treated as success because the entry may already have expired or been
+/// cleared from another device.
+#[tauri::command]
+pub(crate) async fn hub_unregister_mobile_entry(
+    app: tauri::AppHandle,
+) -> Result<(), String> {
+    let Some(connection) = read_connection(&app) else {
+        return Err("hub_not_connected".to_string());
+    };
+    let client = http_client()?;
+    let response = client
+        .delete(format!(
+            "{}/api/hub/my/mobile-entry",
+            connection.base_url
+        ))
+        .bearer_auth(&connection.session_token)
+        .send()
+        .await
+        .map_err(|_| "unreachable".to_string())?;
+    match response.status().as_u16() {
+        200 | 204 | 404 => Ok(()),
+        401 | 403 => Err("invalid_credentials".to_string()),
+        status => Err(format!("server_error_{status}")),
+    }
 }
 
 /// Remove the persisted connection. The backend keeps its current process

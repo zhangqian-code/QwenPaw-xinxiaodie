@@ -432,7 +432,8 @@
     "pages": {
       "general": "Umum",
       "navigation": "Bilah samping",
-      "enterpriseHub": "Hub Perusahaan"
+      "enterpriseHub": "Hub Perusahaan",
+      "mobileConnection": "Akses seluler"
     },
     "descriptions": {
       "general": "Bahasa, tema, dan perilaku aplikasi",
@@ -455,7 +456,8 @@
       "backups": "Ekspor, pulihkan, dan migrasikan data",
       "debug": "Log dan diagnostik",
       "extension": "Pengaturan yang disediakan oleh ekstensi",
-      "enterpriseHub": "Hubungkan ke Hub perusahaan untuk kursi dan kuota token"
+      "enterpriseHub": "Hubungkan ke Hub perusahaan untuk kursi dan kuota token",
+      "mobileConnection": "Pare i ponsel melalui LAN atau terowongan publik"
     },
     "appearanceAndLanguage": "Tampilan & bahasa",
     "desktopApplication": "Aplikasi desktop",
@@ -5016,5 +5018,68 @@
       "unknown": "Koneksi gagal"
     },
     "notConnected": "Belum terhubung ke Hub perusahaan"
+  },
+  "mobileConnection": {
+    "title": "Akses seluler",
+    "subtitle": "Pare i ponsel melalui Wi-Fi yang sama atau terowongan publik: ponsel dapat melanjutkan percakapan desktop ini, sementara backend tetap hanya pada loopback.",
+    "refresh": "Segarkan",
+    "start": "Mulai gateway",
+    "stop": "Hentikan gateway",
+    "copied": "Disalin",
+    "status": {
+      "cardTitle": "Gateway",
+      "notRunning": "Gateway seluler tidak berjalan",
+      "lanRunning": "Gateway berjalan dalam mode LAN",
+      "publicRunning": "Gateway berjalan dalam mode publik",
+      "startedToast": "Gateway seluler dimulai",
+      "stoppedToast": "Gateway seluler dihentikan",
+      "gatewayPort": "Port gateway",
+      "lanUrl": "Alamat LAN",
+      "publicUrl": "Alamat publik",
+      "hubStableUrl": "Entri stabil Hub"
+    },
+    "mode": {
+      "label": "Mode akses",
+      "lan": "Wi-Fi yang sama (LAN)",
+      "public": "Terowongan publik"
+    },
+    "pair": {
+      "cardTitle": "Pare ponsel",
+      "deviceName": "Nama perangkat",
+      "deviceNamePlaceholder": "mis. iPhone 15",
+      "ttl": "Berlaku selama (detik)",
+      "create": "Buat QR pemasangan",
+      "qrAlt": "Kode QR pemasangan",
+      "scanHint": "Pindai dengan kamera ponsel, atau buka tautan di browser ponsel.",
+      "code": "Kode pemasangan",
+      "pin": "PIN (mode publik)",
+      "expiresIn": "Kedaluwarsa dalam",
+      "copyLink": "Salin tautan",
+      "expiringSoon": "Pemasangan ini akan segera kedaluwarsa; buat yang baru setelah berakhir.",
+      "hubRequired": "Mode publik memasang melalui URL terowongan Cloudflare sementara. Hubungkan Hub perusahaan untuk mengiklankan entri stabil yang bertahan setelah terowongan dimulai ulang.",
+      "hubRegistered": "Entri stabil Hub terdaftar untuk pemasangan ini",
+      "hubRegisterFailed": "Gagal mendaftarkan entri stabil Hub; QR memakai URL terowongan sementara"
+    },
+    "devices": {
+      "cardTitle": "Perangkat terpasang",
+      "empty": "Belum ada ponsel yang dipasang",
+      "name": "Perangkat",
+      "mode": "Mode",
+      "status": "Status",
+      "createdAt": "Waktu pemasangan",
+      "expiresAt": "Kedaluwarsa",
+      "active": "Aktif",
+      "expired": "Kedaluwarsa",
+      "revoked": "Dicabut",
+      "revoke": "Cabut",
+      "revokeConfirm": "Cabut perangkat ini? Sesi perangkat langsung berhenti.",
+      "revokedToast": "Perangkat dicabut",
+      "revokeFailed": "Gagal mencabut perangkat"
+    },
+    "errors": {
+      "startFailed": "Gagal memulai gateway",
+      "stopFailed": "Gagal menghentikan gateway",
+      "pairFailed": "Gagal membuat sesi pemasangan"
+    }
   }
 }

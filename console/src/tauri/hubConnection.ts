@@ -54,3 +54,24 @@ export function fetchHubStatus(): Promise<HubStatus> {
 export function disconnectHub(): Promise<void> {
   return invoke("hub_disconnect");
 }
+
+/** Result of registering the mobile entry URL with the Hub. */
+export interface HubMobileEntry {
+  entryUrl: string;
+  stableUrl: string;
+}
+
+/**
+ * Register the mobile gateway pairing URL with the enterprise Hub and get
+ * back the stable URL to advertise instead of the temporary tunnel URL.
+ */
+export function registerHubMobileEntry(
+  entryUrl: string,
+): Promise<HubMobileEntry> {
+  return invoke("hub_register_mobile_entry", { entryUrl });
+}
+
+/** Best-effort removal of a previously registered mobile entry. */
+export function unregisterHubMobileEntry(): Promise<void> {
+  return invoke("hub_unregister_mobile_entry");
+}
