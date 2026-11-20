@@ -45,9 +45,12 @@ vi.mock("../../../../../api/modules/hubGovernance", () => ({
 }));
 
 const i18nState = vi.hoisted(() => ({ language: "en" }));
+// Keep the translator stable across renders, as react-i18next does for an
+// unchanged language, so the mock does not restart the polling effect.
+const translate = vi.hoisted(() => (key: string) => key);
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string) => key,
+    t: translate,
     i18n: i18nState,
   }),
 }));
