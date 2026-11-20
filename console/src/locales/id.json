@@ -5110,5 +5110,26 @@
     "stale": "Menampilkan saldo terakhir",
     "noCharge": "Tidak ditagih",
     "settled": "Selesai"
+  },
+  "conversationUsage": {
+    "turn": "Penggunaan balasan",
+    "session": "Total percakapan",
+    "model": "Model",
+    "status": "Status",
+    "pending": "Kredit sedang dihitung",
+    "unknown": "Penggunaan tidak tersedia",
+    "unavailable": "Kredit menunggu verifikasi",
+    "selfConfigured": "Model sendiri",
+    "noCalls": "Belum ada penggunaan",
+    "partial": "Data belum lengkap",
+    "stale": "Belum diperbarui",
+    "running": "Sedang berjalan",
+    "conservative": "Termasuk biaya cadangan",
+    "child": "Termasuk dalam percakapan induk",
+    "conversationReference": "Referensi percakapan",
+    "turnReference": "Referensi giliran",
+    "historical": "Penggunaan historis",
+    "unclassified": "Sumber belum diklasifikasikan; kredit belum ditautkan",
+    "estimated": "Perkiraan"
   }
 }

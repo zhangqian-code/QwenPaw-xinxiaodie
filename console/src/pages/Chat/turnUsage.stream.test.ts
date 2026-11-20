@@ -181,6 +181,61 @@ describe("wrapChatResponseUsageStream", () => {
     expect(useTurnUsageStore.getState().snapshot).toEqual(snapshot);
   });
 
+  it("binds streamed usage to its exact response ID", async () => {
+    const turn = useTurnUsageStore.getState().beginTurn("a", "s");
+    const { ref } = makeRef([assistantCard({})]);
+    const body =
+      'data: {"object":"response","id":"live-response","status":"completed"}\n\n' +
+      `data: ${JSON.stringify({
+        type: "turn_usage",
+        usage,
+        context_usage: ctx,
+      })}\n\n`;
+    await wrapChatResponseUsageStream(sseResponse(body), ref, turn).text();
+    expect(useTurnUsageStore.getState().snapshot).toEqual({
+      ...snapshot,
+      response_id: "live-response",
+    });
+  });
+
+  it("keeps reading accounting after the SDK closes at the completed response", async () => {
+    const turn = useTurnUsageStore.getState().beginTurn("a", "s");
+    const { ref } = makeRef([assistantCard({})]);
+    let tail: () => void = () => {};
+    const encoder = new TextEncoder();
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(
+          encoder.encode(
+            'data: {"object":"response","id":"live-response","status":"completed"}\n\n',
+          ),
+        );
+        tail = () => {
+          controller.enqueue(
+            encoder.encode(
+              `data: ${JSON.stringify({
+                type: "turn_usage",
+                usage,
+                context_usage: ctx,
+              })}\n\n`,
+            ),
+          );
+          controller.close();
+        };
+      },
+    });
+    const wrapped = wrapChatResponseUsageStream(new Response(body), ref, turn);
+    const reader = wrapped.body!.getReader();
+    await reader.read();
+    const stopped = reader.cancel();
+    tail();
+    await stopped;
+    expect(useTurnUsageStore.getState().snapshot).toEqual({
+      ...snapshot,
+      response_id: "live-response",
+    });
+  });
+
   it("keeps the last turn_usage payload when several arrive", async () => {
     const turn = useTurnUsageStore.getState().beginTurn("a", "s");
     const { ref } = makeRef([assistantCard({})]);

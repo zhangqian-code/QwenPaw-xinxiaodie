@@ -64,6 +64,9 @@ import {
   groupResponseMessages,
 } from "./messageDisplay";
 import styles from "./HostBubbles.module.less";
+import { TurnConversationUsage } from "./ConversationUsage";
+import { useTurnUsageStore } from "./turnUsageStore";
+import { readTurnUsageFromResponseCardData } from "./turnUsage";
 import LazyAccordion from "./LazyAccordion";
 import {
   getAssistantMessageDisplayPreference,
@@ -391,6 +394,26 @@ function HostResponseCardContent(props: {
 }) {
   const extScalar = useChatScalarSnapshot();
   const extLists = useChatListSnapshot();
+  const liveUsage = useTurnUsageStore((state) => state.snapshot);
+  const responseUsageRef = React.useRef<typeof liveUsage>(null);
+  if (
+    liveUsage?.response_id &&
+    liveUsage.response_id === props.data.id &&
+    liveUsage.usage?.accounting?.schema_version === 2
+  ) {
+    responseUsageRef.current = liveUsage;
+  }
+  const remembered = responseUsageRef.current;
+  const usageData =
+    remembered?.response_id &&
+    remembered.response_id === props.data.id &&
+    remembered.usage?.accounting?.schema_version === 2
+      ? {
+          ...props.data,
+          usage: remembered.usage,
+          context_usage: remembered.context_usage,
+        }
+      : props.data;
 
   const renderEntry = extScalar[ChatScalar.responseRender];
   const renderFn = renderEntry?.value;
@@ -415,8 +438,11 @@ function HostResponseCardContent(props: {
         ))}
       </>
     );
+  const responseUsage = readTurnUsageFromResponseCardData(
+    usageData as unknown as Record<string, unknown>,
+  )?.usage;
   const contentAppend =
-    appendList.length === 0 ? null : (
+    appendList.length === 0 && !responseUsage ? null : (
       <>
         {appendList.map((e) => (
           <PluginSlotBoundary
@@ -427,6 +453,9 @@ function HostResponseCardContent(props: {
             {e.item.render({ data: props.data, isLast: props.isLast })}
           </PluginSlotBoundary>
         ))}
+        <TurnConversationUsage
+          data={usageData as unknown as Record<string, unknown>}
+        />
       </>
     );
 

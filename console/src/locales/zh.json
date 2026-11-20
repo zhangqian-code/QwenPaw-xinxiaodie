@@ -6226,5 +6226,26 @@
     "stale": "当前显示上一次同步的余额",
     "noCharge": "未扣费",
     "settled": "已结算"
+  },
+  "conversationUsage": {
+    "turn": "本轮消耗",
+    "session": "本会话累计",
+    "model": "模型",
+    "status": "状态",
+    "pending": "积分结算中",
+    "unknown": "用量未提供",
+    "unavailable": "积分待核对",
+    "selfConfigured": "自配模型",
+    "noCalls": "暂无模型消耗",
+    "partial": "统计不完整",
+    "stale": "未更新",
+    "running": "执行中",
+    "conservative": "含按预留扣费",
+    "child": "已计入父会话",
+    "conversationReference": "会话关联 ID",
+    "turnReference": "轮次 ID",
+    "historical": "历史用量",
+    "unclassified": "来源未分类，积分未关联",
+    "estimated": "估算"
   }
 }

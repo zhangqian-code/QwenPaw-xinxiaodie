@@ -4,6 +4,7 @@ description = "Allows the frontend to connect, observe, and disconnect the enter
 commands.allow = [
   "hub_connect",
   "hub_status",
+  "hub_conversation_usage",
   "hub_disconnect",
   "hub_register_mobile_entry",
   "hub_unregister_mobile_entry",

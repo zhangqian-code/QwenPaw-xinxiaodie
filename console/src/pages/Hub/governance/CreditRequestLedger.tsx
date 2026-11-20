@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, Button } from "antd";
+import { Alert, Button, Input } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useTranslation } from "react-i18next";
 import {
@@ -35,6 +35,8 @@ export default function CreditRequestLedger({
   const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [conversationKey, setConversationKey] = useState("");
+  const [turnId, setTurnId] = useState("");
   const sequence = useRef(0);
   const load = useCallback(
     async (after?: string) => {
@@ -43,6 +45,8 @@ export default function CreditRequestLedger({
       if (after) query.set("cursor", after);
       if (userId) query.set("user_id", userId);
       if (modelId) query.set("model_id", modelId);
+      if (conversationKey) query.set("conversation_key", conversationKey);
+      if (turnId) query.set("turn_id", turnId);
       setLoading(true);
       setError(false);
       try {
@@ -62,7 +66,7 @@ export default function CreditRequestLedger({
         }
       }
     },
-    [start, end, userId, modelId],
+    [start, end, userId, modelId, conversationKey, turnId],
   );
   useEffect(() => {
     sequence.current++;
@@ -70,7 +74,7 @@ export default function CreditRequestLedger({
     setRows([]);
     setCursor(null);
     setLoading(false);
-  }, [start, end, userId, modelId]);
+  }, [start, end, userId, modelId, conversationKey, turnId]);
   useEffect(() => {
     const pending = sequence;
     return () => {
@@ -83,6 +87,22 @@ export default function CreditRequestLedger({
     timeStyle: "medium",
   });
   const columns: ColumnsType<Row> = [
+    ...(rows.some((row) => row.root_conversation_key)
+      ? [
+          {
+            title: t("conversationUsage.conversationReference"),
+            dataIndex: "root_conversation_key",
+            ellipsis: true,
+            width: 180,
+          },
+          {
+            title: t("conversationUsage.turnReference"),
+            dataIndex: "root_turn_id",
+            ellipsis: true,
+            width: 180,
+          },
+        ]
+      : []),
     {
       title: t("tokenUsage.date"),
       dataIndex: "created_at",
@@ -136,6 +156,26 @@ export default function CreditRequestLedger({
   ];
   return (
     <section>
+      <div
+        style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 8 }}
+      >
+        <Input
+          aria-label={t("conversationUsage.conversationReference")}
+          placeholder={t("conversationUsage.conversationReference")}
+          value={conversationKey}
+          maxLength={128}
+          onChange={(event) => setConversationKey(event.target.value.trim())}
+          style={{ width: 240 }}
+        />
+        <Input
+          aria-label={t("conversationUsage.turnReference")}
+          placeholder={t("conversationUsage.turnReference")}
+          value={turnId}
+          maxLength={128}
+          onChange={(event) => setTurnId(event.target.value.trim())}
+          style={{ width: 240 }}
+        />
+      </div>
       {!loaded && (
         <Button loading={loading} onClick={() => void load()}>
           {t("hubCredits.ledger")}

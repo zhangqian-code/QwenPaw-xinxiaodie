@@ -4429,5 +4429,26 @@
     "stale": "Hiển thị số dư đã biết gần nhất",
     "noCharge": "Không tính phí",
     "settled": "Đã quyết toán"
+  },
+  "conversationUsage": {
+    "turn": "Mức dùng lượt trả lời",
+    "session": "Tổng cuộc trò chuyện",
+    "model": "Mô hình",
+    "status": "Trạng thái",
+    "pending": "Đang quyết toán điểm",
+    "unknown": "Chưa có dữ liệu",
+    "unavailable": "Điểm đang được đối soát",
+    "selfConfigured": "Mô hình tự cấu hình",
+    "noCalls": "Chưa dùng mô hình",
+    "partial": "Dữ liệu chưa đầy đủ",
+    "stale": "Chưa cập nhật",
+    "running": "Đang thực hiện",
+    "conservative": "Bao gồm phí theo dự trữ",
+    "child": "Đã tính vào cuộc trò chuyện cha",
+    "conversationReference": "Mã cuộc trò chuyện",
+    "turnReference": "Mã lượt trả lời",
+    "historical": "Lịch sử sử dụng",
+    "unclassified": "Chưa phân loại nguồn; chưa liên kết điểm",
+    "estimated": "Ước tính"
   }
 }

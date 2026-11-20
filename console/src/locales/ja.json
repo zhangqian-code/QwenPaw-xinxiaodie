@@ -5363,5 +5363,26 @@
     "stale": "最後に取得した残高",
     "noCharge": "請求なし",
     "settled": "精算済み"
+  },
+  "conversationUsage": {
+    "turn": "今回の使用量",
+    "session": "会話の合計",
+    "model": "モデル",
+    "status": "状態",
+    "pending": "ポイント精算中",
+    "unknown": "使用量未提供",
+    "unavailable": "ポイント確認待ち",
+    "selfConfigured": "独自モデル",
+    "noCalls": "使用量なし",
+    "partial": "統計が不完全",
+    "stale": "未更新",
+    "running": "実行中",
+    "conservative": "予約額での課金を含む",
+    "child": "親会話に集計済み",
+    "conversationReference": "会話の参照 ID",
+    "turnReference": "ターン ID",
+    "historical": "過去の使用量",
+    "unclassified": "利用元未分類・ポイント未関連",
+    "estimated": "推定"
   }
 }

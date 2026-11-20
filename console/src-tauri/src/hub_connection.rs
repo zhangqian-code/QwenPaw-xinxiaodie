@@ -15,8 +15,103 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use tauri::Manager;
+use sha2::{Digest, Sha256};
 
 const CONNECTION_FILE: &str = "hub-connection.json";
+
+#[tauri::command]
+pub(crate) async fn hub_conversation_usage(
+    app: tauri::AppHandle,
+    conversation_key: String,
+    expected_hub_id: String,
+    expected_user_id: String,
+    turn_id: Option<String>,
+    include_children: Option<bool>,
+) -> Result<serde_json::Value, String> {
+    fn valid_reference(value: &str) -> bool {
+        !value.is_empty()
+            && value.len() <= 128
+            && value.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_')
+    }
+    if !valid_reference(&conversation_key)
+        || !valid_reference(&expected_hub_id)
+        || !valid_reference(&expected_user_id)
+        || turn_id.as_deref().is_some_and(|value| !valid_reference(value))
+    {
+        return Err("hub_invalid_usage_reference".into());
+    }
+    let connection = read_connection(&app).ok_or("hub_not_connected")?;
+    let cache_identity = serde_json::json!([
+        connection.base_url, connection.session_token, expected_hub_id,
+        expected_user_id, conversation_key, turn_id, include_children,
+    ]);
+    let digest = format!("{:x}", Sha256::digest(cache_identity.to_string().as_bytes()));
+    let cache_dir = app.path().app_config_dir().map_err(|_| "cache_unavailable")?
+        .join("hub-usage-cache");
+    let cache_file = cache_dir.join(format!("{digest}.json"));
+    let client = http_client()?;
+    let mut query = vec![("conversation_key", conversation_key.as_str())];
+    let include_children_value = if include_children.unwrap_or(true) { "true" } else { "false" };
+    query.push(("include_children", include_children_value));
+    if let Some(value) = turn_id.as_deref() {
+        query.push(("turn_id", value));
+    }
+    let response = client
+        .get(format!("{}/api/hub/me/usage/conversations", connection.base_url))
+        .bearer_auth(&connection.session_token)
+        .query(&query)
+        .send()
+        .await;
+    if let Ok(response) = response {
+        if response.status() == reqwest::StatusCode::UNAUTHORIZED
+            || response.status() == reqwest::StatusCode::FORBIDDEN
+        {
+            return Err("hub_usage_unauthorized".into());
+        }
+        if response.status().is_success() {
+            let mut result: serde_json::Value = response.json().await
+                .map_err(|_| "hub_invalid_usage_response")?;
+            let unchanged = read_connection(&app).is_some_and(|current| {
+                current.base_url == connection.base_url
+                    && current.session_token == connection.session_token
+            });
+            if !unchanged {
+                return Err("hub_usage_account_changed".into());
+            }
+            if result["hub_id"].as_str() != Some(&expected_hub_id)
+                || result["user_id"].as_str() != Some(&expected_user_id)
+                || result["conversation_key"].as_str() != Some(&conversation_key)
+            {
+                return Err("hub_usage_account_changed".into());
+            }
+            result["stale"] = serde_json::json!(false);
+            if std::fs::create_dir_all(&cache_dir).is_ok() {
+                let temporary = cache_dir.join(format!("{}.tmp", uuid::Uuid::new_v4()));
+                if let Ok(bytes) = serde_json::to_vec(&result) {
+                    if std::fs::write(&temporary, bytes).is_ok() {
+                        #[cfg(unix)]
+                        {
+                            use std::os::unix::fs::PermissionsExt;
+                            let _ = std::fs::set_permissions(
+                                &temporary, std::fs::Permissions::from_mode(0o600),
+                            );
+                        }
+                        let _ = std::fs::rename(&temporary, &cache_file);
+                    }
+                    let _ = std::fs::remove_file(&temporary);
+                }
+            }
+            return Ok(result);
+        }
+    }
+    if let Ok(bytes) = std::fs::read(&cache_file) {
+        if let Ok(mut result) = serde_json::from_slice::<serde_json::Value>(&bytes) {
+            result["stale"] = serde_json::json!(true);
+            return Ok(result);
+        }
+    }
+    Err("hub_usage_unavailable".into())
+}
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 

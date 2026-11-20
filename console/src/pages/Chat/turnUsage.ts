@@ -5,10 +5,12 @@ import type {
 } from "@agentscope-ai/chat";
 import { useTurnUsageStore } from "./turnUsageStore";
 import type { TurnUsageToken } from "./turnUsageStore";
+import type { ConversationAccounting } from "./ConversationUsage";
 
 export const TURN_USAGE_META_KEY = "qwenpaw_turn_usage";
 
 export interface TurnUsage {
+  accounting?: ConversationAccounting;
   provider_id?: string;
   model_name?: string;
   prompt_tokens?: number;
@@ -33,6 +35,7 @@ export interface ContextUsage {
 }
 
 export interface TurnUsageSnapshot {
+  response_id?: string;
   usage: TurnUsage | null;
   context_usage: ContextUsage | null;
 }
@@ -55,7 +58,8 @@ function parseTurnUsagePayload(raw: unknown): TurnUsageSnapshot | null {
   const usageTotal =
     readNumber(usage, "total_tokens") ||
     readNumber(usage, "prompt_tokens") + readNumber(usage, "completion_tokens");
-  const hasUsage = !!usage && usageTotal > 0;
+  const hasUsage =
+    !!usage && (usageTotal > 0 || usage.accounting?.schema_version === 2);
   const hasCtx = !!context && readNumber(context, "estimated_tokens") > 0;
   if (!hasUsage && !hasCtx) return null;
   return {
@@ -100,7 +104,8 @@ export function readTurnUsageFromResponseCardData(
   const hasUsage =
     usage &&
     typeof usage === "object" &&
-    (readNumber(usage, "total_tokens") > 0 ||
+    ((usage as TurnUsage).accounting?.schema_version === 2 ||
+      readNumber(usage, "total_tokens") > 0 ||
       readNumber(usage, "prompt_tokens") +
         readNumber(usage, "completion_tokens") >
         0);
@@ -165,13 +170,19 @@ function findPatchTargetAssistant(
 export function patchLastResponseCardUsage(
   chatRef: React.RefObject<IAgentScopeRuntimeWebUIRef | null>,
   snapshot: TurnUsageSnapshot,
+  responseId?: string,
 ): boolean {
   const messagesApi = chatRef.current?.messages;
   if (!messagesApi) return false;
 
-  const lastAssistantMsg = findPatchTargetAssistant(
-    messagesApi.getMessages() ?? [],
-  );
+  const messages = messagesApi.getMessages() ?? [];
+  const lastAssistantMsg = responseId
+    ? messages.find(
+        (message) =>
+          message.role === "assistant" &&
+          getResponseCardData(message.cards)?.id === responseId,
+      )
+    : findPatchTargetAssistant(messages);
   if (!lastAssistantMsg) return false;
 
   const data = getResponseCardData(lastAssistantMsg.cards);
@@ -180,6 +191,8 @@ export function patchLastResponseCardUsage(
   const prev = readTurnUsageFromResponseCardData(data);
   if (
     prev &&
+    JSON.stringify(prev.usage?.accounting) ===
+      JSON.stringify(snapshot.usage?.accounting) &&
     readNumber(prev.usage, "total_tokens") ===
       readNumber(snapshot.usage, "total_tokens") &&
     readNumber(prev.usage, "cache_read_tokens") ===
@@ -218,11 +231,13 @@ export function schedulePatchLastResponseCardUsage(
   chatRef: React.RefObject<IAgentScopeRuntimeWebUIRef | null>,
   snapshot: TurnUsageSnapshot,
   turn?: TurnUsageToken,
+  responseId?: string,
 ): void {
   const isCurrentTurn = () =>
     !turn || useTurnUsageStore.getState().isTurnActive(turn);
   const tryPatch = () =>
-    isCurrentTurn() && patchLastResponseCardUsage(chatRef, snapshot);
+    isCurrentTurn() &&
+    patchLastResponseCardUsage(chatRef, snapshot, responseId);
   if (!isCurrentTurn()) return;
   if (tryPatch()) return;
   let attempt = 0;
@@ -351,7 +366,25 @@ export function wrapChatResponseUsageStream(
   const decoder = new TextDecoder();
   let buffer = "";
   let pendingUsage: TurnUsageSnapshot | null = null;
+  let responseId: string | undefined;
   const previousUsage = useTurnUsageStore.getState().snapshot?.usage;
+
+  function observe(raw: string): TurnUsageSnapshot | null {
+    if (raw.includes('"response"')) {
+      try {
+        const event = JSON.parse(raw) as Record<string, unknown>;
+        if (event.object === "response" && typeof event.id === "string") {
+          responseId = event.id;
+        }
+      } catch {
+        /* Let the SDK handle malformed response events. */
+      }
+    }
+    const snapshot = snapshotFromSsePayload(raw);
+    return snapshot && responseId
+      ? { ...snapshot, response_id: responseId }
+      : snapshot;
+  }
 
   function publishLive(snap: TurnUsageSnapshot) {
     const usage = snap.usage;
@@ -384,38 +417,61 @@ export function wrapChatResponseUsageStream(
     else store.setSnapshot(snap);
   }
 
-  const transformed = response.body.pipeThrough(
-    new TransformStream<Uint8Array, Uint8Array>({
-      transform(chunk, controller) {
-        controller.enqueue(chunk);
+  // The SDK stops reading at response.completed. A separate branch must keep
+  // observing the accounting event that the backend persists immediately after.
+  const [display, accounting] = response.body.tee();
+  const observed = (async () => {
+    const reader = accounting.getReader();
+    try {
+      for (;;) {
+        const { done, value: chunk } = await reader.read();
+        if (done) break;
         buffer += decoder.decode(chunk, { stream: true });
         const parsed = parseSseDataLines(buffer);
         buffer = parsed.rest;
         for (const raw of parsed.events) {
-          const snap = snapshotFromSsePayload(raw);
+          const snap = observe(raw);
           if (snap) publishLive(snap);
         }
+      }
+      buffer += decoder.decode();
+      const parsed = parseSseDataLines(`${buffer}\n\n`);
+      for (const raw of parsed.events) {
+        const snap = observe(raw);
+        if (snap) pendingUsage = snap;
+      }
+      if (pendingUsage) {
+        let accepted = true;
+        if (turn) {
+          accepted = useTurnUsageStore
+            .getState()
+            .setSnapshotForTurn(pendingUsage, turn);
+        } else {
+          useTurnUsageStore.getState().setSnapshot(pendingUsage);
+        }
+        if (accepted) {
+          schedulePatchLastResponseCardUsage(
+            chatRef,
+            pendingUsage,
+            turn,
+            responseId,
+          );
+        }
+      }
+    } catch {
+      // Interrupted streams retain their durable usage; the conversation
+      // query reconciles the last confirmed values without failing the chat.
+    } finally {
+      reader.releaseLock();
+    }
+  })();
+  const transformed = display.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        controller.enqueue(chunk);
       },
-      flush() {
-        buffer += decoder.decode();
-        const parsed = parseSseDataLines(`${buffer}\n\n`);
-        for (const raw of parsed.events) {
-          const snap = snapshotFromSsePayload(raw);
-          if (snap) pendingUsage = snap;
-        }
-        if (pendingUsage) {
-          let accepted = true;
-          if (turn) {
-            accepted = useTurnUsageStore
-              .getState()
-              .setSnapshotForTurn(pendingUsage, turn);
-          } else {
-            useTurnUsageStore.getState().setSnapshot(pendingUsage);
-          }
-          if (accepted) {
-            schedulePatchLastResponseCardUsage(chatRef, pendingUsage, turn);
-          }
-        }
+      async flush() {
+        await observed;
       },
     }),
   );
@@ -438,7 +494,10 @@ function parseTurnUsageSsePayload(
   const usageTotal =
     readNumber(usage, "total_tokens") ||
     readNumber(usage, "prompt_tokens") + readNumber(usage, "completion_tokens");
-  const hasUsage = usage && typeof usage === "object" && usageTotal > 0;
+  const hasUsage =
+    usage &&
+    typeof usage === "object" &&
+    (usageTotal > 0 || (usage as TurnUsage).accounting?.schema_version === 2);
   const hasCtx =
     ctx && typeof ctx === "object" && readNumber(ctx, "estimated_tokens") > 0;
   if (!hasUsage && !hasCtx) return null;

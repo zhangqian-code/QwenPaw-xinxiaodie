@@ -5415,5 +5415,26 @@
     "stale": "Mostrando o último saldo conhecido",
     "noCharge": "Sem cobrança",
     "settled": "Liquidado"
+  },
+  "conversationUsage": {
+    "turn": "Consumo da resposta",
+    "session": "Total da conversa",
+    "model": "Modelo",
+    "status": "Estado",
+    "pending": "Créditos em apuração",
+    "unknown": "Uso indisponível",
+    "unavailable": "Créditos em verificação",
+    "selfConfigured": "Modelo próprio",
+    "noCalls": "Sem consumo de modelo",
+    "partial": "Dados incompletos",
+    "stale": "Não atualizado",
+    "running": "Em execução",
+    "conservative": "Inclui cobrança da reserva",
+    "child": "Incluído na conversa principal",
+    "conversationReference": "Referência da conversa",
+    "turnReference": "Referência da rodada",
+    "historical": "Uso histórico",
+    "unclassified": "Origem não classificada; créditos não vinculados",
+    "estimated": "Estimado"
   }
 }

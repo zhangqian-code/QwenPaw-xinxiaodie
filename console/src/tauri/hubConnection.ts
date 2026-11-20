@@ -40,12 +40,14 @@ export interface HubStatus {
  * invalid_credentials, hub_byoc_disabled, server_error_<status>) that the
  * caller maps to localized text.
  */
-export function connectHub(
+export async function connectHub(
   baseUrl: string,
   username: string,
   password: string,
 ): Promise<HubConnectResult> {
-  return invoke("hub_connect", { baseUrl, username, password });
+  const result = await invoke<HubConnectResult>("hub_connect", { baseUrl, username, password });
+  window.dispatchEvent(new Event("qwenpaw-hub-connection-changed"));
+  return result;
 }
 
 /** Read the persisted connection and current usage, without secrets. */
@@ -54,8 +56,9 @@ export function fetchHubStatus(): Promise<HubStatus> {
 }
 
 /** Remove the persisted connection (a backend restart applies it). */
-export function disconnectHub(): Promise<void> {
-  return invoke("hub_disconnect");
+export async function disconnectHub(): Promise<void> {
+  await invoke("hub_disconnect");
+  window.dispatchEvent(new Event("qwenpaw-hub-connection-changed"));
 }
 
 /** Result of registering the mobile entry URL with the Hub. */

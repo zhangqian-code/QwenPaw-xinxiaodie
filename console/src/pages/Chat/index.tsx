@@ -133,6 +133,7 @@ import {
 } from "../../plugins/registry/types";
 import { ChatScalar, ChatList } from "../../plugins/registry/slotKeys";
 import { HostResponseCard } from "./HostBubbles";
+import { SessionConversationUsage } from "./ConversationUsage";
 import { cancelSdkChatRequest } from "./sdkCancellation";
 import {
   awaitInChatScope,
@@ -3391,6 +3392,10 @@ export default function ChatPage() {
           : {}),
         ...biz_params,
       };
+      requestBody.request_context = {
+        ...requestSnapshot.context,
+        usage_submission_id: clientMessageId || crypto.randomUUID(),
+      };
 
       requestBody = applyChatPayloadTransforms(
         requestBody,
@@ -4042,6 +4047,10 @@ export default function ChatPage() {
             />
             <ComposerAccessibilityLabels />
             <ChatHeaderTitle />
+            <SessionConversationUsage
+              chatId={backendChatId}
+              agentId={selectedAgent}
+            />
             <span className={styles.headerSpacer} />
             <ChatActionGroup
               onToggleTerminal={toggleTerminal}

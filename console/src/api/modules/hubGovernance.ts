@@ -160,6 +160,10 @@ export interface UsageDetails {
 
 export interface CreditRequestRow {
   request_id: string;
+  conversation_key?: string | null;
+  turn_id?: string | null;
+  root_conversation_key?: string | null;
+  root_turn_id?: string | null;
   user_id: string;
   model_id: string;
   status: string;

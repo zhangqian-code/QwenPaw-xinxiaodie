@@ -8,6 +8,7 @@ import {
 } from "@agentscope-ai/chat";
 import { HostRequestCard, HostResponseCard } from "./HostBubbles";
 import * as assistantMarkdown from "./AssistantMarkdown";
+import { useTurnUsageStore } from "./turnUsageStore";
 import { ChatScalar, ChatList } from "../../plugins/registry/slotKeys";
 import {
   setAssistantMessageDisplayPreference,
@@ -36,7 +37,7 @@ vi.mock("../../components/Chat/MediaDownload", () => ({
 }));
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-i18next")>()),
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
 }));
 // Keep the real vendor Request/Card and SDK contexts. Only visual leaves are
 // stubbed: the shared test design alias omits vendor ConfigProvider internals.
@@ -134,6 +135,7 @@ beforeEach(() => {
   extensions.scalar = {};
   extensions.lists = {};
   localStorage.clear();
+  useTurnUsageStore.getState().invalidateTurn();
 });
 afterEach(() => {
   cleanup();
@@ -196,6 +198,110 @@ describe("merged host bubbles behavior", () => {
       }
     },
   );
+
+  it("shows consumption on the real assistant response card before its actions", () => {
+    const data = {
+      id: "runtime-response",
+      status: AgentScopeRuntimeRunStatus.Completed,
+      output: [],
+      usage: {
+        accounting: {
+          schema_version: 2,
+          conversation_key: "response-usage",
+          turn_id: "turn",
+          hub_calls: 0,
+          hub_bindings: [],
+          running_calls: 0,
+          running_turns: 0,
+          coverage: "complete",
+          turns: [{ id: "turn", root_turn_id: "turn", status: "completed" }],
+          calls: [
+            {
+              id: "call",
+              turn_id: "turn",
+              root_turn_id: "turn",
+              source: "self_configured",
+              provider_id: "own",
+              model: "fixture",
+              status: "completed",
+              usage: { total_tokens: "128" },
+            },
+          ],
+        },
+      },
+    };
+    const { container } = render(
+      provider(<HostResponseCard id="usage-response" data={data} isLast />),
+    );
+    expect(
+      screen.getByRole("button", { name: /conversationUsage.turn.*128 Token/ }),
+    ).toBeInTheDocument();
+    expect(container.textContent).toMatch(/128 Token[\s\S]*usage-response/);
+  });
+
+  it("shows late stream usage even when the SDK replaces card data, without crossing responses", () => {
+    const data = {
+      id: "live-response",
+      status: AgentScopeRuntimeRunStatus.Completed,
+      output: [],
+    };
+    const view = render(
+      provider(<HostResponseCard id="live-message" data={data} isLast />),
+    );
+    expect(
+      screen.queryByRole("button", { name: /conversationUsage.turn/ }),
+    ).not.toBeInTheDocument();
+    act(() =>
+      useTurnUsageStore.getState().setSnapshot({
+        response_id: "live-response",
+        context_usage: null,
+        usage: {
+          accounting: {
+            schema_version: 2,
+            conversation_key: "live-conversation",
+            turn_id: "turn",
+            hub_calls: 0,
+            hub_bindings: [],
+            running_calls: 0,
+            running_turns: 0,
+            coverage: "complete",
+            turns: [{ id: "turn", root_turn_id: "turn", status: "completed" }],
+            calls: [
+              {
+                id: "call",
+                turn_id: "turn",
+                root_turn_id: "turn",
+                source: "self_configured",
+                provider_id: "own",
+                model: "fixture",
+                status: "completed",
+                usage: { total_tokens: "128" },
+              },
+            ],
+          },
+        },
+      }),
+    );
+    expect(
+      screen.getByRole("button", { name: /conversationUsage.turn.*128 Token/ }),
+    ).toBeInTheDocument();
+    act(() => useTurnUsageStore.getState().setSnapshot(null));
+    expect(
+      screen.getByRole("button", { name: /conversationUsage.turn.*128 Token/ }),
+    ).toBeInTheDocument();
+    view.rerender(
+      provider(
+        <HostResponseCard
+          id="other-message"
+          data={{ ...data, id: "other-response" }}
+          isLast
+        />,
+      ),
+    );
+    expect(
+      screen.queryByRole("button", { name: /conversationUsage.turn/ }),
+    ).not.toBeInTheDocument();
+  });
 
   it("delegates response actions without injecting regenerate", async () => {
     setAssistantMessageDisplayPreference("expanded");

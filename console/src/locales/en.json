@@ -6210,5 +6210,26 @@
     "stale": "Showing the last known balance",
     "noCharge": "No charge",
     "settled": "Settled"
+  },
+  "conversationUsage": {
+    "turn": "This reply",
+    "session": "Conversation total",
+    "model": "Model",
+    "status": "Status",
+    "pending": "Settling credits",
+    "unknown": "Usage unavailable",
+    "unavailable": "Credits pending verification",
+    "selfConfigured": "Own model",
+    "noCalls": "No model usage",
+    "partial": "Incomplete usage",
+    "stale": "Not updated",
+    "running": "Running",
+    "conservative": "Includes reserved charges",
+    "child": "Included in parent conversation",
+    "conversationReference": "Conversation reference",
+    "turnReference": "Turn reference",
+    "historical": "Historical usage",
+    "unclassified": "Source unclassified; credits not linked",
+    "estimated": "Estimated"
   }
 }

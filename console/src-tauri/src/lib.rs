@@ -76,6 +76,7 @@ pub fn run() {
             external_link::open_workspace_html,
             hub_connection::hub_connect,
             hub_connection::hub_status,
+            hub_connection::hub_conversation_usage,
             hub_connection::hub_disconnect,
             hub_connection::hub_register_mobile_entry,
             hub_connection::hub_unregister_mobile_entry,
