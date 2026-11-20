@@ -38,7 +38,7 @@ from .model_resolution import resolve_model_info
 from .model_ranking import Recommendation, recommend
 from .model_metadata import provider_catalog_models
 from .adapters.cache_policy import cache_request
-from .adapters.request_context import session_header
+from .adapters.request_context import session_header, usage_headers
 from .adapters.wire_protocol import protocol_url
 
 if TYPE_CHECKING:
@@ -349,6 +349,7 @@ class Provider(ProviderInfo, ABC):  # pylint: disable=too-many-public-methods
     session_header_name: ClassVar[str | None] = None
     _resolved_pool: list[ModelInfo] | None = PrivateAttr(default=None)
     _billing_blocks: set[str] = PrivateAttr(default_factory=set)
+    _usage_hub_identity: dict | None = PrivateAttr(default=None)
     _request_session: str = PrivateAttr(default_factory=lambda: uuid4().hex)
 
     def configuration_snapshot(self) -> Provider:
@@ -430,8 +431,14 @@ class Provider(ProviderInfo, ABC):  # pylint: disable=too-many-public-methods
             headers[self.session_header_name] = session_header(
                 self._request_session,
             )
+            if self.session_header_name.lower() == "x-qwenpaw-session":
+                headers.update(usage_headers())
             headers.setdefault(f"User-Agent", f"QwenPaw")
             result[f"extra_headers"] = headers
+        if self._usage_hub_identity:
+            headers = dict(result.get("extra_headers") or {})
+            headers.update(usage_headers())
+            result["extra_headers"] = headers
         return result
 
     @abstractmethod

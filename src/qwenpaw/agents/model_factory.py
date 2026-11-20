@@ -95,6 +95,13 @@ def _create_provider_model(provider, model_id):
     if observer is not None:
         observer.before_create(provider)
     model = provider.get_chat_model_instance(model_id)
+    from ..providers.hub_managed import usage_identity_for_provider
+
+    identity = usage_identity_for_provider(provider)
+    if identity:
+        provider._usage_hub_identity = identity
+        model._qwenpaw_usage_identity = identity
+        model._qwenpaw_hub_routed = True
     if observer is not None:
         observer.capture(model)
     return model

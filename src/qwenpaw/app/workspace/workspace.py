@@ -454,6 +454,17 @@ class Workspace:  # pylint: disable=too-many-public-methods
         config = load_agent_config(self.agent_id)
         backend = config.backend
         if backend != "qwenpaw":
+            usage_scope = (getattr(request, "request_context", None) or {}).get("usage_scope")
+            if isinstance(usage_scope, dict) and usage_scope.get("turn_id"):
+                from ...token_usage.conversation_store import usage_store
+                from ...utils.io_utils import run_sync_io
+
+                try:
+                    await run_sync_io(
+                        usage_store().set_backend, usage_scope["turn_id"], backend,
+                    )
+                except Exception:
+                    logger.warning("Backend usage attribution unavailable", exc_info=True)
             request_context = dict(
                 getattr(request, "request_context", None) or {},
             )

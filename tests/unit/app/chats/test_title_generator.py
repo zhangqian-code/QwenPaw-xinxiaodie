@@ -10,6 +10,72 @@ import pytest
 from qwenpaw.app.chats import title_generator
 
 
+@pytest.mark.parametrize("outcome", ["completed", "failed", "cancelled"])
+async def test_background_title_is_attributed_and_closes_after_parent(
+    tmp_path,
+    monkeypatch,
+    outcome,
+):
+    import asyncio
+    from qwenpaw.token_usage.conversation_store import ConversationUsageStore
+    from qwenpaw.token_usage import conversation_store
+    from qwenpaw.providers.adapters.request_context import current_usage_scope
+    from qwenpaw.app.agent_context import get_current_session_id
+
+    store = ConversationUsageStore(tmp_path / "usage.db")
+    monkeypatch.setattr(conversation_store, "usage_store", lambda: store)
+    parent = store.begin_turn("a", "session", "u", "console", "submission")
+    store.finish_turn(parent["turn_id"], "completed")
+    started = asyncio.Event()
+    release = asyncio.Event()
+
+    async def generate(*args, **kwargs):
+        assert get_current_session_id() == ""
+        scope = current_usage_scope()
+        assert scope["root_turn_id"] == parent["turn_id"]
+        assert scope["turn_id"] != parent["turn_id"]
+        started.set()
+        await release.wait()
+        if outcome == "failed":
+            raise RuntimeError("fixture")
+        call = store.begin_call(scope, "own", "fixture")
+        store.finish_call(call["call_id"], {"total_tokens": 128}, "completed")
+
+    monkeypatch.setattr(title_generator, "generate_and_update_title", generate)
+    task = asyncio.create_task(
+        title_generator.generate_and_update_title_with_usage(
+            SimpleNamespace(agent_id="a", workspace_dir=tmp_path),
+            "chat",
+            "hello",
+            "hello",
+            request={
+                "sender_id": "u",
+                "channel_id": "console",
+                "meta": {
+                    "session_id": "session",
+                    "request_context": {"usage_submission_id": "submission"},
+                },
+            },
+        )
+    )
+    await asyncio.wait_for(started.wait(), 5)
+    assert store.summary("a", "session", "u", "console")["running_turns"] == 1
+    if outcome == "cancelled":
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    else:
+        release.set()
+        await task
+    result = store.summary("a", "session", "u", "console")
+    assert len(result["turns"]) == 2
+    assert result["running_turns"] == 0
+    child = next(t for t in result["turns"] if t["id"] != parent["turn_id"])
+    assert child["status"] == outcome
+    if outcome == "completed":
+        assert result["calls"][0]["usage"]["total_tokens"] == "128"
+
+
 class _ChatManager:
     def __init__(self) -> None:
         self.updated_title: str | None = None
@@ -329,9 +395,7 @@ async def test_title_and_execution_resolve_the_same_conversation_settings(
         request=native,
     )
 
-    expected = (
-        override if model_override else selected if spawned else child_slot
-    )
+    expected = override if model_override else selected if spawned else child_slot
     title_config = factory.await_args.kwargs["agent_config"]
     assert title_config.active_model == execution.active_model == expected
     assert (

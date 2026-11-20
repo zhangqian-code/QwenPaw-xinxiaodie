@@ -427,6 +427,8 @@ class ConsoleChannel(BaseChannel):
                     exc_info=True,
                 )
 
+        await self._start_conversation_usage(request, session_id)
+        usage_status = "completed"
         try:
             send_meta = getattr(request, "channel_meta", None) or {}
             send_meta.setdefault("bot_prefix", self.bot_prefix)
@@ -516,6 +518,11 @@ class ConsoleChannel(BaseChannel):
 
             err_msg = self._get_response_error_message(last_response)
             if err_msg:
+                usage_status = "failed"
+                for sse in await self._commit_turn_usage(
+                    request, session_id, usage_status=usage_status,
+                ):
+                    yield sse
                 self._clear_session_turn_usage(session_id)
                 self._print_error(err_msg)
             else:
@@ -555,9 +562,15 @@ class ConsoleChannel(BaseChannel):
                 )
 
         except asyncio.CancelledError:
+            usage_status = "cancelled"
             self._clear_session_turn_usage(session_id)
             raise
         except ModelQuotaExceededException as e:
+            usage_status = "failed"
+            for sse in await self._commit_turn_usage(
+                request, session_id, usage_status=usage_status,
+            ):
+                yield sse
             self._clear_session_turn_usage(session_id)
             logger.warning("rate limit hit: %s", e)
             alternatives = self._get_free_model_alternatives()
@@ -571,11 +584,17 @@ class ConsoleChannel(BaseChannel):
             yield f"data: {rl_event}\n\n"
             self._print_error(str(e).strip())
         except Exception as e:
+            usage_status = "failed"
+            for sse in await self._commit_turn_usage(
+                request, session_id, usage_status=usage_status,
+            ):
+                yield sse
             self._clear_session_turn_usage(session_id)
             logger.exception("console process/reply failed")
             err_msg = str(e).strip() or "An error occurred while processing."
             self._print_error(err_msg)
         finally:
+            await self._finish_conversation_usage(request, usage_status)
             try:
                 await self._on_response_cycle_end(session_id)
             except Exception:  # pylint: disable=broad-except

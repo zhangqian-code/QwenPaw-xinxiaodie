@@ -43,7 +43,9 @@ from ...utils.logging import LOG_FILE_PATH, sanitize_log_value
 from ..agent_context import get_agent_for_request
 from ..approvals.display import approval_display_fields
 from ..chats.models import ChatUpdate
-from ..chats.title_generator import generate_and_update_title
+from ..chats.title_generator import (
+    generate_and_update_title_with_usage as generate_and_update_title,
+)
 from ..notification_store import snapshot as notification_snapshot
 from ..utils import check_upload_size
 
@@ -490,6 +492,11 @@ async def post_console_chat(
             # history. Returning a JSON null here left the chat blank.
             return _empty_sse_response()
     else:
+        # The main executor and its background title task share one durable
+        # submission even when an older client does not send its own key.
+        usage_context = dict(native_payload["meta"].get("request_context") or {})
+        usage_context.setdefault("usage_submission_id", uuid.uuid4().hex)
+        native_payload["meta"]["request_context"] = usage_context
         # The web UI allocates a Chat UUID before its first message. Give
         # that explicit placeholder the same first-turn naming behavior as
         # get_or_create_chat, without overwriting a user's renamed Chat.

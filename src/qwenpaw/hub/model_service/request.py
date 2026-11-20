@@ -19,13 +19,14 @@ logger = logging.getLogger(__name__)
 class GatewayRequest:
     """Keep reservation ownership even when its caller is cancelled."""
 
-    def __init__(self, budgets, catalog):
+    def __init__(self, budgets, catalog, attribution=None):
         self.budgets = budgets
         self.catalog = catalog
         self.stack = AsyncExitStack()
         self.reservation = None
         self.upstream_key = None
         self._closing = None
+        self.attribution = attribution or {}
 
     @property
     def request_id(self):
@@ -45,13 +46,16 @@ class GatewayRequest:
 
     async def _reserve(self, identity, model_id, limit, admin_test):
         try:
+            options = {"admin_test": admin_test}
+            if self.attribution:
+                options["attribution"] = self.attribution
             self.reservation = await run_sync_io(
                 self.budgets.reserve,
                 identity,
                 model_id,
                 self.catalog,
                 limit,
-                admin_test=admin_test,
+                **options,
             )
         except BudgetExceededError as exc:
             raise HTTPException(403, "hub_budget_exceeded") from exc

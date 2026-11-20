@@ -421,6 +421,7 @@ class ModelCatalog:
                 )
         return {
             "revision": policy["revision"],
+            "usage_identity": self.store.usage_identity(user_id),
             "models": items,
             "default_model_id": (
                 policy["default_model_id"]

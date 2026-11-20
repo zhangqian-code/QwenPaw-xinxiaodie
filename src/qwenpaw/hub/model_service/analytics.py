@@ -83,6 +83,8 @@ def usage_requests(
     user_id=None,
     model_id=None,
     status=None,
+    conversation_key=None,
+    turn_id=None,
 ):
     """Read one keyset page of immutable accounting details."""
     with store.connect() as db:
@@ -94,6 +96,8 @@ def usage_requests(
             ("user_id", user_id),
             ("model_id", model_id),
             ("status", status),
+            ("root_conversation_key", conversation_key),
+            ("root_turn_id", turn_id),
         ):
             if value is not None:
                 clauses.append(f"{name} = ?")
@@ -113,7 +117,8 @@ def usage_requests(
         predicate = " AND ".join(clauses)
         rows = db.execute(
             "SELECT id, user_id, model_id, runtime_id, status, created_at, "
-            "period, actual, credit_rate, "
+            "period, actual, credit_rate, conversation_key, turn_id, "
+            "root_conversation_key, root_turn_id, "
             "COALESCE(reserved_credit_micros, reserved) AS reserved_credit, "
             "COALESCE(charged_credit_micros, charged) AS charged_credit "
             f"FROM hub_model_requests WHERE {predicate} "
@@ -125,6 +130,10 @@ def usage_requests(
         "rows": [
             {
                 "request_id": row["id"],
+                "conversation_key": row["conversation_key"],
+                "turn_id": row["turn_id"],
+                "root_conversation_key": row["root_conversation_key"],
+                "root_turn_id": row["root_turn_id"],
                 "user_id": row["user_id"],
                 "model_id": row["model_id"],
                 "status": row["status"],

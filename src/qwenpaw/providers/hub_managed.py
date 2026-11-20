@@ -7,6 +7,7 @@ import os
 from typing import ClassVar
 
 import httpx
+from pydantic import PrivateAttr
 
 from ..config.config import ModelSlotConfig
 from ..exceptions import ProviderError
@@ -40,10 +41,43 @@ def directory() -> dict:
         ) from exc
 
 
+def usage_identity_for_provider(provider):
+    """Recognize a custom provider only through the gateway's capability API."""
+    known = getattr(provider, "_usage_identity", None)
+    if isinstance(known, dict) and known.get("usage_schema_version") == 2:
+        return known
+    if getattr(provider, "id", None) == PROVIDER_ID:
+        return None
+    suffix = "/api/hub/model-runtime/v1"
+    endpoint = str(getattr(provider, "base_url", "") or "").rstrip("/")
+    if not endpoint.endswith(suffix):
+        return None
+    try:
+        with httpx.Client(timeout=3, trust_env=False) as client:
+            response = client.get(
+                endpoint[:-len(suffix)] + "/api/hub/model-runtime/catalog",
+                headers={"Authorization": "Bearer " + provider.api_key},
+            )
+            response.raise_for_status()
+            identity = response.json().get("usage_identity")
+        if (
+            isinstance(identity, dict)
+            and identity.get("usage_schema_version") == 2
+            and identity.get("hub_id")
+            and identity.get("user_id")
+        ):
+            return identity
+    except Exception:
+        # A normal third-party endpoint has no obligation to implement this API.
+        return None
+    return None
+
+
 class ManagedProvider(OpenAIProvider):
     """Use the existing OpenAI adapter while exporting only safe metadata."""
 
     session_header_name: ClassVar[str] = f"x-qwenpaw-session"
+    _usage_identity: dict | None = PrivateAttr(default=None)
 
     def thinking_control(self, model_id: str):
         """Hub cards describe the upstream, independent of our chat bridge."""
@@ -86,6 +120,7 @@ class ManagedProvider(OpenAIProvider):
         if not self.has_model(model_id):
             raise ProviderError(message="Organization model unavailable")
         model = super().get_chat_model_instance(model_id)
+        model._qwenpaw_usage_identity = getattr(self, "_usage_identity", None)
         model.max_retries = 0
         model.client.max_retries = 0
         return model
@@ -116,7 +151,7 @@ def managed_provider(catalog=None) -> ManagedProvider:
     """Construct an in-memory provider from safe model metadata."""
     catalog = catalog or directory()
     endpoint = os.environ["QWENPAW_HUB_MODEL_URL"]
-    return ManagedProvider(
+    provider = ManagedProvider(
         id=PROVIDER_ID,
         name="Hub",
         base_url=f"{endpoint}/api/hub/model-runtime/v1",
@@ -147,6 +182,8 @@ def managed_provider(catalog=None) -> ManagedProvider:
             for m in catalog["models"]
         ],
     )
+    provider._usage_identity = catalog.get("usage_identity")
+    return provider
 
 
 def managed_slot(selected=None, *, explicit=False, catalog=None):

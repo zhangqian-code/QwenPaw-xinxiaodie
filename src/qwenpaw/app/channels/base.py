@@ -918,6 +918,8 @@ class BaseChannel(ABC):
 
         await self._before_consume_process(request)
 
+        await self._start_conversation_usage(request, session_id)
+        usage_status = "completed"
         last_response = None
         process_iterator = None
         flush_cleanup_attempted = False
@@ -1001,6 +1003,11 @@ class BaseChannel(ABC):
 
             err_msg = self._get_response_error_message(last_response)
             if err_msg:
+                usage_status = "failed"
+                for sse in await self._commit_turn_usage(
+                    request, session_id, usage_status="failed",
+                ):
+                    yield sse
                 self._clear_session_turn_usage(session_id)
                 flush_cleanup_attempted = True
                 await self._stop_stream_flushes(send_meta)
@@ -1028,6 +1035,7 @@ class BaseChannel(ABC):
                 await self._on_reply_sent(self.channel, *args)
 
         except asyncio.CancelledError:
+            usage_status = "cancelled"
             raw_session = getattr(request, "session_id", "")
             logger.info(
                 "channel task cancelled: session="
@@ -1037,6 +1045,7 @@ class BaseChannel(ABC):
             raise
 
         except Exception as e:
+            usage_status = "failed"
             logger.exception(
                 f"channel _stream_with_tracker failed: {e}, "
                 f"session={getattr(request, 'session_id', 'N/A')[:30]}, "
@@ -1070,6 +1079,7 @@ class BaseChannel(ABC):
                     # Stop/replacement must retry these still-owned tasks.
                     logger.warning("streaming flush cleanup pending")
                 finally:
+                    await self._finish_conversation_usage(request, usage_status)
                     await self._finish_response_cycle(session_id)
 
     @staticmethod
@@ -1586,6 +1596,8 @@ class BaseChannel(ABC):
         last_response = None
         session_id = getattr(request, "session_id", "") or ""
         self._clear_session_turn_usage(session_id)
+        await self._start_conversation_usage(request, session_id)
+        usage_status = "completed"
         try:
             async for event in self._process(request):
                 obj = getattr(event, "object", None)
@@ -1615,6 +1627,10 @@ class BaseChannel(ABC):
                     await self.on_event_response(request, event)
             err_msg = self._get_response_error_message(last_response)
             if err_msg:
+                usage_status = "failed"
+                await self._commit_turn_usage(
+                    request, session_id, emit_sse=False, usage_status="failed",
+                )
                 self._clear_session_turn_usage(session_id)
                 await self._on_consume_error(
                     request,
@@ -1636,6 +1652,7 @@ class BaseChannel(ABC):
                 args = self.get_on_reply_sent_args(request, to_handle)
                 await self._on_reply_sent(self.channel, *args)
         except asyncio.CancelledError:
+            usage_status = "cancelled"
             logger.info(
                 "channel task cancelled: session=%s",
                 getattr(request, "session_id", "")[:30],
@@ -1643,6 +1660,7 @@ class BaseChannel(ABC):
             self._clear_session_turn_usage(session_id)
             raise
         except Exception:
+            usage_status = "failed"
             logger.exception("channel consume_one failed")
             self._clear_session_turn_usage(session_id)
             await self._on_consume_error(
@@ -1651,6 +1669,7 @@ class BaseChannel(ABC):
                 "An error occurred while processing your request.",
             )
         finally:
+            await self._finish_conversation_usage(request, usage_status)
             await self._finish_response_cycle(session_id)
 
     def _get_response_error_message(self, last_response: Any) -> Optional[str]:
@@ -2021,6 +2040,42 @@ class BaseChannel(ABC):
                 exc_info=True,
             )
 
+    async def _start_conversation_usage(self, request, session_id):
+        workspace = getattr(self, "_workspace", None)
+        if not session_id or not getattr(workspace, "workspace_dir", None):
+            return
+        from ...token_usage.conversation_store import usage_store
+        from ...providers.adapters.request_context import current_usage_scope
+        from ...utils.io_utils import run_sync_io
+
+        context = dict(getattr(request, "request_context", None) or {})
+        try:
+            scope = await run_sync_io(
+                usage_store().begin_turn,
+                workspace.agent_id, session_id,
+                getattr(request, "user_id", "") or "",
+                getattr(request, "channel", "") or self.channel,
+                context.get("usage_submission_id"),
+                context.get("usage_parent") or current_usage_scope(),
+            )
+            request.request_context = {**context, "usage_scope": scope}
+        except Exception:
+            logger.warning("Conversation attribution unavailable", exc_info=True)
+
+    async def _finish_conversation_usage(self, request, status):
+        scope = (getattr(request, "request_context", None) or {}).get("usage_scope")
+        if not scope:
+            return
+        from ...token_usage.conversation_store import usage_store
+        from ...utils.io_utils import run_async_to_completion, run_sync_io
+
+        try:
+            await run_async_to_completion(run_sync_io(
+                usage_store().finish_turn, scope["turn_id"], status,
+            ))
+        except Exception:
+            logger.warning("Conversation completion unavailable", exc_info=True)
+
     @staticmethod
     def _clear_session_turn_usage(session_id: str) -> None:
         """Drop any staged per-session usage (turn start / cancel / error)."""
@@ -2037,6 +2092,7 @@ class BaseChannel(ABC):
         session_id: str,
         *,
         emit_sse: bool = True,
+        usage_status: str = "completed",
     ) -> List[str]:
         """Resolve, persist, and optionally emit a ``turn_usage`` SSE."""
         if not session_id:
@@ -2069,6 +2125,17 @@ class BaseChannel(ABC):
                 user_id=user_id,
                 channel=channel,
             )
+            scope = (getattr(request, "request_context", None) or {}).get("usage_scope")
+            if scope:
+                from ...token_usage.conversation_store import usage_store
+                from ...utils.io_utils import run_sync_io
+
+                await self._finish_conversation_usage(request, usage_status)
+                accounting = await run_sync_io(
+                    usage_store().summary, agent_id, session_id, user_id, channel,
+                    scope["turn_id"],
+                )
+                turn = {**(turn or {}), "accounting": accounting}
             if turn is None and ctx is None:
                 return []
             self._on_turn_usage_ready(turn, ctx)

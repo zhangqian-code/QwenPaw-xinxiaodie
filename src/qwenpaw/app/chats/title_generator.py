@@ -49,8 +49,7 @@ TITLE_PROMPT = (
 
 MAX_INPUT_CHARS = 500
 _LEADING_REASONING_BLOCK_RE = re.compile(
-    r"\A\s*<(?P<tag>think(?:ing)?|analysis|reasoning)\b[^>]*>"
-    + r".*?</(?P=tag)\s*>",
+    r"\A\s*<(?P<tag>think(?:ing)?|analysis|reasoning)\b[^>]*>" + r".*?</(?P=tag)\s*>",
     flags=re.IGNORECASE | re.DOTALL,
 )
 _LEADING_REASONING_TAG_RE = re.compile(
@@ -74,6 +73,95 @@ def _clean_title(raw: str) -> str:
 
 
 # pylint: disable-next=too-many-return-statements
+async def generate_and_update_title_with_usage(
+    workspace,
+    chat_id,
+    user_message,
+    placeholder_name,
+    *,
+    request=None,
+):
+    """Attribute asynchronous title calls to the first conversation turn."""
+    from ...token_usage.conversation_store import usage_store
+    from ...providers.adapters.request_context import model_session
+    from ...utils.io_utils import run_async_to_completion
+    from ..agent_context import (
+        peek_current_agent_id,
+        scoped_session_id,
+        set_current_agent_id,
+    )
+
+    scope = None
+    previous_agent = peek_current_agent_id()
+    set_current_agent_id(workspace.agent_id)
+    try:
+        meta = request.get("meta", {}) if isinstance(request, dict) else {}
+        context = meta.get("request_context") or {}
+        if (
+            getattr(workspace, "workspace_dir", None)
+            and meta.get("session_id")
+            and context.get("usage_submission_id")
+        ):
+            try:
+                user = request.get("sender_id") or ""
+                channel = request.get("channel_id") or "console"
+                parent = await run_sync_io(
+                    usage_store().begin_turn,
+                    workspace.agent_id,
+                    meta["session_id"],
+                    user,
+                    channel,
+                    context["usage_submission_id"],
+                    context.get("usage_parent"),
+                )
+                scope = await run_sync_io(
+                    usage_store().begin_turn,
+                    workspace.agent_id,
+                    meta["session_id"],
+                    user,
+                    channel,
+                    "auto-title-" + parent["turn_id"],
+                    parent,
+                )
+            except Exception:
+                logger.warning("Title usage attribution unavailable", exc_info=True)
+        status = "completed"
+        try:
+            # Keep title tokens out of the main reply's legacy context-window
+            # projection; the durable scope still includes them in its bill.
+            with (
+                model_session({"usage_scope": scope}, "auto-title-" + chat_id),
+                scoped_session_id(""),
+            ):
+                await generate_and_update_title(
+                    workspace,
+                    chat_id,
+                    user_message,
+                    placeholder_name,
+                    request=request,
+                )
+        except asyncio.CancelledError:
+            status = "cancelled"
+            raise
+        except Exception:
+            status = "failed"
+            logger.exception("Title generation failed for chat %s", chat_id)
+        finally:
+            if scope:
+                try:
+                    await run_async_to_completion(
+                        run_sync_io(
+                            usage_store().finish_turn,
+                            scope["turn_id"],
+                            status,
+                        )
+                    )
+                except Exception:
+                    logger.warning("Title usage completion unavailable", exc_info=True)
+    finally:
+        set_current_agent_id(previous_agent)
+
+
 async def generate_and_update_title(
     workspace: "Workspace",
     chat_id: str,
@@ -196,8 +284,7 @@ async def generate_and_update_title(
         )
         if updated is None:
             logger.debug(
-                "Chat %s no longer has placeholder name; "
-                "title update skipped",
+                "Chat %s no longer has placeholder name; title update skipped",
                 chat_id,
             )
             return

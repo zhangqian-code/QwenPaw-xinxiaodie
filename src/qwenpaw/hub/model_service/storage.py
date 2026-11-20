@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import uuid
 from pathlib import Path
 
 from ..database import connect_hub_database, initialize_hub_database
@@ -15,9 +16,20 @@ _CREDIT_COLUMNS = {
     "charged_credit_micros": "INTEGER CHECK(charged_credit_micros >= 0)",
 }
 
+_ATTRIBUTION_COLUMNS = {
+    name: "TEXT" for name in (
+        "conversation_key", "turn_id", "root_conversation_key",
+        "root_turn_id", "call_id",
+        "model_name",
+    )
+}
+
 
 _CREDIT_DDL = ", ".join(
     f"{key} {value}" for key, value in _CREDIT_COLUMNS.items()
+)
+_ATTRIBUTION_DDL = ", ".join(
+    f"{key} {value}" for key, value in _ATTRIBUTION_COLUMNS.items()
 )
 
 
@@ -81,7 +93,8 @@ CREATE TABLE IF NOT EXISTS hub_model_requests (
     error TEXT,
     created_at TEXT NOT NULL,
     completed_at TEXT,
-    {_CREDIT_DDL}
+    {_CREDIT_DDL},
+    {_ATTRIBUTION_DDL}
 );
 CREATE INDEX IF NOT EXISTS idx_model_requests_period_user
 ON hub_model_requests(period, user_id, status);
@@ -116,12 +129,23 @@ class GovernanceStore:
                 row["name"]
                 for row in db.execute("PRAGMA table_info(hub_model_requests)")
             }
-            for column, definition in _CREDIT_COLUMNS.items():
+            for column, definition in {
+                **_CREDIT_COLUMNS, **_ATTRIBUTION_COLUMNS,
+            }.items():
                 if column not in existing:
                     db.execute(
                         f"ALTER TABLE hub_model_requests ADD COLUMN {column} "
                         f"{definition}",
                     )
+            db.execute(
+                "CREATE INDEX IF NOT EXISTS idx_model_requests_conversation "
+                "ON hub_model_requests(user_id, root_conversation_key, root_turn_id)"
+            )
+            db.execute(
+                "INSERT OR IGNORE INTO hub_settings(key, value_json, updated_at) "
+                "VALUES('usage_hub_id', ?, datetime('now'))",
+                (json.dumps(uuid.uuid4().hex),),
+            )
             db.execute(
                 "INSERT OR IGNORE INTO hub_governance_settings "
                 "VALUES (1, ?, 1)",
@@ -131,6 +155,15 @@ class GovernanceStore:
     def connect(self):
         """Open a short-lived connection with common Hub settings."""
         return connect_hub_database(self.database_path)
+
+    def usage_identity(self, user_id, db=None):
+        if db is None:
+            with self.connect() as connection:
+                return self.usage_identity(user_id, connection)
+        hub_id = json.loads(db.execute(
+            "SELECT value_json FROM hub_settings WHERE key='usage_hub_id'",
+        ).fetchone()[0])
+        return {"hub_id": hub_id, "user_id": user_id, "usage_schema_version": 2}
 
     def settings(self, db=None) -> dict:
         """Read one revisioned policy snapshot."""

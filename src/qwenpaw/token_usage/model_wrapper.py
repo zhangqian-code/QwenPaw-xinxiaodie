@@ -2,6 +2,7 @@
 """Model wrapper that records token usage from LLM responses."""
 
 from datetime import date, datetime, timezone
+import logging
 from typing import Any, AsyncGenerator, Literal
 
 from agentscope.model import ChatModelBase
@@ -12,6 +13,14 @@ from ..utils.model_response import safe_attr
 from .buffer import _UsageEvent
 from .counter import record_session_tokens
 from .manager import _usage_agent_id, get_token_usage_manager
+from ..providers.adapters.request_context import (
+    current_usage_scope,
+    usage_call,
+)
+from ..utils.io_utils import run_async_to_completion, run_sync_io
+from .conversation_store import usage_store
+
+logger = logging.getLogger(__name__)
 
 # AgentScope does not expose provider cache semantics through a public
 # capability API. These prefixes therefore depend on its concrete adapter MRO
@@ -110,7 +119,7 @@ class TokenRecordingModelWrapper(ChatModelBase):
         """Keep formatter updates synchronized with the wrapped model."""
         self._model.formatter = value
 
-    def _record_usage(self, usage: ChatUsage | None) -> None:
+    def _record_usage(self, usage: ChatUsage | None) -> dict | None:
         """Enqueue a usage event synchronously — never blocks the caller."""
         if usage is None:
             return
@@ -127,7 +136,7 @@ class TokenRecordingModelWrapper(ChatModelBase):
             0,
         )
         if pt <= 0 and ct <= 0:
-            return
+            return {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
         cache_observed, cache_eligible = _cache_usage_metrics(
             self._model,
             pt,
@@ -188,6 +197,50 @@ class TokenRecordingModelWrapper(ChatModelBase):
             "compact_threshold": self._compact_threshold,
         }
         self._store_usage(usage_data)
+        return usage_data
+
+    async def _begin_usage_call(self):
+        scope = current_usage_scope()
+        if not scope:
+            return None
+        try:
+            return await run_sync_io(
+                usage_store().begin_call, scope, self._provider_id, self.model,
+                getattr(self._model, "_qwenpaw_usage_identity", None),
+                "hub" if getattr(self._model, "_qwenpaw_hub_routed", False) else None,
+            )
+        except Exception:
+            logger.warning("Conversation call attribution unavailable", exc_info=True)
+            return None
+
+    async def _finish_usage_call(self, call, usage, status):
+        recorded = self._record_usage(usage)
+        if recorded:
+            eligible = recorded.get("cache_eligible_input_tokens", 0)
+            if recorded.get("cache_observed") and eligible > recorded.get("prompt_tokens", 0):
+                recorded = {
+                    **recorded,
+                    "prompt_tokens": eligible,
+                    "total_tokens": eligible + recorded["completion_tokens"],
+                }
+        if call:
+            try:
+                await run_async_to_completion(run_sync_io(
+                    usage_store().finish_call, call["call_id"], recorded, status,
+                ))
+            except Exception:
+                logger.warning("Conversation call persistence unavailable", exc_info=True)
+
+    def _failure_status(self, error):
+        response = getattr(error, "response", None)
+        if (
+            (self._provider_id == "hub-managed" or getattr(self._model, "_qwenpaw_hub_routed", False))
+            and getattr(error, "status_code", None) in {401, 403, 422}
+            and response is not None
+            and not response.headers.get("X-Request-ID")
+        ):
+            return "not_admitted"
+        return "failed"
 
     @classmethod
     def peek_usage_for_session(cls, session_id: str) -> dict[str, Any] | None:
@@ -203,6 +256,9 @@ class TokenRecordingModelWrapper(ChatModelBase):
 
         session_id = get_current_session_id()
         if session_id and usage:
+            # Session totals must not mutate the per-call snapshot returned
+            # to durable accounting, including its first stored reference.
+            usage = dict(usage)
             record_session_tokens(session_id, int(usage[f"total_tokens"]))
             previous = TokenRecordingModelWrapper._usage_by_session.get(
                 session_id,
@@ -242,8 +298,14 @@ class TokenRecordingModelWrapper(ChatModelBase):
         *args: Any,
         **kwargs: Any,
     ) -> Any:
-        result = await self._model.generate_structured_output(*args, **kwargs)
-        self._record_usage(safe_attr(result, "usage"))
+        call = await self._begin_usage_call()
+        try:
+            with usage_call(call):
+                result = await self._model.generate_structured_output(*args, **kwargs)
+        except BaseException as error:
+            await self._finish_usage_call(call, None, self._failure_status(error))
+            raise
+        await self._finish_usage_call(call, safe_attr(result, "usage"), "completed")
         return result
 
     async def __call__(
@@ -267,29 +329,60 @@ class TokenRecordingModelWrapper(ChatModelBase):
         if tool_choice == "auto":
             tool_choice = None
 
-        result = await self._model(
-            messages=messages,
-            tools=tools,
-            tool_choice=tool_choice,
-            **kwargs,
-        )
+        call = await self._begin_usage_call()
+        try:
+            with usage_call(call):
+                result = await self._model(
+                    messages=messages,
+                    tools=tools,
+                    tool_choice=tool_choice,
+                    **kwargs,
+                )
+        except BaseException as error:
+            await self._finish_usage_call(call, None, self._failure_status(error))
+            raise
 
         if isinstance(result, AsyncGenerator):
-            return self._wrap_stream(result)
-        self._record_usage(safe_attr(result, "usage"))
+            return self._wrap_stream(result, call)
+        await self._finish_usage_call(call, safe_attr(result, "usage"), "completed")
         return result
 
     async def _wrap_stream(
         self,
         stream: AsyncGenerator[ChatResponse, None],
+        call=None,
     ) -> AsyncGenerator[ChatResponse, None]:
         last_usage: ChatUsage | None = None
+        status = "interrupted"
+        saw_terminal = False
         try:
-            async for chunk in stream:
+            while True:
+                with usage_call(call):
+                    try:
+                        chunk = await anext(stream)
+                    except StopAsyncIteration:
+                        if not saw_terminal:
+                            status = "completed"
+                        break
                 usage = safe_attr(chunk, "usage")
                 if usage is not None:
                     last_usage = usage
+                if safe_attr(chunk, "is_last"):
+                    saw_terminal = True
+                    status = (
+                        "interrupted"
+                        if safe_attr(chunk, "finished_reason") == "interrupted"
+                        else "completed"
+                    )
                 yield chunk
+        except Exception as error:
+            status = self._failure_status(error)
+            raise
         finally:
-            await stream.aclose()
-            self._record_usage(last_usage)
+            try:
+                with usage_call(call):
+                    await stream.aclose()
+            finally:
+                await self._finish_usage_call(
+                    call, last_usage, status,
+                )

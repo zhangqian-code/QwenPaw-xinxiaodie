@@ -11,6 +11,7 @@ from qwenpaw.hub.model_service.storage import (
     SCHEMA,
     GovernanceStore,
     _CREDIT_DDL,
+    _ATTRIBUTION_DDL,
 )
 
 
@@ -19,7 +20,8 @@ def test_migration_preserves_legacy_usage_and_recovers_once(tmp_path):
     initialize_hub_database(path)
     with connect_hub_database(path) as db:
         db.executescript(
-            SCHEMA.replace(f",\n    {_CREDIT_DDL}", ""),
+            SCHEMA.replace(f",\n    {_ATTRIBUTION_DDL}", "")
+            .replace(f",\n    {_CREDIT_DDL}", ""),
         )
         db.execute(
             "INSERT INTO hub_token_budgets VALUES ('organization', 2000000)",

@@ -158,6 +158,7 @@ class TokenBudgetService:
         output_limit,
         *,
         admin_test=False,
+        attribution=None,
     ):
         """Authorize and reserve both budgets in a short transaction."""
         with self.store.connect() as db:
@@ -239,6 +240,20 @@ class TokenBudgetService:
                     rate,
                     reserved_credits,
                 ),
+            )
+            if attribution:
+                from .conversation_usage import ATTRIBUTION_FIELDS
+
+                db.execute(
+                    "UPDATE hub_model_requests SET "
+                    + ", ".join(f"{field}=?" for field in ATTRIBUTION_FIELDS)
+                    + " WHERE id=?",
+                    [attribution.get(field) for field in ATTRIBUTION_FIELDS]
+                    + [request_id],
+                )
+            db.execute(
+                "UPDATE hub_model_requests SET model_name=? WHERE id=?",
+                (model["name"], request_id),
             )
         return request_id, model, connection, cap
 

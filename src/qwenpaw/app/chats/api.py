@@ -745,6 +745,24 @@ async def get_default_thinking(
     return await thinking_view(workspace, model_override=selected)
 
 
+@router.get("/{chat_id}/usage")
+async def get_chat_usage(
+    chat_id: str,
+    mgr: ChatManager = Depends(get_chat_manager),
+    workspace=Depends(get_workspace),
+):
+    """Read durable model usage within the already-authorized workspace."""
+    from ...token_usage.conversation_store import usage_store
+
+    chat = await mgr.get_chat(chat_id)
+    if chat is None:
+        raise HTTPException(404, "Chat not found")
+    return await run_sync_io(
+        usage_store().summary, workspace.agent_id,
+        chat.session_id, chat.user_id, chat.channel,
+    )
+
+
 @router.get(f"/{{chat_id}}/thinking")
 async def get_chat_thinking(
     chat_id: str,

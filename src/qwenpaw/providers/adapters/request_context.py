@@ -7,6 +7,8 @@ from hashlib import sha256
 from typing import Iterator
 
 _SESSION: ContextVar[str | None] = ContextVar(f"model_session", default=None)
+_USAGE: ContextVar[dict | None] = ContextVar("model_usage_scope", default=None)
+_CALL: ContextVar[dict | None] = ContextVar("model_usage_call", default=None)
 
 
 @contextmanager
@@ -17,10 +19,42 @@ def model_session(context: dict, fallback: str) -> Iterator[None]:
     tenant = context.get(f"runtime_id", f"")
     value = sha256(f"{tenant}:{scope}:{session}".encode()).hexdigest()
     token = _SESSION.set(value)
+    usage_token = _USAGE.set(context.get("usage_scope", _USAGE.get()))
     try:
         yield
     finally:
+        _USAGE.reset(usage_token)
         _SESSION.reset(token)
+
+
+def current_usage_scope() -> dict | None:
+    return _CALL.get() or _USAGE.get()
+
+
+@contextmanager
+def usage_call(scope: dict | None):
+    token = _CALL.set(scope)
+    try:
+        yield
+    finally:
+        _CALL.reset(token)
+
+
+def usage_headers() -> dict[str, str]:
+    scope = current_usage_scope() or {}
+    if not isinstance(scope, dict):
+        return {}
+    return {
+        "X-QwenPaw-" + name.replace("_", "-"): str(scope[key])
+        for name, key in (
+            ("Conversation", "conversation_key"),
+            ("Turn", "turn_id"),
+            ("Root-Conversation", "root_conversation_key"),
+            ("Root-Turn", "root_turn_id"),
+            ("Call", "call_id"),
+        )
+        if scope.get(key)
+    }
 
 
 def session_header(fallback: str) -> str:

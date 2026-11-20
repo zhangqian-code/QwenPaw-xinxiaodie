@@ -248,9 +248,10 @@ class ModelGateway:
         *,
         admin_test=False,
         session_id=None,
+        attribution=None,
     ):
         """Reserve once and transfer resource ownership to the response."""
-        attempt = GatewayRequest(self.budgets, self.catalog)
+        attempt = GatewayRequest(self.budgets, self.catalog, attribution)
         try:
             _, model, connection, cap = await attempt.reserve(
                 identity,

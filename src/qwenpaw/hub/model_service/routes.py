@@ -13,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from ..api_models import PasswordChangeBody
 from .analytics import usage_details, usage_requests
+from .conversation_usage import conversation_usage, read_attribution
 from .provider_setup import discover_models, provider_presets, preview_model
 from .api_models import (
     BudgetBody,
@@ -295,6 +296,8 @@ def governance_router(
         cursor: str | None = Query(default=None, max_length=128),
         user_id: str | None = Query(default=None, max_length=128),
         model_id: str | None = Query(default=None, max_length=128),
+        conversation_key: str | None = Query(default=None, pattern=r"^[A-Za-z0-9_-]{1,128}$"),
+        turn_id: str | None = Query(default=None, pattern=r"^[A-Za-z0-9_-]{1,128}$"),
         status: (
             Literal[
                 "reserved", "dispatched", "settled", "released", "conservative"
@@ -313,6 +316,8 @@ def governance_router(
                 user_id=user_id,
                 model_id=model_id,
                 status=status,
+                conversation_key=conversation_key,
+                turn_id=turn_id,
             )
         except (ValueError, OverflowError) as exc:
             raise HTTPException(422, str(exc)) from exc
@@ -328,6 +333,20 @@ def governance_router(
         organization = result.pop("organization")
         result["organization_blocked"] = organization["remaining"] == 0
         return result
+
+    @router.get("/me/usage/conversations")
+    @router.get("/me/usage/turns")
+    def member_conversation_usage(
+        conversation_key: str = Query(pattern=r"^[A-Za-z0-9_-]{1,128}$"),
+        turn_id: str | None = Query(
+            default=None, pattern=r"^[A-Za-z0-9_-]{1,128}$",
+        ),
+        user=Depends(require_user),
+        include_children: bool = True,
+    ):
+        return conversation_usage(
+            store, user.user_id, conversation_key, turn_id, include_children,
+        )
 
     return router
 
@@ -372,6 +391,10 @@ def runtime_model_router(catalog, gateway):
         session_id = request.headers.get(f"x-qwenpaw-session")
         if session_id and len(session_id) > 256:
             raise HTTPException(422, f"Session ID is too long")
-        return await gateway.call(identity, body, session_id=session_id)
+        attribution = read_attribution(request.headers)
+        options = {"session_id": session_id}
+        if attribution:
+            options["attribution"] = attribution
+        return await gateway.call(identity, body, **options)
 
     return router
