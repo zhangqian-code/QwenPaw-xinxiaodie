@@ -5386,5 +5386,34 @@
       "stopFailed": "Falha ao parar o gateway",
       "pairFailed": "Falha ao criar a sessão de pareamento"
     }
+  },
+  "hubCredits": {
+    "unit": "créditos",
+    "limit": "Limite mensal",
+    "charged": "Usado",
+    "reserved": "Reservado",
+    "remaining": "Disponível",
+    "multiplier": "Multiplicador de créditos",
+    "monthlyLimit": "Créditos mensais",
+    "organizationMonthly": "Créditos mensais da organização",
+    "enableMultipliers": "Aplicar multiplicadores do modelo",
+    "effectiveMultiplier": "{{effective}}× ativo ({{configured}}× configurado)",
+    "invalidMultiplier": "Informe um multiplicador de 0,01 a 1000, com até duas casas decimais",
+    "monthlyRemaining": "Restam {{amount}} neste mês",
+    "unlimited": "A cota pessoal é ilimitada",
+    "resets": "Renova em {{date}}",
+    "organizationBlocked": "A organização não tem créditos disponíveis suficientes.",
+    "memberBlocked": "Seus créditos disponíveis acabaram.",
+    "invalidUsage": "O saldo retornado pelo Hub é inválido. Atualize para tentar novamente.",
+    "consumption": "Consumo de créditos",
+    "ledger": "Cobrança por solicitação",
+    "rawTokens": "Tokens brutos",
+    "conservative": "Cobrado da reserva",
+    "adminTest": "Teste de modelo pelo administrador",
+    "loadMore": "Carregar mais",
+    "chargeStatus": "Estado da cobrança",
+    "stale": "Mostrando o último saldo conhecido",
+    "noCharge": "Sem cobrança",
+    "settled": "Liquidado"
   }
 }

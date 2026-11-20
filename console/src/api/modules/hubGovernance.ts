@@ -21,6 +21,7 @@ export async function governanceRequest<T>(
 }
 
 export interface ModelPolicy {
+  credit_multipliers_enabled?: boolean;
   gateway_timeout_seconds: number;
   default_model_id: string | null;
   member_token_limit: number | null;
@@ -54,6 +55,8 @@ export interface ModelConnection {
   revision: number;
 }
 export interface ManagedModel {
+  credit_multiplier?: string;
+  effective_credit_multiplier?: string;
   template_id?: string | null;
   supports_audio?: boolean | null;
   supports_video?: boolean | null;
@@ -75,7 +78,15 @@ export interface ManagedModel {
   concurrency: number;
   revision: number;
 }
+export interface CreditBalance {
+  limit: string | null;
+  charged: string;
+  reserved: string;
+  remaining: string | null;
+  conservative: string;
+}
 export interface BudgetUsage {
+  credits?: CreditBalance;
   subject: string;
   period: string;
   token_limit: number | null;
@@ -87,8 +98,9 @@ export interface BudgetUsage {
   requests: number;
 }
 export interface UsageReport {
+  default_member_credits?: string | null;
   timezone: string;
-  daily: { date: string; tokens: number }[];
+  daily: { date: string; tokens: number; credits?: { charged: string } }[];
   organization: BudgetUsage;
   members: (BudgetUsage & {
     user_id: string;
@@ -127,6 +139,7 @@ export interface MemberModelCatalog {
 }
 
 export interface UsageDetailRow {
+  credits?: Pick<CreditBalance, "charged" | "reserved" | "conservative">;
   date: string;
   user_id: string;
   username: string;
@@ -140,6 +153,26 @@ export interface UsageDetailRow {
   failures: number;
 }
 export interface UsageDetails {
+  credit_accounting?: boolean;
   timezone: string;
   rows: UsageDetailRow[];
+}
+
+export interface CreditRequestRow {
+  request_id: string;
+  user_id: string;
+  model_id: string;
+  status: string;
+  created_at: string;
+  period: string;
+  actual_tokens: string | null;
+  credit_multiplier: string;
+  reserved_credits: string;
+  charged_credits: string;
+  admin_test: boolean;
+}
+
+export interface CreditRequestPage {
+  rows: CreditRequestRow[];
+  next_cursor: string | null;
 }

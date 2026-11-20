@@ -6,12 +6,13 @@ from __future__ import annotations
 import asyncio
 import json
 from datetime import date
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from starlette.concurrency import run_in_threadpool
 
 from ..api_models import PasswordChangeBody
-from .analytics import usage_details
+from .analytics import usage_details, usage_requests
 from .provider_setup import discover_models, provider_presets, preview_model
 from .api_models import (
     BudgetBody,
@@ -32,6 +33,7 @@ def governance_router(
     require_user,
     require_admin,
     audit,
+    operations,
 ):
     """Build routes without expanding the control application closure."""
     router = APIRouter(prefix="/api/hub", tags=["governance"])
@@ -44,16 +46,36 @@ def governance_router(
         await audit(user, action, "governance", resource)
         return result
 
+    async def credit_mutation(user, action, operation, *args):
+        def audit_change(db, resource, detail):
+            operations.record(
+                actor_user_id=user.user_id,
+                actor_username=user.username,
+                action=action,
+                resource_type="governance",
+                resource_id=resource,
+                detail=detail,
+                db=db,
+            )
+
+        try:
+            return await run_in_threadpool(
+                operation,
+                *args,
+                audit_change=audit_change,
+            )
+        except (ValueError, KeyError) as exc:
+            raise HTTPException(409, str(exc)) from exc
+
     @router.get("/admin/model-policy")
     def policy(_admin=Depends(require_admin)):
         return store.settings()
 
     @router.put("/admin/model-policy")
     async def save_policy(body: PolicyBody, user=Depends(require_admin)):
-        return await mutation(
+        return await credit_mutation(
             user,
             "model.policy_update",
-            "organization",
             catalog.save_policy,
             body,
         )
@@ -130,14 +152,13 @@ def governance_router(
 
     @router.get("/admin/models")
     def models(_admin=Depends(require_admin)):
-        return catalog.rows("hub_managed_models")
+        return catalog.admin_models()
 
     @router.post("/admin/models")
     async def create_model(body: ModelBody, user=Depends(require_admin)):
-        return await mutation(
+        return await credit_mutation(
             user,
             "model.publish",
-            "model",
             catalog.save_model,
             body,
         )
@@ -224,7 +245,7 @@ def governance_router(
             body.request_id,
             invitations.create,
             user.user_id,
-            body,
+            body.model_copy(update={"token_limit": body.effective_limit}),
         )
 
     @router.post("/admin/invite-batches/{batch_id}/revoke", status_code=204)
@@ -243,10 +264,9 @@ def governance_router(
         body: BudgetBody,
         user=Depends(require_admin),
     ):
-        await mutation(
+        await credit_mutation(
             user,
             "budget.update",
-            subject,
             budgets.set_limit,
             subject,
             body,
@@ -265,6 +285,36 @@ def governance_router(
         try:
             return usage_details(store, start_date, end_date)
         except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @router.get("/admin/usage/requests")
+    def request_usage(
+        start_date: date,
+        end_date: date,
+        limit: int = Query(default=50, ge=1, le=100),
+        cursor: str | None = Query(default=None, max_length=128),
+        user_id: str | None = Query(default=None, max_length=128),
+        model_id: str | None = Query(default=None, max_length=128),
+        status: (
+            Literal[
+                "reserved", "dispatched", "settled", "released", "conservative"
+            ]
+            | None
+        ) = None,
+        _admin=Depends(require_admin),
+    ):
+        try:
+            return usage_requests(
+                store,
+                start_date,
+                end_date,
+                limit=limit,
+                cursor=cursor,
+                user_id=user_id,
+                model_id=model_id,
+                status=status,
+            )
+        except (ValueError, OverflowError) as exc:
             raise HTTPException(422, str(exc)) from exc
 
     @router.get("/me/models")

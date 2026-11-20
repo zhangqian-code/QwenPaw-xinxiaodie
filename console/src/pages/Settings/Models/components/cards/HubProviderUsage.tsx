@@ -1,27 +1,15 @@
 import { useTranslation } from "react-i18next";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Progress } from "antd";
 import { RefreshCw } from "lucide-react";
-import {
-  governanceRequest as request,
-} from "../../../../../api/modules/hubGovernance";
+import { governanceRequest as request } from "../../../../../api/modules/hubGovernance";
+import type { HubUsage } from "@/tauri/hubConnection";
+import CreditBalanceDisplay from "../../../../Hub/governance/CreditBalanceDisplay";
+import { isCreditBalance } from "../../../../Hub/governance/creditAmounts";
 import { governanceErrorMessage } from "../../../../Hub/governance/errors";
 import { fetchHubStatus } from "@/tauri/hubConnection";
 import { isTauriRuntime } from "@/tauri/backendRuntime";
 import styles from "./HubProviderUsage.module.less";
-
-interface UsageMember {
-  charged: number;
-  reserved: number;
-  requests: number;
-  token_limit: number | null;
-  remaining: number | null;
-}
-
-interface UsageState {
-  member: UsageMember;
-  organization_blocked: boolean;
-}
 
 /**
  * Desktop builds have no Hub governance routes on the local sidecar
@@ -31,33 +19,43 @@ interface UsageState {
  */
 export default function HubProviderUsage() {
   const { t, i18n } = useTranslation();
-  const [usage, setUsage] = useState<UsageState>();
+  const [usage, setUsage] = useState<HubUsage>();
   const [error, setError] = useState("");
+  const sequence = useRef(0);
   const load = useCallback(async () => {
+    const pending = ++sequence.current;
     try {
       if (isTauriRuntime()) {
         const status = await fetchHubStatus();
+        if (pending !== sequence.current) return;
         if (status.connected && status.usage) {
           setUsage(status.usage);
           setError("");
         } else {
           setUsage(undefined);
-          setError(t("hubConnection.notConnected", "Not connected"));
+          setError("hub_not_connected");
         }
         return;
       }
-      setUsage(await request<NonNullable<UsageState>>("me/usage"));
+      const result = await request<HubUsage>("me/usage");
+      if (pending !== sequence.current) return;
+      setUsage(result);
       setError("");
     } catch (e) {
-      setError((e as Error).message);
+      if (pending === sequence.current) setError((e as Error).message);
     }
-  }, [t]);
+  }, []);
   useEffect(() => {
     void load();
     const timer = window.setInterval(load, 30000);
-    return () => window.clearInterval(timer);
+    const current = sequence;
+    return () => {
+      current.current++;
+      window.clearInterval(timer);
+    };
   }, [load]);
   const member = usage?.member;
+  const credits = isCreditBalance(member?.credits) ? member.credits : undefined;
   const blocked = member?.remaining === 0 || usage?.organization_blocked;
   const percent = member?.token_limit
     ? Math.min(
@@ -71,7 +69,13 @@ export default function HubProviderUsage() {
   return (
     <div className={styles.usage}>
       <div className={styles.row}>
-        <span>{t("hub.governance.dashboard.monthlyTokens")}</span>
+        <span>
+          {t(
+            credits
+              ? "hubCredits.monthlyLimit"
+              : "hub.governance.dashboard.monthlyTokens",
+          )}
+        </span>
         <Button
           type="text"
           size="small"
@@ -80,7 +84,11 @@ export default function HubProviderUsage() {
           onClick={load}
         />
       </div>
-      {member ? (
+      {usage && credits ? (
+        <CreditBalanceDisplay {...usage} credits={credits} />
+      ) : member?.credits !== undefined ? (
+        <span role="alert">{t("hubCredits.invalidUsage")}</span>
+      ) : member ? (
         <>
           <div className={styles.amount}>
             <strong>{number(member.charged)}</strong>
@@ -119,14 +127,19 @@ export default function HubProviderUsage() {
       ) : (
         !error && <span>{t("hub.governance.member.loadingBudget")}</span>
       )}
-      {blocked && (
+      {blocked && !credits && (
         <span className={styles.warning}>
           {t("hub.governance.member.budgetUnavailable")}
         </span>
       )}
       {error && (
         <span role="alert" className={styles.warning}>
-          {governanceErrorMessage(error, t)}
+          {error === "hub_not_connected"
+            ? t("hubConnection.notConnected", "Not connected")
+            : governanceErrorMessage(error, t)}
+          {credits && error !== "hub_not_connected" && (
+            <div>{t("hubCredits.stale")}</div>
+          )}
         </span>
       )}
     </div>

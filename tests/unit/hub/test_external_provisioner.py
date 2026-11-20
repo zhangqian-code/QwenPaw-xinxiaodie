@@ -457,3 +457,70 @@ def test_disabled_external_config_allows_unset_base_url() -> None:
 
     assert config.model_base_url is None
     assert HubConfig().runtime.external.enabled is False
+
+
+def test_weighted_budget_serializes_reserves_and_keeps_rate_snapshot(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from qwenpaw.hub.model_service.api_models import BudgetBody, PolicyBody
+    from qwenpaw.hub.model_service.budget import BudgetExceededError
+
+    _, _, user, runtime, catalog, model_id = _gateway_fixture(tmp_path)
+    identity = catalog.authenticate(catalog.issue_token(runtime))
+    budgets = TokenBudgetService(catalog.store)
+
+    def change_rate(rate):
+        model = catalog.admin_models()[0]
+        model["credit_multiplier"] = rate
+        model.pop("id")
+        catalog.save_model(ModelBody.model_validate(model), model_id)
+
+    change_rate("1.25")
+    policy = catalog.store.settings()
+    catalog.save_policy(
+        PolicyBody(**policy | {"credit_multipliers_enabled": True})
+    )
+    # Rate 1.25, input 2,000 and output 200 reserve exactly 2,750 units.
+    budgets.set_limit(user.user_id, BudgetBody(monthly_credits="0.00275"))
+    budgets.set_limit("organization", BudgetBody(monthly_credits="0.00275"))
+    start = Barrier(2)
+
+    def attempt():
+        start.wait(timeout=5)
+        try:
+            return budgets.reserve(identity, model_id, catalog, None)[0]
+        except BudgetExceededError:
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(attempt) for _ in range(2)]
+        requests = [future.result(timeout=8) for future in futures]
+    (request_id,) = [value for value in requests if value is not None]
+    assert (
+        budgets.summary(user.user_id)["member"]["credits"]["remaining"] == "0"
+    )
+
+    budgets.dispatch(request_id, 30)
+    change_rate("2")
+    budgets.settle(request_id, 1001)
+    budgets.settle(request_id, 50)
+    summary = budgets.summary(user.user_id)["member"]
+    assert summary["actual"] == 1001
+    assert summary["credits"] == {
+        "limit": "0.00275",
+        "charged": "0.001252",
+        "reserved": "0",
+        "remaining": "0.001498",
+        "conservative": "0",
+    }
+    # New rate makes the same request exceed both budgets.
+    with pytest.raises(BudgetExceededError):
+        budgets.reserve(identity, model_id, catalog, None)
+
+    with catalog.store.connect() as db:
+        row = db.execute("SELECT * FROM hub_model_requests").fetchone()
+    assert row["credit_rate"] == 125
+    assert row["reserved"] == 2200
+    assert row["charged"] == 1001
+    assert row["charged_credit_micros"] == 1252

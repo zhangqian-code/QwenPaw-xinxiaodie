@@ -2220,3 +2220,130 @@ def test_hub_avatar_identity_is_scoped_to_authenticated_user(hub_client):
         ).json()["selected"]
         is None
     )
+
+
+def test_hub_credit_report_matches_weighted_gateway_and_history(admin_client):
+    from qwenpaw.hub.database import utc_now
+
+    client, token = admin_client
+    headers = _headers(token)
+    base = "/api/hub"
+
+    def upstream(_):
+        return httpx.Response(
+            200,
+            json={
+                "id": "request",
+                "object": "chat.completion",
+                "choices": [
+                    {
+                        "index": 0,
+                        "message": {"role": "assistant", "content": "ok"},
+                        "finish_reason": "stop",
+                    }
+                ],
+                "usage": {"prompt_tokens": 63, "completion_tokens": 17},
+            },
+        )
+
+    client.app.state.model_gateway.transport = httpx.MockTransport(upstream)
+    policy = client.get(f"{base}/admin/model-policy", headers=headers).json()
+    result = client.put(
+        f"{base}/admin/model-policy",
+        headers=headers,
+        json={**policy, "credit_multipliers_enabled": True},
+    )
+    assert result.status_code == 200, result.text
+    connection = client.post(
+        f"{base}/admin/model-connections",
+        headers=headers,
+        json={
+            "name": "Test provider",
+            "base_url": "https://provider.example/v1",
+            "api_key": "test-value",
+            "quota_scope": "test",
+        },
+    )
+    assert connection.status_code == 200, connection.text
+    model = client.post(
+        f"{base}/admin/models",
+        headers=headers,
+        json={
+            "connection_id": connection.json()["id"],
+            "upstream_model": "test-model",
+            "name": "Test",
+            "credit_multiplier": "1.25",
+        },
+    )
+    assert model.status_code == 200, model.text
+    model_id = model.json()["id"]
+    model_path = f"{base}/admin/models/{model_id}"
+
+    for rate in ("1.25", "2"):
+        if rate == "2":
+            row = client.get(f"{base}/admin/models", headers=headers).json()[0]
+            row.pop("id")
+            row["credit_multiplier"] = rate
+            updated = client.put(model_path, headers=headers, json=row)
+            assert updated.status_code == 200, updated.text
+        response = client.post(f"{model_path}/test", headers=headers)
+        assert response.status_code == 200, response.text
+
+    summary = client.get(f"{base}/me/usage", headers=headers).json()
+    assert summary["member"]["actual"] == 160
+    assert summary["member"]["credits"]["charged"] == "0.00026"
+    assert "organization" not in summary
+    assert "reset_at" in summary
+
+    date = utc_now().split("T", 1)[0]
+    filters = {"start_date": date, "end_date": date}
+    details = client.get(
+        f"{base}/admin/usage/details", headers=headers, params=filters
+    )
+    assert details.json()["rows"][0]["credits"]["charged"] == "0.00026"
+    path = f"{base}/admin/usage/requests"
+    first = client.get(
+        path, headers=headers, params={**filters, "limit": 1}
+    ).json()
+    second = client.get(
+        path,
+        headers=headers,
+        params={
+            **filters,
+            "limit": 1,
+            "cursor": first["next_cursor"],
+        },
+    ).json()
+    for page, rate, credits in (
+        (first, "2", "0.00016"),
+        (second, "1.25", "0.0001"),
+    ):
+        (row,) = page["rows"]
+        assert row["credit_multiplier"] == rate
+        assert row["actual_tokens"] == "80"
+        assert row["charged_credits"] == credits
+        assert row["admin_test"]
+    assert second["next_cursor"] is None
+
+    # Older model editors omit the multiplier. Turning off the switch resets
+    # only the rate of new requests and keeps the configured value.
+    old_edit = client.get(f"{base}/admin/models", headers=headers).json()[0]
+    for field in ("id", "credit_multiplier", "effective_credit_multiplier"):
+        old_edit.pop(field)
+    updated = client.put(model_path, headers=headers, json=old_edit)
+    assert updated.status_code == 200, updated.text
+    policy = client.get(f"{base}/admin/model-policy", headers=headers).json()
+    result = client.put(
+        f"{base}/admin/model-policy",
+        headers=headers,
+        json={**policy, "credit_multipliers_enabled": False},
+    )
+    assert result.status_code == 200, result.text
+    row = client.get(f"{base}/admin/models", headers=headers).json()[0]
+    assert (row["credit_multiplier"], row["effective_credit_multiplier"]) == (
+        "2", "1",
+    )
+    response = client.post(f"{model_path}/test", headers=headers)
+    assert response.status_code == 200, response.text
+    summary = client.get(f"{base}/me/usage", headers=headers).json()
+    assert summary["member"]["credits"]["charged"] == "0.00034"

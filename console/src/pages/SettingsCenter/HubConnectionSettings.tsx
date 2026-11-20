@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, App, Button, Divider, Form, Input, Spin } from "antd";
 import { Building2, Link, Link2Off, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -12,6 +12,8 @@ import {
   type HubStatus,
   type HubUsage,
 } from "@/tauri/hubConnection";
+import CreditBalanceDisplay from "../Hub/governance/CreditBalanceDisplay";
+import { isCreditBalance } from "../Hub/governance/creditAmounts";
 import baseStyles from "./index.module.less";
 
 interface ConnectFormValues {
@@ -21,23 +23,24 @@ interface ConnectFormValues {
 }
 
 function formatNumber(value: number | null | undefined): string {
-  return value === null || value === undefined
-    ? ""
-    : value.toLocaleString();
+  return value === null || value === undefined ? "" : value.toLocaleString();
 }
 
 function UsageSummary({ usage }: { usage: HubUsage }) {
   const { t } = useTranslation();
   const member = usage.member;
+  if (isCreditBalance(member.credits)) {
+    return <CreditBalanceDisplay {...usage} credits={member.credits} />;
+  }
+  if (member.credits !== undefined) {
+    return <Alert type="warning" message={t("hubCredits.invalidUsage")} />;
+  }
   const limit =
     member.token_limit === null
       ? t("hubConnection.usage.unlimited", "Unlimited")
       : formatNumber(member.token_limit);
   const rows: Array<[string, string]> = [
-    [
-      t("hubConnection.usage.limit", "Monthly token budget"),
-      limit,
-    ],
+    [t("hubConnection.usage.limit", "Monthly token budget"), limit],
     [t("hubConnection.usage.used", "Used"), formatNumber(member.charged)],
     [
       t("hubConnection.usage.reserved", "Reserved by active requests"),
@@ -45,9 +48,7 @@ function UsageSummary({ usage }: { usage: HubUsage }) {
     ],
     [
       t("hubConnection.usage.remaining", "Remaining"),
-      member.remaining === null
-        ? limit
-        : formatNumber(member.remaining),
+      member.remaining === null ? limit : formatNumber(member.remaining),
     ],
     [
       t("hubConnection.usage.requests", "Requests this period"),
@@ -89,17 +90,24 @@ export default function HubConnectionSettings() {
   const [connecting, setConnecting] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
 
+  const [usageStale, setUsageStale] = useState(false);
+  const statusSequence = useRef(0);
   const refresh = useCallback(async () => {
     if (!isTauriRuntime()) {
       setLoading(false);
       return;
     }
+    const sequence = ++statusSequence.current;
     try {
-      setStatus(await fetchHubStatus());
+      const result = await fetchHubStatus();
+      if (sequence === statusSequence.current) {
+        setStatus(result);
+        setUsageStale(false);
+      }
     } catch {
-      setStatus({ connected: false, baseUrl: null, username: null, usage: null });
+      if (sequence === statusSequence.current) setUsageStale(true);
     } finally {
-      setLoading(false);
+      if (sequence === statusSequence.current) setLoading(false);
     }
   }, []);
 
@@ -127,8 +135,10 @@ export default function HubConnectionSettings() {
         "Desktop client access is not enabled on this server; contact your administrator",
       );
     if (code.startsWith("server_error_"))
-      return t("hubConnection.errors.serverError", "Server error") +
-        ` (${code.slice("server_error_".length)})`;
+      return (
+        t("hubConnection.errors.serverError", "Server error") +
+        ` (${code.slice("server_error_".length)})`
+      );
     return t("hubConnection.errors.unknown", "Connection failed");
   };
 
@@ -146,6 +156,8 @@ export default function HubConnectionSettings() {
   };
 
   const handleConnect = async (values: ConnectFormValues) => {
+    statusSequence.current++;
+    setUsageStale(false);
     setConnecting(true);
     try {
       const result = await connectHub(
@@ -178,10 +190,17 @@ export default function HubConnectionSettings() {
   };
 
   const handleDisconnect = async () => {
+    statusSequence.current++;
+    setUsageStale(false);
     setDisconnecting(true);
     try {
       await disconnectHub();
-      setStatus({ connected: false, baseUrl: null, username: null, usage: null });
+      setStatus({
+        connected: false,
+        baseUrl: null,
+        username: null,
+        usage: null,
+      });
       message.success(
         t("hubConnection.disconnectedToast", "Disconnected from the Hub"),
       );
@@ -230,6 +249,16 @@ export default function HubConnectionSettings() {
           "Connect this device to an enterprise Hub: model calls are routed through the Hub gateway and governed by your organization's seat and token budget.",
         )}
       </p>
+      {usageStale && (
+        <Alert
+          type="warning"
+          message={t(
+            status?.usage
+              ? "hubCredits.stale"
+              : "hubConnection.errors.unreachable",
+          )}
+        />
+      )}
       {loading ? (
         <Spin />
       ) : status?.connected ? (
@@ -246,6 +275,7 @@ export default function HubConnectionSettings() {
           <div style={{ display: "flex", gap: 8, margin: "16px 0" }}>
             <Button
               icon={<RefreshCw size={14} />}
+              disabled={disconnecting}
               onClick={() => void refresh()}
             >
               {t("hubConnection.refresh", "Refresh")}
@@ -283,9 +313,7 @@ export default function HubConnectionSettings() {
             <Form.Item
               name="baseUrl"
               label={t("hubConnection.serverAddress", "Server address")}
-              rules={[
-                { required: true },
-              ]}
+              rules={[{ required: true }]}
               extra={t(
                 "hubConnection.serverAddressHint",
                 "For example https://hub.example.com or http://192.168.0.25:8088",

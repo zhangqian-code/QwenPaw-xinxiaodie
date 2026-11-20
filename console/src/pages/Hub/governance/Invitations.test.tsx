@@ -441,13 +441,17 @@ describe("Invitations", () => {
   }
 
   describe("initial load", () => {
-    it("requests the batches and the model directory plus the hub settings", async () => {
+    it("requests batches, model directory, pricing capability and Hub settings", async () => {
       await renderLoaded();
       const paths = governanceRequest.mock.calls
         .filter((c) => (c[1] ?? "GET") === "GET")
         .map((c) => c[0])
         .sort();
-      expect(paths).toEqual(["admin/invite-batches", "admin/models"]);
+      expect(paths).toEqual([
+        "admin/invite-batches",
+        "admin/model-policy",
+        "admin/models",
+      ]);
       expect(getSettings).toHaveBeenCalledTimes(1);
     });
 

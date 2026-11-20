@@ -125,6 +125,9 @@ def managed_provider(catalog=None) -> ManagedProvider:
             ModelInfo(
                 id=m["id"],
                 name=m["name"],
+                effective_credit_multiplier=m.get(
+                    "effective_credit_multiplier"
+                ),
                 supports_image=m["supports_image"],
                 supports_multimodal=m["supports_image"],
                 supports_audio=m.get(f"supports_audio"),

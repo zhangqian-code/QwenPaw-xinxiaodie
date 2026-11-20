@@ -787,6 +787,9 @@ export default function ModelSelector({
                       title={model.name || model.id}
                     >
                       {model.name || model.id}
+                      {provider.id === "hub-managed" &&
+                        model.effective_credit_multiplier &&
+                        ` · ${model.effective_credit_multiplier}×`}
                     </span>
                   </button>
                   <div className={styles.modelTags}>

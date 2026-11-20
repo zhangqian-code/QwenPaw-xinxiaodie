@@ -11,6 +11,12 @@ import uuid
 from ...providers.openai_provider import token_limit_kwargs
 from ..database import utc_now
 from ..invitations import secret_digest
+from .credits import (
+    DEFAULT_RATE,
+    effective_rate,
+    format_multiplier,
+    parse_multiplier,
+)
 from .provider_setup import (
     model_provider,
     model_token_defaults,
@@ -19,6 +25,7 @@ from .provider_setup import (
 
 _SYSTEM = "__qwenpaw_hub_system__"
 _SCOPE = "organization-models"
+
 logger = logging.getLogger(__name__)
 
 
@@ -147,17 +154,45 @@ class ModelCatalog:
             raise KeyError(connection_id)
         return model_token_defaults(model_id, connection)
 
-    def save_model(self, body, model_id=None) -> dict:
+    def admin_models(self) -> list[dict]:
+        with self.store.connect() as db:
+            db.execute("BEGIN")
+            policy = self.store.settings(db)
+            return [
+                {
+                    **{
+                        key: value
+                        for key, value in model.items()
+                        if key != "credit_rate"
+                    },
+                    "credit_multiplier": format_multiplier(
+                        model.get("credit_rate", DEFAULT_RATE),
+                    ),
+                    "effective_credit_multiplier": format_multiplier(
+                        effective_rate(policy, model),
+                    ),
+                }
+                for model in self.rows("hub_managed_models", db)
+            ]
+
+    def save_model(self, body, model_id=None, *, audit_change=None) -> dict:
         """Atomically publish an alias and its member grants."""
         updating = model_id is not None
         model_id = model_id or uuid.uuid4().hex
-        value = body.model_dump(exclude={"revision"})
+        value = body.model_dump(
+            exclude={
+                "revision",
+                "credit_multiplier",
+                "effective_credit_multiplier",
+            }
+        )
         if "output_limit_field" not in body.model_fields_set:
             value["output_limit_field"] = next(
                 iter(token_limit_kwargs(body.upstream_model, 1)),
             )
         with self.store.connect() as db:
             db.execute("BEGIN IMMEDIATE")
+            previous_rate = None
             if updating:
                 self.require_revision(
                     db,
@@ -165,6 +200,19 @@ class ModelCatalog:
                     model_id,
                     body.revision,
                 )
+                row = db.execute(
+                    "SELECT value_json FROM hub_managed_models WHERE id = ?",
+                    (model_id,),
+                ).fetchone()
+                previous_rate = json.loads(row[0]).get(
+                    "credit_rate", DEFAULT_RATE
+                )
+            value["credit_rate"] = (
+                parse_multiplier(body.credit_multiplier)
+                if previous_rate is None
+                or "credit_multiplier" in body.model_fields_set
+                else previous_rate
+            )
             connection = next(
                 (
                     c
@@ -200,9 +248,18 @@ class ModelCatalog:
                 self.store.settings(db)["default_model_id"],
             )
             self.store.bump(db)
+            if audit_change:
+                audit_change(
+                    db,
+                    model_id,
+                    {
+                        "before": previous_rate,
+                        "after": value["credit_rate"],
+                    },
+                )
         return {"id": model_id}
 
-    def save_policy(self, body) -> dict:
+    def save_policy(self, body, *, audit_change=None) -> dict:
         """Reject stale writes and invalid organization defaults."""
         with self.store.connect() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -217,11 +274,37 @@ class ModelCatalog:
             ):
                 raise ValueError("Budget timezone is fixed after first use")
             self._validate_default(db, body.default_model_id)
+            value = body.model_dump(
+                exclude={"revision", "default_member_monthly_credits"}
+            )
+            value["member_token_limit"] = (
+                body.effective_member_limit
+                if body.model_fields_set
+                & {
+                    "member_token_limit",
+                    "default_member_monthly_credits",
+                }
+                else old["member_token_limit"]
+            )
+            if "credit_multipliers_enabled" not in body.model_fields_set:
+                value["credit_multipliers_enabled"] = old[
+                    "credit_multipliers_enabled"
+                ]
             db.execute(
                 "UPDATE hub_governance_settings SET value_json = ?, "
                 "revision = revision + 1 WHERE singleton = 1",
-                (json.dumps(body.model_dump(exclude={"revision"})),),
+                (json.dumps(value),),
             )
+            if audit_change:
+                fields = ("member_token_limit", "credit_multipliers_enabled")
+                audit_change(
+                    db,
+                    "organization",
+                    {
+                        "before": {key: old[key] for key in fields},
+                        "after": {key: value[key] for key in fields},
+                    },
+                )
         return self.store.settings()
 
     def _validate_default(self, db, model_id):
@@ -312,6 +395,9 @@ class ModelCatalog:
                     continue
                 items.append(
                     {
+                        "effective_credit_multiplier": format_multiplier(
+                            effective_rate(policy, model),
+                        ),
                         "supports_agent_thinking": model_provider(
                             model,
                             connections[model["connection_id"]],

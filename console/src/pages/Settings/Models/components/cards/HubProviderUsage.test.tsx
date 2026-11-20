@@ -523,3 +523,30 @@ describe("HubProviderUsage - hub-managed data shape", () => {
     );
   });
 });
+
+it("shows the server's credit amounts and keeps the organization block distinct", async () => {
+  request.mockResolvedValue(
+    usageOf(
+      {
+        credits: {
+          limit: "10",
+          charged: "2.35",
+          reserved: "0.15",
+          remaining: "7.5",
+          conservative: "0",
+        },
+      },
+      true,
+    ),
+  );
+  render(<HubProviderUsage />);
+  expect(await screen.findByText("hubCredits.monthlyRemaining")).toBeTruthy();
+  expect(screen.getByText(/2.35.*10/)).toBeTruthy();
+  expect(screen.getByText(/0.15/)).toBeTruthy();
+  expect(screen.getByRole("alert").textContent).toBe(
+    "hubCredits.organizationBlocked",
+  );
+  expect(
+    screen.queryByText("hub.governance.dashboard.monthlyTokens"),
+  ).toBeNull();
+});

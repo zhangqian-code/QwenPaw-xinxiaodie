@@ -178,11 +178,13 @@ export function ModelFields({
   users,
   presets,
   saved,
+  allowCredits = false,
 }: {
   connections: ModelConnection[];
   users: { user_id: string; username: string }[];
   presets: ModelProviderPreset[];
   saved?: ManagedModel;
+  allowCredits?: boolean;
 }) {
   const { t } = useTranslation();
   const form = Form.useFormInstance();
@@ -226,6 +228,27 @@ export function ModelFields({
           presets={presets}
           saved={saved}
         />
+        {allowCredits && (
+          <Form.Item
+            name="credit_multiplier"
+            label={t("hubCredits.multiplier")}
+            rules={[
+              {
+                validator: (_, value: unknown) =>
+                  typeof value === "string" &&
+                  /^[0-9]{1,4}(?:\.[0-9]{1,2})?$/.test(value) &&
+                  Number(value) >= 0.01 &&
+                  Number(value) <= 1000
+                    ? Promise.resolve()
+                    : Promise.reject(
+                        new Error(t("hubCredits.invalidMultiplier")),
+                      ),
+              },
+            ]}
+          >
+            <Input inputMode="decimal" suffix="×" />
+          </Form.Item>
+        )}
       </section>
       <section className={styles.formSection}>
         <h3>{t("hub.governance.users.modelAccess")}</h3>

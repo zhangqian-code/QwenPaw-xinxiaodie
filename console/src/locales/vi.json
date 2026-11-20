@@ -4400,5 +4400,34 @@
       "stopFailed": "Dừng gateway thất bại",
       "pairFailed": "Tạo phiên ghép nối thất bại"
     }
+  },
+  "hubCredits": {
+    "unit": "tín dụng",
+    "limit": "Hạn mức tháng",
+    "charged": "Đã dùng",
+    "reserved": "Đang giữ",
+    "remaining": "Khả dụng",
+    "multiplier": "Hệ số tín dụng",
+    "monthlyLimit": "Tín dụng hàng tháng",
+    "organizationMonthly": "Tín dụng tháng của tổ chức",
+    "enableMultipliers": "Áp dụng hệ số theo mô hình",
+    "effectiveMultiplier": "Đang áp dụng {{effective}}× (đã đặt {{configured}}×)",
+    "invalidMultiplier": "Nhập hệ số từ 0,01 đến 1000, tối đa hai chữ số thập phân",
+    "monthlyRemaining": "Còn {{amount}} trong tháng này",
+    "unlimited": "Hạn mức cá nhân không giới hạn",
+    "resets": "Đặt lại ngày {{date}}",
+    "organizationBlocked": "Tổ chức hiện không có đủ tín dụng.",
+    "memberBlocked": "Bạn đã hết tín dụng khả dụng.",
+    "invalidUsage": "Số dư Hub không hợp lệ. Hãy tải lại để thử lại.",
+    "consumption": "Mức tiêu thụ tín dụng",
+    "ledger": "Chi phí từng yêu cầu",
+    "rawTokens": "Token gốc",
+    "conservative": "Tính phí theo phần giữ trước",
+    "adminTest": "Thử mô hình của quản trị viên",
+    "loadMore": "Tải thêm",
+    "chargeStatus": "Trạng thái tính phí",
+    "stale": "Hiển thị số dư đã biết gần nhất",
+    "noCharge": "Không tính phí",
+    "settled": "Đã quyết toán"
   }
 }

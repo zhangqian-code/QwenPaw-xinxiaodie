@@ -33,6 +33,8 @@ def release_date(value: Any) -> str | None:
 
 
 class ModelInfo(BaseModel):
+    effective_credit_multiplier: str | None = None
+
     id: str = Field(..., description="Model identifier used in API calls")
     name: str = Field(..., description="Human-readable model name")
     model_type: ModelType = "chat"

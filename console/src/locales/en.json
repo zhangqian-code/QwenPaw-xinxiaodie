@@ -6181,5 +6181,34 @@
       "stopFailed": "Failed to stop the gateway",
       "pairFailed": "Failed to create a pairing session"
     }
+  },
+  "hubCredits": {
+    "unit": "credits",
+    "limit": "Monthly limit",
+    "charged": "Used",
+    "reserved": "Reserved",
+    "remaining": "Available",
+    "multiplier": "Credit multiplier",
+    "monthlyLimit": "Monthly credits",
+    "organizationMonthly": "Organization monthly credits",
+    "enableMultipliers": "Apply model credit multipliers",
+    "effectiveMultiplier": "{{effective}}× active ({{configured}}× configured)",
+    "invalidMultiplier": "Enter a multiplier from 0.01 to 1000 with up to 2 decimal places",
+    "monthlyRemaining": "{{amount}} remaining this month",
+    "unlimited": "Personal allowance is unlimited",
+    "resets": "Resets {{date}}",
+    "organizationBlocked": "The organization currently has insufficient credits.",
+    "memberBlocked": "Your currently available credits are exhausted.",
+    "invalidUsage": "The Hub returned an invalid credit balance. Refresh to try again.",
+    "consumption": "Credit consumption",
+    "ledger": "Request charges",
+    "rawTokens": "Raw tokens",
+    "conservative": "Charged from reservation",
+    "adminTest": "Admin model test",
+    "loadMore": "Load more",
+    "chargeStatus": "Charge status",
+    "stale": "Showing the last known balance",
+    "noCharge": "No charge",
+    "settled": "Settled"
   }
 }

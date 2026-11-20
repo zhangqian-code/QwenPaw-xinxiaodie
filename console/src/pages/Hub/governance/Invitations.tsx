@@ -15,9 +15,15 @@ import { Download, Plus, X, Ticket, Info } from "lucide-react";
 import {
   governanceRequest as request,
   type InviteBatch,
+  type ModelPolicy,
 } from "../../../api/modules/hubGovernance";
 import BudgetEditor from "./BudgetEditor";
-import { budgetLimit, type BudgetMode } from "./budgetUtils";
+import {
+  budgetPayload,
+  validBudget,
+  type BudgetMode,
+  type BudgetAmount,
+} from "./budgetUtils";
 import { hubApi } from "../../../api/modules/hub";
 import { governanceErrorMessage } from "./errors";
 import styles from "./governance.module.less";
@@ -32,17 +38,20 @@ export default function Invitations() {
   const [codes, setCodes] = useState<string[]>([]);
   const [form] = Form.useForm();
   const [budgetMode, setBudgetMode] = useState<BudgetMode>("inherit");
-  const [amount, setAmount] = useState<number | null>(null);
+  const [amount, setAmount] = useState<BudgetAmount>(null);
+  const [inCredits, setInCredits] = useState(false);
   const [registrationMode, setRegistrationMode] = useState<string>();
   const [requestId, setRequestId] = useState("");
   const load = useCallback(async () => {
     try {
-      const [items, directory, settings] = await Promise.all([
+      const [items, directory, settings, policy] = await Promise.all([
         request<InviteBatch[]>("admin/invite-batches"),
         request<{ id: string; name: string }[]>("admin/models"),
         hubApi.getSettings(),
+        request<ModelPolicy>("admin/model-policy").catch(() => undefined),
       ]);
       setRegistrationMode(settings.config.control_plane.registration.mode);
+      setInCredits(policy?.credit_multipliers_enabled !== undefined);
       setBatches(items);
       setModels(directory);
     } catch (e) {
@@ -153,11 +162,10 @@ export default function Invitations() {
             valid_days: 7,
             inherit_budget: true,
             model_ids: [],
-            token_limit: null,
             note: "",
           }}
           onFinish={async (values) => {
-            if (budgetMode === "limited" && !amount) {
+            if (!validBudget(budgetMode, amount, inCredits)) {
               message.error(t("hub.governance.budget.positiveLimit"));
               return;
             }
@@ -170,7 +178,7 @@ export default function Invitations() {
                   ...values,
                   request_id: requestId,
                   inherit_budget: budgetMode === "inherit",
-                  token_limit: budgetLimit(budgetMode, amount),
+                  ...budgetPayload(budgetMode, amount, inCredits),
                 },
               );
               setCodes(result.codes.map((c) => c.code));
@@ -215,6 +223,7 @@ export default function Invitations() {
               />
             </Form.Item>
             <BudgetEditor
+              inCredits={inCredits}
               mode={budgetMode}
               amount={amount}
               onMode={setBudgetMode}

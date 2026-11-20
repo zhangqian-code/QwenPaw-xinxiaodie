@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 
@@ -42,9 +43,11 @@ class HubOperationsStore:
         request_id: str | None = None,
         correlation_id: str | None = None,
         remote_address: str | None = None,
+        db: sqlite3.Connection | None = None,
     ) -> None:
         """Append one sanitized Hub management event."""
-        with self._connect() as connection:
+        connection_context = self._connect() if db is None else nullcontext(db)
+        with connection_context as connection:
             connection.execute(
                 """
                 INSERT INTO hub_audit_events(

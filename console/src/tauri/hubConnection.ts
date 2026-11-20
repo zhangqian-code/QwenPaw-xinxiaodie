@@ -1,7 +1,9 @@
+import type { CreditBalance } from "../api/modules/hubGovernance";
 import { invoke } from "@tauri-apps/api/core";
 
 /** One budget snapshot as computed by the Hub ledger. */
 export interface HubUsageEntry {
+  credits?: CreditBalance;
   charged: number;
   actual: number;
   reserved: number;
@@ -13,6 +15,7 @@ export interface HubUsageEntry {
 
 /** Response shape of the Hub's GET /api/hub/me/usage endpoint. */
 export interface HubUsage {
+  reset_at?: string;
   member: HubUsageEntry;
   organization_blocked: boolean;
   timezone: string;

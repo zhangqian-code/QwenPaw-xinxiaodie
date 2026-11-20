@@ -122,6 +122,15 @@ export default function OrganizationModels({
       const data = editable(value);
       if ("has_key" in data) delete data.has_key;
       form.setFieldsValue(data);
+      if (
+        type === "model" &&
+        policy?.credit_multipliers_enabled !== undefined
+      ) {
+        form.setFieldValue(
+          "credit_multiplier",
+          (value as ManagedModel).credit_multiplier ?? "1",
+        );
+      }
       if (type === "connection")
         form.setFieldValue(
           "provider_id",
@@ -133,6 +142,9 @@ export default function OrganizationModels({
           ? { enabled: true, requests_per_minute: 0, concurrency: 0 }
           : {
               connection_id: connectionId ?? connections[0]?.id,
+              ...(policy?.credit_multipliers_enabled !== undefined
+                ? { credit_multiplier: "1" }
+                : {}),
               description: "",
               enabled: true,
               all_members: true,
@@ -169,7 +181,8 @@ export default function OrganizationModels({
     }
     setUpdatingItem(`${type}:${item.id}`);
     try {
-      const { id, ...body } = item;
+      const { id, revision } = item;
+      const body = { ...editable(item), revision };
       if ("has_key" in body) delete (body as Partial<ModelConnection>).has_key;
       const resource = type === "connection" ? "model-connections" : "models";
       await request(`admin/${resource}/${id}`, "PUT", { ...body, enabled });
@@ -292,15 +305,20 @@ export default function OrganizationModels({
                           policySaving.current = true;
                           setBusy(true);
                           try {
+                            const body = {
+                              ...policy,
+                              ...values,
+                              default_model_id: values.default_model_id ?? null,
+                            };
+                            if (
+                              policy?.credit_multipliers_enabled !== undefined
+                            ) {
+                              delete body.member_token_limit;
+                            }
                             const next = await request<ModelPolicy>(
                               "admin/model-policy",
                               "PUT",
-                              {
-                                ...policy,
-                                ...values,
-                                default_model_id:
-                                  values.default_model_id ?? null,
-                              },
+                              body,
                             );
                             setPolicy(next);
                             policyDraft.current = {};
@@ -606,6 +624,7 @@ export default function OrganizationModels({
             />
           ) : (
             <ModelFields
+              allowCredits={policy?.credit_multipliers_enabled !== undefined}
               connections={connections}
               users={users}
               presets={presets}

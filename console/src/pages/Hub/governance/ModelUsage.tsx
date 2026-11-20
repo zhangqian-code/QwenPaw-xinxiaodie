@@ -18,7 +18,9 @@ import {
 } from "../../Settings/TokenUsage/components";
 import { lineChartChrome } from "../../Settings/TokenUsage/hooks/lineChartChrome";
 import { formatTokens } from "./budgetUtils";
-import { groupUsage, type UsageGroup } from "./usageAnalytics";
+import CreditRequestLedger from "./CreditRequestLedger";
+import { creditDecimal, creditMicros, formatCredits } from "./creditAmounts";
+import { compareCharged, groupUsage, type UsageGroup } from "./usageAnalytics";
 import styles from "./ModelUsage.module.less";
 
 export default function ModelUsage() {
@@ -70,6 +72,13 @@ export default function ModelUsage() {
       ),
     [report, model, member],
   );
+  const inCredits = !!report?.credit_accounting;
+  const creditTotal = rows.reduce(
+    (sum, row) => sum + (row.credits ? creditMicros(row.credits.charged) : 0n),
+    0n,
+  );
+  const fmtCredit = (micros: bigint) =>
+    formatCredits(creditDecimal(micros), i18n.language);
   const groups = useMemo(() => groupUsage(rows, dimension), [rows, dimension]);
   const modelGroups = useMemo(() => groupUsage(rows, "model_id"), [rows]);
   const totals = rows.reduce(
@@ -84,20 +93,48 @@ export default function ModelUsage() {
     const daily = new Map<string, number>();
     for (const row of rows) {
       const key = `${row.date}:${row.model_id}`;
-      daily.set(key, (daily.get(key) ?? 0) + row.charged);
+      const value =
+        inCredits && row.credits ? Number(row.credits.charged) : row.charged;
+      daily.set(key, (daily.get(key) ?? 0) + value);
     }
     const days = Array.from(
       { length: dayjs(end).diff(dayjs(start), "day") + 1 },
       (_, i) => dayjs(start).add(i, "day").format("YYYY-MM-DD"),
     );
+    const chrome = lineChartChrome({
+      isDark,
+      tickCount: Math.min(10, days.length),
+      startDate: dayjs(start),
+      endDate: dayjs(end),
+      seriesField: "model",
+    });
+    const creditFormatter = new Intl.NumberFormat(i18n.language, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    const formatChartCredits = (value: number) =>
+      value > 0 && value < 0.01
+        ? `<${creditFormatter.format(0.01)}`
+        : creditFormatter.format(value);
     return {
-      ...lineChartChrome({
-        isDark,
-        tickCount: Math.min(10, days.length),
-        startDate: dayjs(start),
-        endDate: dayjs(end),
-        seriesField: "model",
-      }),
+      ...chrome,
+      ...(inCredits
+        ? {
+            axis: {
+              ...chrome.axis,
+              y: { ...chrome.axis.y, labelFormatter: formatChartCredits },
+            },
+            tooltip: {
+              title: "date",
+              items: [
+                (datum: Record<string, unknown>) => ({
+                  name: String(datum.model ?? ""),
+                  value: formatChartCredits(Number(datum.value) || 0),
+                }),
+              ],
+            },
+          }
+        : {}),
       smooth: false,
       data: days.flatMap((date) =>
         modelGroups.map((m) => ({
@@ -111,7 +148,7 @@ export default function ModelUsage() {
         })),
       ),
     };
-  }, [rows, modelGroups, start, end, isDark]);
+  }, [rows, modelGroups, start, end, isDark, inCredits, i18n.language]);
   const n = (value: number) => value.toLocaleString(i18n.language);
   const labels = {
     user_id: t("hub.governance.analytics.memberRanking"),
@@ -159,14 +196,20 @@ export default function ModelUsage() {
       title: (
         <Tooltip title={t("hub.governance.analytics.chargedHint")}>
           <span>
-            {t("hub.governance.analytics.charged")} <CircleHelp size={12} />
+            {t(
+              inCredits
+                ? "hubCredits.consumption"
+                : "hub.governance.analytics.charged",
+            )}{" "}
+            <CircleHelp size={12} />
           </span>
         </Tooltip>
       ),
       dataIndex: "charged",
       key: "charged",
-      render: n,
-      sorter: (a, b) => a.charged - b.charged,
+      render: (value, row) =>
+        row.creditTotals ? fmtCredit(row.creditTotals.charged) : n(value),
+      sorter: compareCharged,
     },
     {
       title: t("hub.governance.analytics.share"),
@@ -175,7 +218,9 @@ export default function ModelUsage() {
       render: (_, row) => (
         <Progress
           percent={
-            totals.charged
+            row.creditTotals && creditTotal > 0n
+              ? Number((row.creditTotals.charged * 1000n) / creditTotal) / 10
+              : totals.charged
               ? Math.round((row.charged / totals.charged) * 1000) / 10
               : 0
           }
@@ -188,11 +233,33 @@ export default function ModelUsage() {
     ...(
       ["requests", "failures", "actual", "conservative", "reserved"] as const
     ).map((key) => ({
-      title: t(`hub.governance.analytics.${key}`),
+      title: t(
+        inCredits && key === "actual"
+          ? "hubCredits.rawTokens"
+          : inCredits && (key === "conservative" || key === "reserved")
+          ? `hubCredits.${key}`
+          : `hub.governance.analytics.${key}`,
+      ),
       dataIndex: key,
       key,
-      render: n,
-      sorter: (a: UsageGroup, b: UsageGroup) => a[key] - b[key],
+      render: (value: number, row: UsageGroup) =>
+        row.creditTotals && (key === "conservative" || key === "reserved")
+          ? fmtCredit(row.creditTotals[key])
+          : n(value),
+      sorter: (a: UsageGroup, b: UsageGroup) => {
+        if (
+          a.creditTotals &&
+          b.creditTotals &&
+          (key === "reserved" || key === "conservative")
+        ) {
+          return a.creditTotals[key] < b.creditTotals[key]
+            ? -1
+            : a.creditTotals[key] > b.creditTotals[key]
+            ? 1
+            : 0;
+        }
+        return a[key] - b[key];
+      },
     })),
     {
       title: t(
@@ -268,8 +335,14 @@ export default function ModelUsage() {
           <UsageSummaryCards
             items={[
               {
-                label: t("hub.governance.analytics.charged"),
-                value: formatTokens(totals.charged, i18n.language),
+                label: t(
+                  inCredits
+                    ? "hubCredits.consumption"
+                    : "hub.governance.analytics.charged",
+                ),
+                value: inCredits
+                  ? `${fmtCredit(creditTotal)} ${t("hubCredits.unit")}`
+                  : formatTokens(totals.charged, i18n.language),
               },
               { label: t("tokenUsage.totalCalls"), value: n(totals.requests) },
               {
@@ -305,6 +378,32 @@ export default function ModelUsage() {
                   : groups
               }
               columns={columns}
+            />
+          )}
+          {inCredits && (
+            <CreditRequestLedger
+              key={JSON.stringify([start, end, member, model])}
+              start={start}
+              end={end}
+              userId={member}
+              modelId={model}
+              timezone={report?.timezone}
+              memberNames={
+                new Map(
+                  (report?.rows ?? []).map((row) => [
+                    row.user_id,
+                    row.username,
+                  ]),
+                )
+              }
+              modelNames={
+                new Map(
+                  (report?.rows ?? []).map((row) => [
+                    row.model_id,
+                    row.model_name,
+                  ]),
+                )
+              }
             />
           )}
         </>

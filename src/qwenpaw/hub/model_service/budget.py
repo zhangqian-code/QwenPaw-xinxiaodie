@@ -9,6 +9,14 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from ..database import utc_now
+from .credits import (
+    MAX_ACCOUNTING_UNITS,
+    aggregate,
+    bill,
+    credit_usage,
+    effective_rate,
+    format_credits,
+)
 
 
 class BudgetExceededError(ValueError):
@@ -44,48 +52,65 @@ class TokenBudgetService:
         """Compute balances from committed ledger rows in one snapshot."""
         clause = "" if subject == "organization" else " AND user_id = ?"
         args = (period,) if not clause else (period, subject)
-        row = db.execute(
-            f"SELECT COALESCE(SUM(charged), 0) AS charged, "
-            f"COALESCE(SUM(actual), 0) AS actual, "
-            f"COALESCE(SUM(CASE WHEN status IN ('reserved', 'dispatched') "
-            f"THEN reserved ELSE 0 END), 0) AS reserved, "
-            f"COALESCE(SUM(CASE WHEN status = 'conservative' "
-            f"THEN charged ELSE 0 END), 0) AS conservative, "
-            f"COUNT(*) AS requests FROM hub_model_requests "
+        row = aggregate(
+            db,
+            "SELECT COALESCE(SUM(COALESCE(charged_credit_micros, charged)), 0) "
+            "AS charged, COALESCE(SUM(actual), 0) AS actual, "
+            "COALESCE(SUM(CASE WHEN status IN ('reserved', 'dispatched') "
+            "THEN COALESCE(reserved_credit_micros, reserved) ELSE 0 END), 0) "
+            "AS reserved, COALESCE(SUM(CASE WHEN status = 'conservative' "
+            "THEN COALESCE(charged_credit_micros, charged) ELSE 0 END), 0) "
+            "AS conservative, COUNT(*) AS requests FROM hub_model_requests "
             f"WHERE period = ?{clause}",
             args,
-        ).fetchone()
+        )[0]
         limit = self.limit(db, subject)
-        result = dict(row)
+        result = {key: int(value) for key, value in dict(row).items()}
         result.update(
             {
                 "subject": subject,
                 "period": period,
                 "token_limit": limit,
-                "remaining": None
-                if limit is None
-                else max(
-                    0,
-                    limit - row["charged"] - row["reserved"],
+                "remaining": (
+                    None
+                    if limit is None
+                    else max(
+                        0,
+                        limit - result["charged"] - result["reserved"],
+                    )
                 ),
             },
         )
-        return result
+        return {**result, "credits": credit_usage(result)}
 
     def summary(self, user_id):
         """Read the two budgets that govern a member's next call."""
         with self.store.connect() as db:
             db.execute("BEGIN")
             period = self.period(db)
+            zone = ZoneInfo(self.store.settings(db)["timezone"])
+            year, month = map(int, period.split("-"))
+            reset_at = datetime(
+                year + (month == 12),
+                month % 12 + 1,
+                1,
+                tzinfo=zone,
+            ).isoformat()
             return {
+                "reset_at": reset_at,
                 "member": self.usage(db, user_id, period),
                 "organization": self.usage(db, "organization", period),
-                "timezone": self.store.settings(db)["timezone"],
+                "timezone": str(zone),
             }
 
-    def set_limit(self, subject, body):
+    def set_limit(self, subject, body, *, audit_change=None):
         """Change a limit without rewriting usage or active reservations."""
         with self.store.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            previous = db.execute(
+                "SELECT token_limit FROM hub_token_budgets WHERE subject = ?",
+                (subject,),
+            ).fetchone()
             if (
                 subject != "organization"
                 and not db.execute(
@@ -105,7 +130,24 @@ class TokenBudgetService:
                     "INSERT INTO hub_token_budgets VALUES (?, ?) "
                     "ON CONFLICT(subject) DO UPDATE SET "
                     "token_limit = excluded.token_limit",
-                    (subject, body.token_limit),
+                    (subject, body.effective_limit),
+                )
+            if audit_change:
+                audit_change(
+                    db,
+                    subject,
+                    {
+                        "before": {
+                            "inherit": previous is None,
+                            "limit": previous[0] if previous else None,
+                        },
+                        "after": {
+                            "inherit": body.inherit,
+                            "limit": (
+                                None if body.inherit else body.effective_limit
+                            ),
+                        },
+                    },
                 )
 
     def reserve(
@@ -158,6 +200,12 @@ class TokenBudgetService:
                     min(cap, output_limit) if cap is not None else output_limit
                 )
             reserved = model["input_token_limit"] + (cap or 0)
+            rate = effective_rate(policy, model)
+            reserved_credits = bill(reserved, rate)
+            if max(reserved, reserved_credits) > MAX_ACCOUNTING_UNITS:
+                raise ValueError(
+                    "Model reservation exceeds the accounting range"
+                )
             period = self.period(db)
             for subject in ("organization", identity["user_id"]):
                 usage = self.usage(db, subject, period)
@@ -169,14 +217,15 @@ class TokenBudgetService:
                         )
                     if not model["budget_verified"]:
                         raise ValueError("Model budget bounds are unverified")
-                    if usage["remaining"] < reserved:
+                    if usage["remaining"] < reserved_credits:
                         raise BudgetExceededError("hub_budget_exceeded")
             request_id = uuid.uuid4().hex
             db.execute(
                 "INSERT INTO hub_model_requests "
                 "(id, user_id, runtime_id, model_id, connection_id, "
-                "revision, period, reserved, status, created_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'reserved', ?)",
+                "revision, period, reserved, status, created_at, credit_rate, "
+                "reserved_credit_micros, charged_credit_micros) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'reserved', ?, ?, ?, 0)",
                 (
                     request_id,
                     identity["user_id"],
@@ -187,6 +236,8 @@ class TokenBudgetService:
                     period,
                     reserved,
                     utc_now(),
+                    rate,
+                    reserved_credits,
                 ),
             )
         return request_id, model, connection, cap
@@ -195,11 +246,13 @@ class TokenBudgetService:
         """Persist dispatch and its recovery deadline before sending bytes."""
         with self.store.connect() as db:
             db.execute(f"BEGIN IMMEDIATE")
-            db.execute(
+            updated = db.execute(
                 f"UPDATE hub_model_requests SET status = 'dispatched' "
                 f"WHERE id = ? AND status = 'reserved'",
                 (request_id,),
             )
+            if updated.rowcount != 1:
+                raise RuntimeError("Model request has no active reservation")
             db.execute(
                 f"INSERT INTO hub_settings(key, value_json, updated_at) "
                 f"VALUES ('model_gateway_recovery_until', ?, ?) "
@@ -220,16 +273,37 @@ class TokenBudgetService:
             ).fetchone()
             if not row or row["status"] not in {"reserved", "dispatched"}:
                 return
+            billed = 0 if actual is None else bill(actual, row["credit_rate"])
+            if (
+                actual is not None
+                and max(actual, billed) > MAX_ACCOUNTING_UNITS
+            ):
+                actual, error = None, "usage_out_of_range"
             if row["status"] == "reserved":
-                charged, status = 0, "released"
+                charged, billed, status, actual = 0, 0, "released", None
             elif actual is None:
                 charged, status = row["reserved"], "conservative"
+                billed = row["reserved_credit_micros"]
+                if billed is None:
+                    billed = charged
             else:
                 charged, status = actual, "settled"
+            over_reservation = actual is not None and actual > row["reserved"]
+            if over_reservation and not error:
+                error = "usage_exceeds_reservation"
             db.execute(
                 "UPDATE hub_model_requests SET charged = ?, actual = ?, "
-                "status = ?, error = ?, completed_at = ? WHERE id = ?",
-                (charged, actual, status, error, utc_now(), request_id),
+                "status = ?, error = ?, completed_at = ?, "
+                "charged_credit_micros = ? WHERE id = ?",
+                (
+                    charged,
+                    actual,
+                    status,
+                    error,
+                    utc_now(),
+                    billed,
+                    request_id,
+                ),
             )
             if (
                 row[f"status"] == f"dispatched"
@@ -242,15 +316,17 @@ class TokenBudgetService:
                     f"DELETE FROM hub_settings "
                     f"WHERE key = 'model_gateway_recovery_until'",
                 )
-            if actual is not None and actual > row["reserved"]:
-                db.execute(
+            if over_reservation:
+                updated = db.execute(
                     "UPDATE hub_managed_models SET value_json = "
                     "json_set(value_json, '$.budget_verified', "
-                    "json('false')), "
-                    "revision = revision + 1 WHERE id = ?",
-                    (row["model_id"],),
+                    "json('false')), revision = revision + 1 "
+                    "WHERE id = ? AND connection_id = ? "
+                    "AND json_extract(value_json, '$.budget_verified') = 1",
+                    (row["model_id"], row["connection_id"]),
                 )
-                self.store.bump(db)
+                if updated.rowcount:
+                    self.store.bump(db)
 
     def recover(self):
         """Close orphaned reservations before accepting calls after restart."""
@@ -259,6 +335,8 @@ class TokenBudgetService:
                 "UPDATE hub_model_requests SET "
                 "charged = CASE WHEN status = 'dispatched' "
                 "THEN reserved ELSE 0 END, "
+                "charged_credit_micros = CASE WHEN status = 'dispatched' "
+                "THEN COALESCE(reserved_credit_micros, reserved) ELSE 0 END, "
                 "status = CASE WHEN status = 'dispatched' "
                 "THEN 'conservative' ELSE 'released' END, "
                 "error = 'hub_restarted', completed_at = ? "
@@ -290,7 +368,8 @@ class TokenBudgetService:
             daily = {}
             zone = ZoneInfo(self.store.settings(db)["timezone"])
             for row in db.execute(
-                "SELECT created_at, charged FROM hub_model_requests "
+                "SELECT created_at, COALESCE(charged_credit_micros, charged) "
+                "AS charged FROM hub_model_requests "
                 "WHERE period = ? ORDER BY created_at",
                 (period,),
             ):
@@ -299,8 +378,15 @@ class TokenBudgetService:
                 daily[label] = daily.get(label, 0) + row["charged"]
             return {
                 "timezone": str(zone),
+                "default_member_credits": format_credits(
+                    self.store.settings(db)["member_token_limit"],
+                ),
                 "daily": [
-                    {"date": date, "tokens": tokens}
+                    {
+                        "date": date,
+                        "tokens": tokens,
+                        "credits": credit_usage({"charged": tokens}),
+                    }
                     for date, tokens in sorted(daily.items())
                 ],
                 "organization": self.usage(db, "organization", period),
@@ -325,15 +411,24 @@ class TokenBudgetService:
                     }
                     for user in users
                 ],
-                "models": [
-                    dict(row)
-                    for row in db.execute(
-                        "SELECT model_id, COUNT(*) AS requests, "
-                        "SUM(charged) AS charged, SUM(actual) AS actual, "
-                        "SUM(error IS NOT NULL) AS failures "
-                        "FROM hub_model_requests WHERE period = ? "
-                        "GROUP BY model_id",
-                        (period,),
-                    )
-                ],
+                "models": self._model_usage(db, period),
             }
+
+    @staticmethod
+    def _model_usage(db, period):
+        rows = aggregate(
+            db,
+            "SELECT model_id, COUNT(*) AS requests, "
+            "SUM(COALESCE(charged_credit_micros, charged)) AS charged, "
+            "SUM(actual) AS actual, SUM(error IS NOT NULL) AS failures "
+            "FROM hub_model_requests WHERE period = ? GROUP BY model_id",
+            (period,),
+        )
+        result = []
+        for row in rows:
+            item = dict(row)
+            item["charged"] = int(item["charged"])
+            if item["actual"] is not None:
+                item["actual"] = int(item["actual"])
+            result.append({**item, "credits": credit_usage(item)})
+        return result

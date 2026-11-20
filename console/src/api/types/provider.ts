@@ -10,6 +10,7 @@ export type ModelAvailabilityStatus =
   | "unverified";
 
 export interface ModelInfo {
+  effective_credit_multiplier?: string | null;
   model_type?: ModelType;
   thinking_control?: ThinkingControlSpec | null;
   released_at?: string | null;

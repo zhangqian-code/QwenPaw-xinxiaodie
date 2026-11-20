@@ -5334,5 +5334,34 @@
       "stopFailed": "ゲートウェイの停止に失敗しました",
       "pairFailed": "ペアリングセッションの作成に失敗しました"
     }
+  },
+  "hubCredits": {
+    "unit": "クレジット",
+    "limit": "月間上限",
+    "charged": "使用済み",
+    "reserved": "予約中",
+    "remaining": "利用可能",
+    "multiplier": "クレジット倍率",
+    "monthlyLimit": "月間クレジット",
+    "organizationMonthly": "組織の月間クレジット",
+    "enableMultipliers": "モデルごとの倍率を適用",
+    "effectiveMultiplier": "有効 {{effective}}×（設定 {{configured}}×）",
+    "invalidMultiplier": "0.01〜1000 の倍率を小数点以下2桁まで入力してください",
+    "monthlyRemaining": "今月の残り {{amount}}",
+    "unlimited": "個人枠は無制限です",
+    "resets": "{{date}}にリセット",
+    "organizationBlocked": "組織で利用できるクレジットが不足しています。",
+    "memberBlocked": "利用できる個人クレジットがありません。",
+    "invalidUsage": "Hub の残高が無効です。再読み込みしてください。",
+    "consumption": "クレジット消費",
+    "ledger": "リクエストごとの請求",
+    "rawTokens": "元のトークン",
+    "conservative": "予約分から請求",
+    "adminTest": "管理者のモデルテスト",
+    "loadMore": "さらに表示",
+    "chargeStatus": "請求状態",
+    "stale": "最後に取得した残高",
+    "noCharge": "請求なし",
+    "settled": "精算済み"
   }
 }

@@ -9,7 +9,19 @@ from pathlib import Path
 from ..database import connect_hub_database, initialize_hub_database
 
 
-SCHEMA = """
+_CREDIT_COLUMNS = {
+    "credit_rate": "INTEGER NOT NULL DEFAULT 100 CHECK(credit_rate BETWEEN 1 AND 100000)",
+    "reserved_credit_micros": "INTEGER CHECK(reserved_credit_micros >= 0)",
+    "charged_credit_micros": "INTEGER CHECK(charged_credit_micros >= 0)",
+}
+
+
+_CREDIT_DDL = ", ".join(
+    f"{key} {value}" for key, value in _CREDIT_COLUMNS.items()
+)
+
+
+SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS hub_governance_settings (
     singleton INTEGER PRIMARY KEY CHECK(singleton = 1),
     value_json TEXT NOT NULL,
@@ -68,7 +80,8 @@ CREATE TABLE IF NOT EXISTS hub_model_requests (
     status TEXT NOT NULL,
     error TEXT,
     created_at TEXT NOT NULL,
-    completed_at TEXT
+    completed_at TEXT,
+    {_CREDIT_DDL}
 );
 CREATE INDEX IF NOT EXISTS idx_model_requests_period_user
 ON hub_model_requests(period, user_id, status);
@@ -86,6 +99,7 @@ DEFAULTS = {
     "default_model_id": None,
     "member_token_limit": None,
     "timezone": "UTC",
+    "credit_multipliers_enabled": False,
 }
 
 
@@ -97,6 +111,17 @@ class GovernanceStore:
         initialize_hub_database(database_path)
         with self.connect() as db:
             db.executescript(SCHEMA)
+            db.execute("BEGIN IMMEDIATE")
+            existing = {
+                row["name"]
+                for row in db.execute("PRAGMA table_info(hub_model_requests)")
+            }
+            for column, definition in _CREDIT_COLUMNS.items():
+                if column not in existing:
+                    db.execute(
+                        f"ALTER TABLE hub_model_requests ADD COLUMN {column} "
+                        f"{definition}",
+                    )
             db.execute(
                 "INSERT OR IGNORE INTO hub_governance_settings "
                 "VALUES (1, ?, 1)",

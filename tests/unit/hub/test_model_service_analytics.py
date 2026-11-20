@@ -197,12 +197,13 @@ class TestEmptyLedger:
         # list, and None or {} would both pass ``not out["rows"]``.
         assert out["rows"] == []
 
-    def test_the_result_carries_exactly_two_keys(
+    def test_the_result_advertises_credit_accounting(
         self,
         store: GovernanceStore,
     ) -> None:
         out = an.usage_details(store, date(2026, 1, 1), date(2026, 1, 5))
-        assert sorted(out.keys()) == ["rows", "timezone"]
+        assert sorted(out.keys()) == ["credit_accounting", "rows", "timezone"]
+        assert out["credit_accounting"] is True
 
     def test_the_default_timezone_is_reported(
         self,
@@ -266,7 +267,7 @@ class TestGrouping:
             "rows"
         ][0]
 
-        assert set(row.keys()) == ROW_KEYS
+        assert set(row.keys()) == ROW_KEYS | {"credits"}
 
     def test_different_models_do_not_merge(
         self,

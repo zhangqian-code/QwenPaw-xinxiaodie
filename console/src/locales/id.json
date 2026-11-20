@@ -5081,5 +5081,34 @@
       "stopFailed": "Gagal menghentikan gateway",
       "pairFailed": "Gagal membuat sesi pemasangan"
     }
+  },
+  "hubCredits": {
+    "unit": "kredit",
+    "limit": "Batas bulanan",
+    "charged": "Terpakai",
+    "reserved": "Dicadangkan",
+    "remaining": "Tersedia",
+    "multiplier": "Pengali kredit",
+    "monthlyLimit": "Kredit bulanan",
+    "organizationMonthly": "Kredit bulanan organisasi",
+    "enableMultipliers": "Terapkan pengali kredit model",
+    "effectiveMultiplier": "{{effective}}× berlaku ({{configured}}× dikonfigurasi)",
+    "invalidMultiplier": "Masukkan pengali 0,01 hingga 1000 (maksimal 2 desimal)",
+    "monthlyRemaining": "{{amount}} tersisa bulan ini",
+    "unlimited": "Kuota pribadi tidak terbatas",
+    "resets": "Diatur ulang {{date}}",
+    "organizationBlocked": "Kredit organisasi saat ini tidak cukup.",
+    "memberBlocked": "Kredit pribadi yang tersedia telah habis.",
+    "invalidUsage": "Saldo kredit Hub tidak valid. Muat ulang untuk mencoba lagi.",
+    "consumption": "Pemakaian kredit",
+    "ledger": "Biaya per permintaan",
+    "rawTokens": "Token asli",
+    "conservative": "Ditagih dari cadangan",
+    "adminTest": "Uji model admin",
+    "loadMore": "Muat lagi",
+    "chargeStatus": "Status penagihan",
+    "stale": "Menampilkan saldo terakhir",
+    "noCharge": "Tidak ditagih",
+    "settled": "Selesai"
   }
 }

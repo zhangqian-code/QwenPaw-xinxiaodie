@@ -177,6 +177,26 @@ export default function ManagedModelTable({
                 </span>
               ),
           },
+          ...(models.some((model) => model.credit_multiplier !== undefined)
+            ? [
+                {
+                  title: t("hubCredits.multiplier"),
+                  key: "credit_multiplier",
+                  width: 140,
+                  render: (_: unknown, model: ManagedModel) => {
+                    const configured = model.credit_multiplier ?? "1";
+                    const effective =
+                      model.effective_credit_multiplier ?? configured;
+                    return effective === configured
+                      ? `${effective}×`
+                      : t("hubCredits.effectiveMultiplier", {
+                          effective,
+                          configured,
+                        });
+                  },
+                },
+              ]
+            : []),
           {
             title: t("hub.governance.models.access"),
             key: "access",

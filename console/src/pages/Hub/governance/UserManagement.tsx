@@ -27,7 +27,14 @@ import {
 import Invitations from "./Invitations";
 import PasswordReset from "./PasswordReset";
 import BudgetEditor from "./BudgetEditor";
-import { budgetMode, budgetLimit, type BudgetMode } from "./budgetUtils";
+import {
+  budgetMode,
+  budgetPayload,
+  validBudget,
+  type BudgetMode,
+  type BudgetAmount,
+} from "./budgetUtils";
+import { creditProgress, formatCredits } from "./creditAmounts";
 import { formatTokens } from "./budgetUtils";
 import { editable } from "./shared";
 import { governanceErrorMessage } from "./errors";
@@ -62,7 +69,7 @@ export default function UserManagement(props: Props) {
   const [models, setModels] = useState<ManagedModel[]>([]);
   const [runtime, setRuntime] = useState<HubRuntime[]>([]);
   const [mode, setMode] = useState<BudgetMode>("inherit");
-  const [amount, setAmount] = useState<number | null>(null);
+  const [amount, setAmount] = useState<BudgetAmount>(null);
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState("members");
   const load = useCallback(async () => {
@@ -84,11 +91,13 @@ export default function UserManagement(props: Props) {
     setSelected(u.user_id);
     setMode(
       budgetMode(
-        current?.token_limit ?? null,
+        current?.credits ? current.credits.limit : current?.token_limit ?? null,
         current?.inherits_budget ?? true,
       ),
     );
-    setAmount(current?.token_limit ?? null);
+    setAmount(
+      current?.credits ? current.credits.limit : current?.token_limit ?? null,
+    );
     setModels([]);
     setRuntime([]);
     setBusy(true);
@@ -121,7 +130,7 @@ export default function UserManagement(props: Props) {
   });
   const saveBudget = async () => {
     if (!user) return;
-    if (mode === "limited" && !amount) {
+    if (!validBudget(mode, amount, !!usage?.credits)) {
       message.error(t("hub.governance.budget.positiveLimit"));
       return;
     }
@@ -129,7 +138,7 @@ export default function UserManagement(props: Props) {
     try {
       await request(`admin/budgets/${user.user_id}`, "PUT", {
         inherit: mode === "inherit",
-        token_limit: budgetLimit(mode, amount),
+        ...budgetPayload(mode, amount, !!usage?.credits),
       });
       await load();
       message.success(t("hub.governance.users.budgetSaved"));
@@ -282,7 +291,12 @@ export default function UserManagement(props: Props) {
                             <small>
                               {t("hub.governance.users.monthlyUsage")}
                             </small>
-                            {m
+                            {m?.credits
+                              ? `${formatCredits(
+                                  m.credits.charged,
+                                  i18n.language,
+                                )} ${t("hubCredits.unit")}`
+                              : m
                               ? `${formatTokens(
                                   m.charged,
                                   i18n.language,
@@ -298,8 +312,22 @@ export default function UserManagement(props: Props) {
                                 ? t("hub.governance.budget.unlimited")
                                 : m.token_limit === 0
                                 ? t("hub.governance.users.paused")
+                                : m.credits?.limit != null
+                                ? `${formatCredits(
+                                    m.credits.limit,
+                                    i18n.language,
+                                  )} ${t("hubCredits.unit")}`
                                 : formatTokens(m.token_limit, i18n.language)
                               : "—"}
+                            {m?.credits?.remaining != null && (
+                              <small>
+                                {t("hubCredits.remaining")}{" "}
+                                {formatCredits(
+                                  m.credits.remaining,
+                                  i18n.language,
+                                )}
+                              </small>
+                            )}
                             {m?.inherits_budget && (
                               <em>{t("hub.governance.users.default")}</em>
                             )}
@@ -363,8 +391,15 @@ export default function UserManagement(props: Props) {
                           {usage.period} · {t("hub.governance.users.used")}
                         </span>
                         <strong className={styles.metric}>
-                          {formatTokens(usage.charged, i18n.language)}{" "}
-                          <small>Token</small>
+                          {usage.credits
+                            ? formatCredits(
+                                usage.credits.charged,
+                                i18n.language,
+                              )
+                            : formatTokens(usage.charged, i18n.language)}{" "}
+                          <small>
+                            {usage.credits ? t("hubCredits.unit") : "Token"}
+                          </small>
                         </strong>
                         {usage.token_limit !== null &&
                           usage.token_limit > 0 && (
@@ -372,21 +407,30 @@ export default function UserManagement(props: Props) {
                               status={
                                 usage.remaining === 0 ? "exception" : "normal"
                               }
-                              percent={Math.min(
-                                100,
-                                Math.round(
-                                  ((usage.charged + usage.reserved) /
-                                    usage.token_limit) *
-                                    100,
-                                ),
-                              )}
+                              percent={
+                                usage.credits
+                                  ? creditProgress(usage.credits) ?? 0
+                                  : Math.min(
+                                      100,
+                                      Math.round(
+                                        ((usage.charged + usage.reserved) /
+                                          usage.token_limit) *
+                                          100,
+                                      ),
+                                    )
+                              }
                               strokeColor="var(--app-accent)"
                             />
                           )}
                         <div className={styles.detailRow}>
                           <span>{t("hub.governance.users.reserved")}</span>
                           <strong>
-                            {formatTokens(usage.reserved, i18n.language)}
+                            {usage.credits
+                              ? formatCredits(
+                                  usage.credits.reserved,
+                                  i18n.language,
+                                )
+                              : formatTokens(usage.reserved, i18n.language)}
                           </strong>
                         </div>
                       </div>
@@ -396,6 +440,7 @@ export default function UserManagement(props: Props) {
                     <div className={styles.card}>
                       <h3>{t("hub.governance.users.monthlyLimit")}</h3>
                       <BudgetEditor
+                        inCredits={!!usage?.credits}
                         mode={mode}
                         amount={amount}
                         onMode={setMode}

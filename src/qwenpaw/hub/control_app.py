@@ -608,6 +608,7 @@ def create_hub_app(  # pylint: disable=too-many-statements
             require_user,
             require_admin,
             record_audit,
+            operations,
         ),
     )
     app.state.model_listener = model_listener

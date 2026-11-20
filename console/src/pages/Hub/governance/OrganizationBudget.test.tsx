@@ -18,7 +18,7 @@
  * assertions into assertions about the stub.
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { render, waitFor, fireEvent } from "@testing-library/react";
+import { render, waitFor, fireEvent, screen } from "@testing-library/react";
 import { App } from "antd";
 
 import type {
@@ -823,4 +823,41 @@ describe("OrganizationBudget", () => {
       ).toHaveLength(1);
     });
   });
+});
+
+it("submits an exact decimal credit limit without the legacy token field", async () => {
+  const settings = makePolicy({ credit_multipliers_enabled: false });
+  const usage = makeUsage(1_000_000);
+  usage.organization.credits = {
+    limit: "1",
+    charged: "0",
+    reserved: "0",
+    remaining: "1",
+    conservative: "0",
+  };
+  usage.default_member_credits = "0.005";
+  governanceRequest.mockImplementation(
+    async (path: string, method?: string) => {
+      if (method === "PUT") return undefined;
+      return path === "admin/model-policy" ? settings : usage;
+    },
+  );
+
+  const { container } = render(
+    <App>
+      <OrganizationBudget />
+    </App>,
+  );
+  const [field] = await screen.findAllByRole("textbox", {
+    name: "hubCredits.monthlyLimit",
+  });
+  fireEvent.change(field, { target: { value: "0.000001" } });
+  fireEvent.click(saveButtons(container)[0]);
+  await waitFor(() =>
+    expect(governanceRequest).toHaveBeenCalledWith(
+      "admin/budgets/organization",
+      "PUT",
+      { inherit: false, monthly_credits: "0.000001" },
+    ),
+  );
 });

@@ -1,5 +1,8 @@
 import type { UsageDetailRow } from "../../../api/modules/hubGovernance";
 
+import { creditMicros } from "./creditAmounts";
+
+export const creditFields = ["charged", "reserved", "conservative"] as const;
 export const usageFields = [
   "requests",
   "charged",
@@ -14,6 +17,7 @@ export type UsageGroup = UsageTotals & {
   label: string;
   members: number;
   models: number;
+  creditTotals?: Record<(typeof creditFields)[number], bigint>;
 };
 export function groupUsage(
   rows: UsageDetailRow[],
@@ -49,6 +53,15 @@ export function groupUsage(
       });
     const group = groups.get(key)!;
     for (const field of usageFields) group.row[field] += item[field];
+    if (item.credits) {
+      const amounts = (group.row.creditTotals ??= {
+        charged: 0n,
+        reserved: 0n,
+        conservative: 0n,
+      });
+      for (const field of creditFields)
+        amounts[field] += creditMicros(item.credits[field]);
+    }
     group.users.add(item.user_id);
     group.models.add(item.model_id);
     group.row.members = group.users.size;
@@ -56,5 +69,13 @@ export function groupUsage(
   }
   return [...groups.values()]
     .map((group) => group.row)
-    .sort((a, b) => b.charged - a.charged || a.key.localeCompare(b.key));
+    .sort((a, b) => compareCharged(b, a) || a.key.localeCompare(b.key));
+}
+
+export function compareCharged(a: UsageGroup, b: UsageGroup): number {
+  if (a.creditTotals && b.creditTotals) {
+    const difference = a.creditTotals.charged - b.creditTotals.charged;
+    return difference < 0n ? -1 : difference > 0n ? 1 : 0;
+  }
+  return a.charged - b.charged;
 }

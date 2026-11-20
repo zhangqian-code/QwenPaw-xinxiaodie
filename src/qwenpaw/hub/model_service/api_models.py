@@ -16,6 +16,7 @@ from pydantic import (
 )
 
 from ...providers.context_windows import DEFAULT_CONTEXT_WINDOW
+from .credits import MAX_ACCOUNTING_UNITS, parse_credits, parse_multiplier
 from .provider_setup import supported_presets
 from .storage import DEFAULT_GATEWAY_TIMEOUT_SECONDS
 
@@ -31,13 +32,35 @@ class PolicyBody(StrictBody):
 
     revision: int = Field(ge=1)
     default_model_id: str | None = None
-    member_token_limit: int | None = Field(default=None, ge=0)
+    member_token_limit: int | None = Field(
+        default=None,
+        ge=0,
+        le=MAX_ACCOUNTING_UNITS,
+    )
+    default_member_monthly_credits: str | None = None
+    credit_multipliers_enabled: bool = Field(default=False, strict=True)
+
     gateway_timeout_seconds: int = Field(
         default=DEFAULT_GATEWAY_TIMEOUT_SECONDS,
         ge=60,
         strict=True,
     )
     timezone: str = "UTC"
+
+    @model_validator(mode="after")
+    def validate_credit_limit(self):
+        _credit_limit(
+            self, "member_token_limit", "default_member_monthly_credits"
+        )
+        return self
+
+    @property
+    def effective_member_limit(self) -> int | None:
+        return _credit_limit(
+            self,
+            "member_token_limit",
+            "default_member_monthly_credits",
+        )
 
     @field_validator("timezone")
     @classmethod
@@ -110,6 +133,15 @@ class ModelBody(StrictBody):
     description: str = Field(default="", max_length=1000)
     enabled: bool = True
     all_members: bool = True
+    credit_multiplier: str = "1"
+    effective_credit_multiplier: str | None = None
+
+    @field_validator("credit_multiplier")
+    @classmethod
+    def validate_multiplier(cls, value: str) -> str:
+        parse_multiplier(value)
+        return value
+
     user_ids: list[str] = Field(default_factory=list, max_length=10000)
     input_token_limit: int = Field(
         default=DEFAULT_CONTEXT_WINDOW,
@@ -149,6 +181,14 @@ class ModelBody(StrictBody):
     concurrency: int = Field(default=0, ge=0, le=1000)
 
 
+def _credit_limit(body, legacy: str, credits: str) -> int | None:
+    if credits in body.model_fields_set:
+        if legacy in body.model_fields_set:
+            raise ValueError("Supply one budget unit")
+        return parse_credits(getattr(body, credits))
+    return getattr(body, legacy)
+
+
 class InviteBatchBody(StrictBody):
     """Finite, idempotently created invitation batch."""
 
@@ -158,14 +198,46 @@ class InviteBatchBody(StrictBody):
     note: str = Field(default="", max_length=256)
     model_ids: list[str] = Field(default_factory=list, max_length=100)
     inherit_budget: bool = True
-    token_limit: int | None = Field(default=None, ge=0)
+    token_limit: int | None = Field(
+        default=None,
+        ge=0,
+        le=MAX_ACCOUNTING_UNITS,
+    )
+    monthly_credits: str | None = None
+
+    @model_validator(mode="after")
+    def validate_credit_limit(self):
+        _credit_limit(self, "token_limit", "monthly_credits")
+        if self.inherit_budget and self.monthly_credits is not None:
+            raise ValueError("Inherited budgets cannot specify a credit limit")
+        return self
+
+    @property
+    def effective_limit(self) -> int | None:
+        return _credit_limit(self, "token_limit", "monthly_credits")
 
 
 class BudgetBody(StrictBody):
     """Explicit limit or inherited member default."""
 
-    token_limit: int | None = Field(default=None, ge=0)
+    token_limit: int | None = Field(
+        default=None,
+        ge=0,
+        le=MAX_ACCOUNTING_UNITS,
+    )
+    monthly_credits: str | None = None
     inherit: bool = False
+
+    @model_validator(mode="after")
+    def validate_credit_limit(self):
+        _credit_limit(self, "token_limit", "monthly_credits")
+        if self.inherit and self.monthly_credits is not None:
+            raise ValueError("Inherited budgets cannot specify a credit limit")
+        return self
+
+    @property
+    def effective_limit(self) -> int | None:
+        return _credit_limit(self, "token_limit", "monthly_credits")
 
 
 class ModelPreferenceBody(StrictBody):

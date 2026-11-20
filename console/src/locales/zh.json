@@ -6197,5 +6197,34 @@
       "stopFailed": "网关停止失败",
       "pairFailed": "创建配对会话失败"
     }
+  },
+  "hubCredits": {
+    "unit": "积分",
+    "limit": "月度额度",
+    "charged": "已用",
+    "reserved": "在途预留",
+    "remaining": "可用",
+    "multiplier": "积分倍率",
+    "monthlyLimit": "月度积分",
+    "organizationMonthly": "组织月度积分",
+    "enableMultipliers": "启用模型积分倍率",
+    "effectiveMultiplier": "生效 {{effective}}×（已配置 {{configured}}×）",
+    "invalidMultiplier": "请输入 0.01 至 1000 之间的倍率，最多两位小数",
+    "monthlyRemaining": "本月剩余 {{amount}}",
+    "unlimited": "个人额度不限额",
+    "resets": "{{date}}重置",
+    "organizationBlocked": "组织当前可用积分不足。",
+    "memberBlocked": "个人当前可用积分不足。",
+    "invalidUsage": "Hub 返回的积分余额格式无效，请刷新重试。",
+    "consumption": "积分消耗",
+    "ledger": "逐笔扣费",
+    "rawTokens": "原始 Token",
+    "conservative": "按预留扣费",
+    "adminTest": "管理员模型测试",
+    "loadMore": "加载更多",
+    "chargeStatus": "结算状态",
+    "stale": "当前显示上一次同步的余额",
+    "noCharge": "未扣费",
+    "settled": "已结算"
   }
 }
