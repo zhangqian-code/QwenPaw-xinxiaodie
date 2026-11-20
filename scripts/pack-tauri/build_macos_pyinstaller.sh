@@ -152,7 +152,14 @@ BUNDLE_DIR="${REPO_ROOT}/console/src-tauri/target/release/bundle"
 
 build_tauri_app() {
     rm -rf "${BUNDLE_DIR}/dmg" "${BUNDLE_DIR}/macos"
-    ( cd console && npm exec -- tauri build \
+    # Tauri CLI >= 2.11 maps the environment's CI variable onto its own
+    # strict boolean --ci flag, so an ambient CI=1 (common on developer
+    # machines and CI runners alike) makes it exit with
+    # "invalid value '1' for '--ci'" before any bundling starts. Setting the
+    # variable explicitly to "true" keeps the documented boolean contract and
+    # forces non-interactive mode, which is what a packaging script wants;
+    # unsetting it is not enough, because an empty value fails validation too.
+    ( cd console && CI=true npm exec -- tauri build \
         --config src-tauri/tauri.version.conf.json \
         --bundles app )
 }
