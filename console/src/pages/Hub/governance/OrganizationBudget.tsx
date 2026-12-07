@@ -68,6 +68,8 @@ export default function OrganizationBudget() {
   if (!policy) return <Skeleton active />;
   const credits = organization?.credits;
   const inCredits = credits !== undefined;
+  const copy = (zh: string, en: string) =>
+    i18n.language?.startsWith("zh") ? zh : en;
   const save = async (defaults: boolean) => {
     if (
       !validBudget(
@@ -117,15 +119,23 @@ export default function OrganizationBudget() {
   return (
     <div className={layout.settings}>
       <article className={layout.section}>
-        <h3>
-          {t(
-            inCredits
-              ? "hubCredits.organizationMonthly"
-              : "hub.governance.budget.organizationMonthly",
-          )}
-        </h3>
+        <header className={layout.sectionHeader}>
+          <h3>
+            {t(
+              inCredits
+                ? "hubCredits.organizationMonthly"
+                : "hub.governance.budget.organizationMonthly",
+            )}
+          </h3>
+          <p>
+            {copy(
+              "管理整个组织每月可使用的总额度。",
+              "Manage the total monthly allowance shared by your organization.",
+            )}
+          </p>
+        </header>
         {credits && (
-          <dl>
+          <dl className={layout.usage}>
             {(["limit", "charged", "reserved", "remaining"] as const).map(
               (key) => {
                 const value = credits[key];
@@ -146,13 +156,30 @@ export default function OrganizationBudget() {
           </dl>
         )}
         <div className={layout.controls}>
-          <BudgetEditor
-            inCredits={inCredits}
-            mode={mode}
-            amount={amount}
-            onMode={setMode}
-            onAmount={setAmount}
-          />
+          <div className={layout.settingRow}>
+            <div className={layout.settingLabel}>
+              <strong>
+                {t(
+                  inCredits
+                    ? "hubCredits.monthlyLimit"
+                    : "hub.governance.budget.monthlyLimit",
+                )}
+              </strong>
+              <p>
+                {copy(
+                  "额度用尽后，新的模型请求将暂停。",
+                  "New model requests pause when the allowance is exhausted.",
+                )}
+              </p>
+            </div>
+            <BudgetEditor
+              inCredits={inCredits}
+              mode={mode}
+              amount={amount}
+              onMode={setMode}
+              onAmount={setAmount}
+            />
+          </div>
           <div className={layout.actions}>
             <Button type="primary" loading={busy} onClick={() => save(false)}>
               {t("common.save")}
@@ -161,36 +188,82 @@ export default function OrganizationBudget() {
         </div>
       </article>
       <article className={layout.section}>
-        <h3>{t("hub.governance.budget.defaultMember")}</h3>
+        <header className={layout.sectionHeader}>
+          <h3>{t("hub.governance.budget.defaultMember")}</h3>
+          <p>
+            {copy(
+              "为未单独设置额度的成员提供统一默认值。",
+              "Set the default allowance for members without an individual override.",
+            )}
+          </p>
+        </header>
         <div className={layout.controls}>
-          <BudgetEditor
-            inCredits={inCredits}
-            mode={memberMode}
-            amount={memberAmount}
-            onMode={setMemberMode}
-            onAmount={setMemberAmount}
-          />
-          <div className={styles.field}>
-            <label>{t("hub.governance.budget.timezone")}</label>
-            <Select
-              aria-label={t("hub.governance.budget.timezone")}
-              value={policy.timezone}
-              onChange={(timezone) => setPolicy({ ...policy, timezone })}
-              options={[
-                ...new Set([
-                  policy.timezone,
-                  "Asia/Shanghai",
-                  "UTC",
-                  "America/New_York",
-                  "Europe/London",
-                  "Asia/Tokyo",
-                ]),
-              ].map((value) => ({ value, label: value }))}
+          <div className={layout.settingRow}>
+            <div className={layout.settingLabel}>
+              <strong>
+                {t(
+                  inCredits
+                    ? "hubCredits.monthlyLimit"
+                    : "hub.governance.budget.monthlyLimit",
+                )}
+              </strong>
+              <p>
+                {copy(
+                  "成员额度与组织总额度同时生效。",
+                  "Member and organization limits both apply.",
+                )}
+              </p>
+            </div>
+            <BudgetEditor
+              inCredits={inCredits}
+              mode={memberMode}
+              amount={memberAmount}
+              onMode={setMemberMode}
+              onAmount={setMemberAmount}
             />
           </div>
-          {policy.credit_multipliers_enabled !== undefined && (
+          <div className={layout.settingRow}>
+            <div className={layout.settingLabel}>
+              <label htmlFor="organization-budget-timezone">
+                {t("hub.governance.budget.timezone")}
+              </label>
+              <p>
+                {copy(
+                  "决定每月额度重置的时间。",
+                  "Determines when monthly allowances reset.",
+                )}
+              </p>
+            </div>
             <div className={styles.field}>
-              <label>{t("hubCredits.enableMultipliers")}</label>
+              <Select
+                id="organization-budget-timezone"
+                aria-label={t("hub.governance.budget.timezone")}
+                value={policy.timezone}
+                onChange={(timezone) => setPolicy({ ...policy, timezone })}
+                options={[
+                  ...new Set([
+                    policy.timezone,
+                    "Asia/Shanghai",
+                    "UTC",
+                    "America/New_York",
+                    "Europe/London",
+                    "Asia/Tokyo",
+                  ]),
+                ].map((value) => ({ value, label: value }))}
+              />
+            </div>
+          </div>
+          {policy.credit_multipliers_enabled !== undefined && (
+            <div className={layout.settingRow}>
+              <div className={layout.settingLabel}>
+                <label>{t("hubCredits.enableMultipliers")}</label>
+                <p>
+                  {copy(
+                    "开启后，新请求按各模型配置的倍率扣分。",
+                    "Apply each model's configured multiplier to new requests.",
+                  )}
+                </p>
+              </div>
               <Switch
                 aria-label={t("hubCredits.enableMultipliers")}
                 checked={policy.credit_multipliers_enabled}

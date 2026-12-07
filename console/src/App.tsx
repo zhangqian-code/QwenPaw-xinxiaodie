@@ -569,10 +569,13 @@ function AppInner({
             ? antdTheme.darkAlgorithm
             : antdTheme.defaultAlgorithm,
           token: getAppThemeToken(userTheme, isDark, effectiveFontSize),
-          components: getAppComponentTokens(
-            sparkTheme?.components,
-            effectiveFontSize,
-          ),
+          components: {
+            ...getAppComponentTokens(sparkTheme?.components, effectiveFontSize),
+            Button: {
+              ...sparkTheme?.components?.Button,
+              primaryColor: "#fff",
+            },
+          },
         }}
       >
         <AntdConfigProvider locale={antdLocale}>

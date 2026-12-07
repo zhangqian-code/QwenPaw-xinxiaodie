@@ -36,6 +36,12 @@
   }
   :global(.qwenpaw-btn-primary) {
     padding-inline: 18px;
+    &:not(:disabled):not(:global(.qwenpaw-btn-background-ghost)) {
+      color: #fff !important;
+      > span {
+        color: inherit;
+      }
+    }
   }
   :global(.qwenpaw-input-affix-wrapper),
   :global(.qwenpaw-select-single),
@@ -112,9 +118,9 @@
 }
 .brandLogo {
   display: block;
-  width: 158px;
+  width: 100px;
   max-width: 100%;
-  height: 48px;
+  height: 30px;
   object-fit: contain;
   object-position: left center;
   filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.12));

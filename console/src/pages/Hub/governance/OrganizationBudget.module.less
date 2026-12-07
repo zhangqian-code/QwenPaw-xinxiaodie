@@ -1,43 +1,134 @@
 .settings {
-  max-width: 800px;
-  border: 1px solid var(--app-border);
-  border-radius: 14px;
+  max-width: 1000px;
   background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  overflow: hidden;
+  color: var(--app-text);
 }
 .section {
-  display: grid;
-  grid-template-columns: minmax(140px, 1fr) minmax(0, 360px);
-  gap: 32px;
-  padding: 28px;
+  padding: 32px;
   & + & {
     border-top: 1px solid var(--app-border);
   }
+}
+.sectionHeader {
+  margin-bottom: 28px;
   h3 {
-    margin: 6px 0 0;
-    font-size: 14px;
+    margin: 0;
+    font-size: 18px;
     font-weight: 600;
+    line-height: 1.5;
+  }
+  p {
+    margin: 6px 0 0;
+    color: var(--app-text-secondary);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+}
+.usage {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 28px;
+  padding: 22px 24px;
+  gap: 24px;
+  background: var(--app-surface-subtle);
+  border-radius: 8px;
+  dt {
+    font-size: 12px;
+    color: var(--app-text-secondary);
+    margin-bottom: 12px;
+  }
+  dd {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+  > div:last-child dd {
+    color: var(--app-accent-text);
+    font-weight: 650;
   }
 }
 .controls {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  display: grid;
+  gap: 0;
 }
-.controls > div {
-  margin: 0;
+.settingRow {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 320px);
+  gap: 32px;
+  align-items: start;
+  padding: 22px 0;
+  & + & {
+    border-top: 1px solid var(--app-border);
+  }
+  > div {
+    margin: 0;
+  }
+  > button {
+    justify-self: end;
+    margin-top: 4px;
+  }
+  :global(.ant-select),
+  :global(.qwenpaw-select) {
+    width: 100%;
+  }
+  :global(.ant-select-selector),
+  :global(.qwenpaw-select-selector) {
+    transition: border-color 120ms ease;
+  }
+}
+.settingLabel {
+  strong,
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 550;
+    margin: 0;
+  }
+  p {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--app-text-secondary);
+    max-width: 38ch;
+  }
 }
 .actions {
   display: flex;
   justify-content: flex-end;
-}
-@media (max-width: 700px) {
-  .section {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    padding: 20px;
+  padding-top: 20px;
+  margin-top: 4px;
+  border-top: 1px solid var(--app-border);
+  button {
+    min-width: 96px;
   }
-  .section h3 {
-    margin: 0;
+}
+@media (max-width: 900px) {
+  .usage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .settingRow {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    > button {
+      justify-self: start;
+    }
+  }
+}
+@media (max-width: 600px) {
+  .section {
+    padding: 24px 20px;
+  }
+  .usage {
+    padding: 20px 16px;
+    gap: 24px 16px;
+    dd {
+      font-size: 20px;
+    }
   }
 }
